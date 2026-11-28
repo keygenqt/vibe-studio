@@ -24,18 +24,18 @@ export function BadgeView(props) {
           width: props.active ? 40 : 44,
           height: props.active ? 40 : 44,
           borderRadius: '50%',
-          bgcolor: props.active ? 'secondary.main' : 'secondary.light',
-          color: props.active ? 'secondary.contrastText' : 'secondary.main',
+          bgcolor: 'primary.dark',
+          color: 'primary.contrastText',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           '& .MuiSvgIcon-root': {
             fontSize: 20,
-            color: props.active ? 'secondary.contrastText' : 'secondary.main',
+            color: 'primary.contrastText',
           },
           ...(props.active && {
             outline: '2px solid',
-            outlineColor: 'secondary.main',
+            outlineColor: 'primary.dark',
             outlineOffset: '2px',
           }),
         }}

@@ -16,8 +16,8 @@ export function ProviderCard(props) {
         <Stack direction={'row'} spacing={2} alignItems={'center'} sx={{ p: 2 }}>
           <Avatar
             sx={{
-              bgcolor: props.color ?? 'secondary.main',
-              color: 'secondary.contrastText',
+              bgcolor: props.color ?? 'primary.dark',
+              color: 'primary.contrastText',
               fontWeight: 600,
             }}
           >

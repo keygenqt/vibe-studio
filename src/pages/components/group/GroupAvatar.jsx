@@ -14,11 +14,9 @@ import { GROUP_ICONS } from './icons'
 export function GroupAvatar(props) {
   const theme = useTheme()
 
-  // a known scheme resolves by mode; the accent default and an
-  // unknown key both fall back to the theme secondary pair
   const scheme = ACCENT_COLORS[props.color]?.[theme.palette.mode]
-  const bgcolor = scheme?.secondary.main ?? theme.palette.secondary.main
-  const fgcolor = scheme?.secondary.contrastText ?? theme.palette.secondary.contrastText
+  const bgcolor = scheme?.primary.dark ?? theme.palette.primary.dark
+  const fgcolor = scheme?.primary.contrastText ?? theme.palette.primary.contrastText
   const Icon = GROUP_ICONS[props.icon]?.Icon
 
   return (

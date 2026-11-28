@@ -22,8 +22,8 @@ export function ModelCard(props) {
     <Stack direction={'row'} spacing={2} alignItems={'center'} sx={{ py: 1, pr: 2, pl: 2 }}>
       <Avatar
         sx={{
-          bgcolor: props.color ?? 'secondary.main',
-          color: 'secondary.contrastText',
+          bgcolor: props.color ?? 'primary.dark',
+          color: 'primary.contrastText',
         }}
       >
         {props.title.charAt(0).toUpperCase()}

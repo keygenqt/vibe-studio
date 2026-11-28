@@ -21,7 +21,7 @@ import { SunsetColors } from './accents/Sunset'
 
 export { FONT_STACKS }
 
-// The accent color tables by name; `default` is the base teal pair.
+// The accent color tables by name; `default` is the base teal/amber pair.
 export const ACCENT_COLORS = {
   default: DefaultColors,
   wave: WaveColors,

@@ -140,7 +140,7 @@ export function GroupChatForm(props) {
                           height: 14,
                           flexShrink: 0,
                           borderRadius: '50%',
-                          bgcolor: ACCENT_COLORS[key][theme.palette.mode].secondary.main,
+                          bgcolor: ACCENT_COLORS[key][theme.palette.mode].primary.dark,
                         }}
                       />
                       {t(`group_chat.t_color_${key}`)}

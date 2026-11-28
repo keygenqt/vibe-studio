@@ -148,11 +148,13 @@ function CodeBlockBase(props) {
 
   return (
     <Box
+      component={'figure'}
       sx={{
         my: 2,
+        mx: 0,
         overflow: 'hidden',
         borderRadius: 2,
-        border: '1px solid',
+        border: '2px solid',
         borderColor: 'divider',
       }}
     >
@@ -160,14 +162,13 @@ function CodeBlockBase(props) {
         direction={'row'}
         justifyContent={'space-between'}
         alignItems={'center'}
-        sx={theme => ({
+        sx={{
           pl: 1.5,
           pr: 0.5,
           py: 0.25,
           borderBottom: '1px solid',
           borderColor: 'divider',
-          backgroundColor: alpha(theme.palette.primary.main, 0.08),
-        })}
+        }}
       >
         <Typography variant={'caption'} color={'text.primary'}>
           {props.language}
@@ -226,11 +227,13 @@ function PlainCodeBlockBase(props) {
 
   return (
     <Box
+      component={'figure'}
       sx={{
         my: 2,
+        mx: 0,
         overflow: 'hidden',
         borderRadius: 2,
-        border: '1px solid',
+        border: '2px solid',
         borderColor: 'divider',
       }}
     >
@@ -238,14 +241,13 @@ function PlainCodeBlockBase(props) {
         direction={'row'}
         justifyContent={'space-between'}
         alignItems={'center'}
-        sx={theme => ({
+        sx={{
           pl: 1.5,
           pr: 0.5,
           py: 0.25,
           borderBottom: '1px solid',
           borderColor: 'divider',
-          backgroundColor: alpha(theme.palette.primary.main, 0.08),
-        })}
+        }}
       >
         {props.language && (
           <Typography variant={'caption'} color={'text.primary'}>
@@ -324,7 +326,7 @@ function MarkdownViewBase(props) {
               my: 2,
               overflowX: 'auto',
               borderRadius: 2,
-              border: '1px solid',
+              border: '2px solid',
               borderColor: 'divider',
             }}
           >
@@ -404,6 +406,14 @@ function MarkdownViewBase(props) {
           boxSizing: 'border-box',
         }),
         '& hr': { my: 2, borderColor: 'divider' },
+        // the code block headers alternate the tint: the code blocks
+        // are the only `figure`s, so nth-of-type counts them alone
+        '& figure > div:first-of-type': theme => ({
+          backgroundColor: alpha(theme.palette.primary.main, 0.08),
+        }),
+        '& figure:nth-of-type(even) > div:first-of-type': theme => ({
+          backgroundColor: alpha(theme.palette.secondary.main, 0.08),
+        }),
         '& img': { maxWidth: 1, borderRadius: 2 },
         // the framed table: a rounded outer border and only the inner
         // separators — the article tables of the site
