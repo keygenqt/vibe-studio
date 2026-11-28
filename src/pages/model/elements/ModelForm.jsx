@@ -63,7 +63,7 @@ export function ModelForm(props) {
         numCtx: bounded(props.defaults?.numCtx, Yup.number().integer()),
         numPredict: bounded(props.defaults?.numPredict, Yup.number().integer()),
         // the select is constrained by its items; the empty value passes
-        effort: Yup.string(),
+        effort: Yup.string().nullable(),
         reasoningMaxTokens: bounded(props.defaults?.reasoningMaxTokens, Yup.number().integer()),
         think: Yup.string(),
       })}

@@ -131,7 +131,7 @@ export function ModelBubble(props) {
 
   return (
     <MessageBubble
-      tone={theme => (isError ? theme.palette.error.main : theme.palette.bubble.main)}
+      tone={theme => (isError ? theme.palette.error.light : theme.palette.bubble.main)}
       caption={[message.author, message.time].filter(Boolean).join(' · ')}
       captionColor={isError ? 'error.main' : undefined}
       collapsed={message.collapsed}
@@ -141,7 +141,7 @@ export function ModelBubble(props) {
       toggles={toggles}
     >
       {isError ? (
-        <Typography variant={'body2'} color={'error.main'}>
+        <Typography variant={'body2'} color={'text.primary'}>
           {message.text}
         </Typography>
       ) : showType === 'summary' ? (
