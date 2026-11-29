@@ -23,10 +23,40 @@ import { ChatTauri } from './tauri'
 let streamSeq = 0
 let translateSeq = 0
 
+// the stream commits at most this often: each chunk is a whole snapshot,
+// the newest per kind wins — the markdown reparse cost drops with the rate
+const STREAM_COMMIT_INTERVAL = 100
+
+// the coalescer of one stream generation: `push` holds a chunk, `flush`
+// paints the held snapshots — a stale generation drops them
+const streamCoalescer = (seq, chatId) => {
+  let timer = null
+  let pending = null
+  const flush = () => {
+    if (timer !== null) {
+      clearTimeout(timer)
+      timer = null
+    }
+    if (pending === null) return
+    const snapshot = pending
+    pending = null
+    if (seq !== streamSeq) return
+    Object.entries(snapshot).forEach(([kind, text]) =>
+      store.dispatch(chatStreamAppend({ seq, chatId, kind, text }))
+    )
+  }
+  const push = chunk => {
+    pending = { ...pending, [chunk.kind]: chunk.text }
+    if (timer === null) timer = setTimeout(flush, STREAM_COMMIT_INTERVAL)
+  }
+  return { push, flush }
+}
+
 // the newest generation wins: stale streams paint and reset nothing
 const runStream = async (chatId, invoke) => {
   const seq = ++streamSeq
   store.dispatch(chatStreamStart({ seq, chatId }))
+  const { push, flush } = streamCoalescer(seq, chatId)
   // the answer phase flips the bubble once per stream: when the text
   // begins, the thinking view of the live row gives way — the fresh
   // state rides the command's own event
@@ -34,13 +64,14 @@ const runStream = async (chatId, invoke) => {
   try {
     await invoke(chunk => {
       if (seq !== streamSeq) return
-      store.dispatch(chatStreamAppend({ seq, chatId, kind: chunk.kind, text: chunk.text }))
+      push(chunk)
       if (chunk.kind === 'text' && !sawText) {
         sawText = true
         const { history, historyChatId } = store.getState().chat
-        const row = historyChatId === chatId
-          ? (history ?? []).findLast(item => item.status === 'progress')
-          : null
+        const row =
+          historyChatId === chatId
+            ? (history ?? []).findLast(item => item.status === 'progress')
+            : null
         if (row?.showType === 'thinking') {
           ChatTauri.setMessageShowType(chatId, row.id, 'text').catch(console.error)
         }
@@ -48,6 +79,9 @@ const runStream = async (chatId, invoke) => {
     })
   } finally {
     if (seq === streamSeq) {
+      // the held tail paints before the completion: the stored history
+      // may land later — the last snapshot must not flash away
+      flush()
       store.dispatch(chatStreamFinal(seq))
     }
   }
