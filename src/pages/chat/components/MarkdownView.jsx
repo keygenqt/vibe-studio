@@ -19,7 +19,10 @@ import css from 'react-syntax-highlighter/dist/esm/languages/prism/css'
 import dart from 'react-syntax-highlighter/dist/esm/languages/prism/dart'
 import diff from 'react-syntax-highlighter/dist/esm/languages/prism/diff'
 import docker from 'react-syntax-highlighter/dist/esm/languages/prism/docker'
+import elixir from 'react-syntax-highlighter/dist/esm/languages/prism/elixir'
+import erlang from 'react-syntax-highlighter/dist/esm/languages/prism/erlang'
 import go from 'react-syntax-highlighter/dist/esm/languages/prism/go'
+import haskell from 'react-syntax-highlighter/dist/esm/languages/prism/haskell'
 import java from 'react-syntax-highlighter/dist/esm/languages/prism/java'
 import javascript from 'react-syntax-highlighter/dist/esm/languages/prism/javascript'
 import json from 'react-syntax-highlighter/dist/esm/languages/prism/json'
@@ -56,7 +59,10 @@ SyntaxHighlighter.registerLanguage('css', css)
 SyntaxHighlighter.registerLanguage('dart', dart)
 SyntaxHighlighter.registerLanguage('diff', diff)
 SyntaxHighlighter.registerLanguage('dockerfile', docker)
+SyntaxHighlighter.registerLanguage('elixir', elixir)
+SyntaxHighlighter.registerLanguage('erlang', erlang)
 SyntaxHighlighter.registerLanguage('go', go)
+SyntaxHighlighter.registerLanguage('haskell', haskell)
 SyntaxHighlighter.registerLanguage('html', markup)
 SyntaxHighlighter.registerLanguage('java', java)
 SyntaxHighlighter.registerLanguage('javascript', javascript)
@@ -96,7 +102,14 @@ const REGISTERED = new Set([
   'diff',
   'dockerfile',
   'docker',
+  'elixir',
+  'ex',
+  'exs',
+  'erlang',
+  'erl',
   'go',
+  'haskell',
+  'hs',
   'html',
   'xml',
   'svg',
