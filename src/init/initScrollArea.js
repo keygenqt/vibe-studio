@@ -26,6 +26,13 @@ const setAtBottom = (state, value) => {
   if (listeners) listeners.forEach(cb => cb(value))
 }
 
+// the flight guard: one switch point — blocks the pin and the scroll
+// handling; cleared by the arrival, the user input or a new signal
+const setFlight = (state, value) => {
+  if (state.flying === value) return
+  state.flying = value
+}
+
 // forces the follow area with the key to its bottom and re-arms the
 // follow — the smooth flag picks the flight or the instant jump
 export function scrollToBottom(key, smooth = true) {
@@ -37,10 +44,13 @@ export function scrollToBottom(key, smooth = true) {
     if (smooth) {
       // the smooth flight: the flight state keeps the at-bottom flips
       // quiet on the way; the user input cancels the flight
-      state.flightUntil = performance.now()
+      setFlight(state, true)
+      state.pinnedAt = performance.now()
       state.el.scrollTo({ top: state.el.scrollHeight, behavior: 'smooth' })
     } else {
+      setFlight(state, false)
       state.el.scrollTop = state.el.scrollHeight
+      state.pinnedAt = performance.now()
     }
   })
 }
@@ -76,10 +86,19 @@ export function initScrollArea() {
         el.scrollTop = Math.max(el.scrollHeight - offset, 0)
         return
       }
-      // the follow mode: at-bottom areas pin before the paint — the
-      // smooth flight owns the position until it lands
-      const flying = state.flightUntil > performance.now()
-      if (!flying && state.atBottom) el.scrollTop = el.scrollHeight
+      // the follow mode: at-bottom areas pin before the paint, the
+      // flight retargets its animation to the growing bottom
+      if (state.flying) {
+        el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
+        return
+      }
+      if (state.atBottom) {
+        const before = el.scrollTop
+        el.scrollTop = el.scrollHeight
+        // only a pin that moved the position backs the release gate:
+        // no-op pins are not corrections
+        if (el.scrollTop !== before) state.pinnedAt = performance.now()
+      }
       return
     }
     if (state.key !== undefined && !state.touched) {
@@ -114,7 +133,9 @@ export function initScrollArea() {
       atBottom: true,
       restore: null,
       lastScrollTop: el.scrollTop,
-      flightUntil: 0,
+      flying: false,
+      inputAt: 0,
+      pinnedAt: 0,
     }
     // the follow area restores its saved free-scroll offset; without
     // one it opens pinned to the bottom
@@ -127,9 +148,11 @@ export function initScrollArea() {
     // the fresh area answers the registered bottom watchers at once
     const listeners = bottomWatchers.get(state.key)
     if (listeners) listeners.forEach(cb => cb(state.atBottom))
-    // the user input cancels the smooth flight: the position is theirs
+    // the user input cancels the smooth flight and backs the follow
+    // release: the position is theirs
     state.cancelFlight = () => {
-      state.flightUntil = 0
+      state.inputAt = performance.now()
+      setFlight(state, false)
     }
     state.onScroll = () => {
       state.touched = true
@@ -141,8 +164,8 @@ export function initScrollArea() {
         const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight <= 8
         // the flight: the intermediate positions change nothing, the
         // arrival clears it
-        if (state.flightUntil > performance.now()) {
-          if (atBottom) state.flightUntil = 0
+        if (state.flying) {
+          if (atBottom) setFlight(state, false)
           return
         }
         // the bottom offset is the memory of the free scroll: reaching
@@ -151,9 +174,11 @@ export function initScrollArea() {
           if (state.key !== undefined) positions.delete(state.key)
           setAtBottom(state, true)
         } else {
-          // only a real upward move releases the follow: a delayed event
-          // can read the next content height after the programmatic pin
-          if (el.scrollTop < previousTop) setAtBottom(state, false)
+          // the follow releases only on an upward move backed by input
+          // newer than the last correction — a clamp phantom at a rebuild has none
+          if (el.scrollTop < previousTop && state.inputAt > state.pinnedAt) {
+            setAtBottom(state, false)
+          }
           // the memory exists only under the released follow: the gap
           // of a pinned area is the content growth under the pin, not
           // a user scroll — its saved offset poisons the restore
@@ -172,6 +197,7 @@ export function initScrollArea() {
     el.addEventListener('scroll', state.onScroll, { passive: true })
     el.addEventListener('wheel', state.cancelFlight, { passive: true })
     el.addEventListener('pointerdown', state.cancelFlight, { passive: true })
+    el.addEventListener('keydown', state.cancelFlight, { passive: true })
     resize.observe(el)
     watched.set(el, state)
     queue(el, state)
@@ -183,6 +209,7 @@ export function initScrollArea() {
     el.removeEventListener('scroll', state.onScroll)
     el.removeEventListener('wheel', state.cancelFlight)
     el.removeEventListener('pointerdown', state.cancelFlight)
+    el.removeEventListener('keydown', state.cancelFlight)
     resize.unobserve(el)
     pending.delete(el)
     watched.delete(el)
