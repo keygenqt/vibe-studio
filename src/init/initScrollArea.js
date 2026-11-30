@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
  * TAGS: ['components']
- * INFO: Watches ScrollArea elements: overflow padding, scroll memory and the follow mode.
+ * INFO: Watches ScrollArea elements: overflow padding, scroll memory, follow mode, glide helpers.
  */
 
 // scroll positions are a pure UI detail — module map, no re-renders
@@ -33,6 +33,12 @@ const setFlight = (state, value) => {
   state.flying = value
 }
 
+// stops the running glide: the jump or the user input takes over
+const stopGlide = state => {
+  if (state.glideRaf) cancelAnimationFrame(state.glideRaf)
+  state.glideRaf = 0
+}
+
 // forces the follow area with the key to its bottom and re-arms the
 // follow — the smooth flag picks the flight or the instant jump
 export function scrollToBottom(key, smooth = true) {
@@ -40,6 +46,10 @@ export function scrollToBottom(key, smooth = true) {
   positions.delete(key)
   watched.forEach(state => {
     if (state.key !== key) return
+    // the jump re-anchors at the bottom: the walk chain is stale,
+    // the running glide fights the flight
+    state.stepEl = null
+    stopGlide(state)
     setAtBottom(state, true)
     if (smooth) {
       // the smooth flight: the flight state keeps the at-bottom flips
@@ -64,6 +74,95 @@ export function watchBottom(key, cb) {
   const state = [...watched.values()].find(watched => watched.key === key)
   if (state) cb(state.atBottom)
   return () => listeners.delete(cb)
+}
+
+// glides the nearest scroller (`data-scroll-key`) so the element
+// lands at its top with the offset; the release mimics a user scroll
+export function glideTop(el, offset = 8) {
+  const container = el?.closest('[data-scroll-key]')
+  if (!el || !container) return
+  const state = watched.get(container)
+  if (!state) return
+  // a fresh glide cancels the previous one: two loops fight
+  stopGlide(state)
+  if (state.follow && state.atBottom) {
+    // the release: the machine must read the scroll as a user scroll
+    state.inputAt = performance.now()
+    setFlight(state, false)
+    setAtBottom(state, false)
+    // the 10px pre-jump leaves the tolerance zone at once: the slow
+    // start of the glide must not re-arm the follow
+    container.scrollTop -= 10
+  }
+  let frames = 60
+  const step = () => {
+    state.glideRaf = 0
+    if (!el.isConnected || frames-- === 0) return
+    // the target recomputes per frame: the lazy markdown upgrades
+    // shift the content while the glide is running
+    const delta = el.getBoundingClientRect().top - container.getBoundingClientRect().top - offset
+    if (Math.abs(delta) <= 1) {
+      container.scrollTop += delta
+      return
+    }
+    container.scrollTop += delta * 0.25
+    state.glideRaf = requestAnimationFrame(step)
+  }
+  state.glideRaf = requestAnimationFrame(step)
+}
+
+// walks the chat by bubbles: the step lands the neighbor of the last
+// target — the chain ignores the landing drift of the lazy markdown
+export function scrollStep(key, direction, offset = 8) {
+  const state = [...watched.values()].find(item => item.key === key)
+  if (!state) return
+  const bubbles = [...state.el.querySelectorAll('[data-bubble]')]
+  if (bubbles.length === 0) return
+  const rect = state.el.getBoundingClientRect()
+  // the chain base: the stored target while it lives in the DOM
+  const base = state.stepEl && state.stepEl.isConnected ? bubbles.indexOf(state.stepEl) : -1
+  if (direction === 'up') {
+    // the first hidden head: the last bubble above the viewport — a
+    // sliver with the hidden caption is not walked past
+    const index =
+      base > 0
+        ? base - 1
+        : bubbles.reduce(
+            (acc, el, index) => (el.getBoundingClientRect().top < rect.top ? index : acc),
+            -1
+          )
+    if (index < 0) {
+      // above the first bubble the only content is the top itself
+      state.stepEl = null
+      stopGlide(state)
+      state.el.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+    state.stepEl = bubbles[index]
+    glideTop(state.stepEl, offset)
+    return
+  }
+  // the next unvisited bubble: after the first visible head; with no
+  // head in the viewport — the first bubble below the bottom edge
+  let index = base >= 0 ? base + 1 : -1
+  if (index === -1) {
+    const first = bubbles.findIndex(el => {
+      const top = el.getBoundingClientRect().top
+      return top >= rect.top && top < rect.bottom
+    })
+    index =
+      first !== -1
+        ? first + 1
+        : bubbles.findIndex(el => el.getBoundingClientRect().top >= rect.bottom)
+  }
+  if (index < 0 || index >= bubbles.length) {
+    // the walk end: the un-scrolled tail below is the bottom's job
+    state.stepEl = null
+    scrollToBottom(key)
+    return
+  }
+  state.stepEl = bubbles[index]
+  glideTop(state.stepEl, offset)
 }
 
 // watches every .ScrollArea in the document: toggles ScrollAreaPadded
@@ -136,6 +235,8 @@ export function initScrollArea() {
       flying: false,
       inputAt: 0,
       pinnedAt: 0,
+      stepEl: null,
+      glideRaf: 0,
     }
     // the follow area restores its saved free-scroll offset; without
     // one it opens pinned to the bottom
@@ -153,6 +254,9 @@ export function initScrollArea() {
     state.cancelFlight = () => {
       state.inputAt = performance.now()
       setFlight(state, false)
+      // the user takes the position: the walk chain starts over
+      state.stepEl = null
+      stopGlide(state)
     }
     state.onScroll = () => {
       state.touched = true
@@ -206,6 +310,7 @@ export function initScrollArea() {
   const forget = el => {
     const state = watched.get(el)
     if (!state) return
+    stopGlide(state)
     el.removeEventListener('scroll', state.onScroll)
     el.removeEventListener('wheel', state.cancelFlight)
     el.removeEventListener('pointerdown', state.cancelFlight)

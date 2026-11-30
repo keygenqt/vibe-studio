@@ -7,10 +7,12 @@
 import * as React from 'react'
 import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'
-import { Box, Button, CircularProgress, Stack, Typography } from '@mui/material'
+import { Box, Button, CircularProgress, Divider, Stack, Typography } from '@mui/material'
 import ArrowDownward from '@mui/icons-material/ArrowDownward'
 import Compress from '@mui/icons-material/Compress'
 import Refresh from '@mui/icons-material/Refresh'
+import VerticalAlignTop from '@mui/icons-material/VerticalAlignTop'
+import VerticalAlignBottom from '@mui/icons-material/VerticalAlignBottom'
 
 import { TooltipIconButton } from '../../components/buttons'
 import { UiMethod } from '../../../core'
@@ -78,6 +80,28 @@ export function ChatTitleView(props) {
               <ArrowDownward />
             </TooltipIconButton>
           )}
+          {props.canScrollDown && (
+            <Divider orientation={'vertical'} flexItem sx={{ alignSelf: 'center', height: 16 }} />
+          )}
+          <TooltipIconButton
+            size={'mini'}
+            title={t('chat.t_scroll_step_up')}
+            disabled={!props.canStepUp}
+            onClick={props.onStepUp}
+          >
+            <VerticalAlignTop />
+          </TooltipIconButton>
+          <TooltipIconButton
+            size={'mini'}
+            title={t('chat.t_scroll_step_down')}
+            disabled={!props.canStepDown}
+            onClick={props.onStepDown}
+          >
+            <VerticalAlignBottom />
+          </TooltipIconButton>
+          {props.canCompress && (
+            <Divider orientation={'vertical'} flexItem sx={{ alignSelf: 'center', height: 16 }} />
+          )}
           {props.canCompress && (
             <Button
               size={'small'}
@@ -122,4 +146,9 @@ ChatTitleView.propTypes = {
   canScrollDown: PropTypes.bool,
   // jumps the history to its bottom
   onScrollDown: PropTypes.func,
+  // the content above/below the viewport — the step shows
+  canStepUp: PropTypes.bool,
+  canStepDown: PropTypes.bool,
+  onStepUp: PropTypes.func,
+  onStepDown: PropTypes.func,
 }

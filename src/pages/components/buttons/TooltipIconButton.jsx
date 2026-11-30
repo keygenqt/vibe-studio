@@ -8,12 +8,13 @@ import PropTypes from 'prop-types'
 import { IconButton, Tooltip } from '@mui/material'
 
 export function TooltipIconButton(props) {
-  const { size = 'small' } = props
+  const { size = 'small', disabled = false } = props
   // native sizes pass straight through; 'mini' has no native size — compact square override
   return (
     <Tooltip title={props.title} placement="right">
       <IconButton
         size={size === 'mini' ? 'small' : size}
+        disabled={disabled}
         onClick={props.onClick}
         sx={
           size === 'mini'
@@ -22,6 +23,7 @@ export function TooltipIconButton(props) {
                 height: 24,
                 padding: '2px',
                 '& .MuiSvgIcon-root': { fontSize: 20 },
+                '&.Mui-disabled .MuiSvgIcon-root': { color: 'action.disabled' },
               }
             : undefined
         }
@@ -36,5 +38,6 @@ TooltipIconButton.propTypes = {
   title: PropTypes.string,
   onClick: PropTypes.func,
   size: PropTypes.oneOf(['small', 'medium', 'large', 'mini']),
+  disabled: PropTypes.bool,
   children: PropTypes.element,
 }

@@ -44,8 +44,10 @@ import zig from 'react-syntax-highlighter/dist/esm/languages/prism/zig'
 import { Box, IconButton, Stack, Typography } from '@mui/material'
 import { useTheme, alpha } from '@mui/material/styles'
 import ContentCopy from '@mui/icons-material/ContentCopy'
+import VerticalAlignTop from '@mui/icons-material/VerticalAlignTop'
 
 import { AppMethod } from '../../../core/app'
+import { glideTop } from '../../../init'
 
 // the highlight registry: a language outside it falls back to the
 // plain code — the fallback works for the stream with a partial
@@ -144,6 +146,7 @@ const REGISTERED = new Set([
 // the header, the prism colors over the theme mode
 function CodeBlockBase(props) {
   const theme = useTheme()
+  const ref = React.useRef(null)
   const [copied, setCopied] = React.useState(false)
   const timer = React.useRef(null)
   React.useEffect(() => () => timer.current && clearTimeout(timer.current), [])
@@ -161,6 +164,7 @@ function CodeBlockBase(props) {
 
   return (
     <Box
+      ref={ref}
       component={'figure'}
       sx={{
         my: 2,
@@ -186,9 +190,14 @@ function CodeBlockBase(props) {
         <Typography variant={'caption'} color={'text.primary'}>
           {props.language}
         </Typography>
-        <IconButton size={'small'} onClick={onClickCopy}>
-          <ContentCopy sx={{ fontSize: 14, color: copied ? 'primary.main' : 'text.secondary' }} />
-        </IconButton>
+        <Stack direction={'row'} spacing={0.5} alignItems={'center'}>
+          <IconButton size={'small'} onClick={() => glideTop(ref.current, 8)}>
+            <VerticalAlignTop sx={{ fontSize: 14, color: 'text.secondary' }} />
+          </IconButton>
+          <IconButton size={'small'} onClick={onClickCopy}>
+            <ContentCopy sx={{ fontSize: 14, color: copied ? 'primary.main' : 'text.secondary' }} />
+          </IconButton>
+        </Stack>
       </Stack>
       <SyntaxHighlighter
         language={props.language}
@@ -223,6 +232,7 @@ const CodeBlock = React.memo(CodeBlockBase)
 // highlighting — a language outside the registry or no language at
 // all keeps the framed look of a code block
 function PlainCodeBlockBase(props) {
+  const ref = React.useRef(null)
   const [copied, setCopied] = React.useState(false)
   const timer = React.useRef(null)
   React.useEffect(() => () => timer.current && clearTimeout(timer.current), [])
@@ -240,6 +250,7 @@ function PlainCodeBlockBase(props) {
 
   return (
     <Box
+      ref={ref}
       component={'figure'}
       sx={{
         my: 2,
@@ -267,9 +278,14 @@ function PlainCodeBlockBase(props) {
             {props.language}
           </Typography>
         )}
-        <IconButton size={'small'} onClick={onClickCopy} sx={{ ml: 'auto' }}>
-          <ContentCopy sx={{ fontSize: 14, color: copied ? 'primary.main' : 'text.secondary' }} />
-        </IconButton>
+        <Stack direction={'row'} spacing={0.5} alignItems={'center'} sx={{ ml: 'auto' }}>
+          <IconButton size={'small'} onClick={() => glideTop(ref.current, 8)}>
+            <VerticalAlignTop sx={{ fontSize: 14, color: 'text.secondary' }} />
+          </IconButton>
+          <IconButton size={'small'} onClick={onClickCopy}>
+            <ContentCopy sx={{ fontSize: 14, color: copied ? 'primary.main' : 'text.secondary' }} />
+          </IconButton>
+        </Stack>
       </Stack>
       <Box
         component={'code'}

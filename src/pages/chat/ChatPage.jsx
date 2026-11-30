@@ -31,6 +31,7 @@ import {
 import { CHAT_INPUT_SIZE_MIN } from '../../constants'
 import { AppUtils } from '../../utils'
 import { scrollToBottom, watchBottom } from '../../init'
+import { useBubbleSteps } from './hooks/useBubbleSteps'
 
 import { ChatTitleView } from './elements/ChatTitleView'
 import { ContextLimitView } from './elements/ContextLimitView'
@@ -124,6 +125,11 @@ export function ChatPage() {
   // the follow state of the history: the down button reads it
   const [atBottom, setAtBottom] = React.useState(true)
   React.useEffect(() => watchBottom(scrollKey, setAtBottom), [scrollKey])
+  // the bubble steps: the edge flags and the walk by bubbles
+  const { canStepUp, canStepDown, stepUp, stepDown } = useBubbleSteps(
+    scrollKey,
+    groupsReady && chatsReady && chatReady
+  )
 
   const viewMessage = message => ({
     ...message,
@@ -202,6 +208,10 @@ export function ChatPage() {
         <>
           <ChatTitleView
             name={t(chat.name)}
+            canStepUp={canStepUp}
+            onStepUp={stepUp}
+            canStepDown={canStepDown}
+            onStepDown={stepDown}
             canScrollDown={!atBottom}
             onScrollDown={() => scrollToBottom(scrollKey)}
             canRename={(history ?? []).length > 0 && settings.tasksModelLight !== null}

@@ -57,7 +57,7 @@ export function UserBubble(props) {
 
   return (
     <MessageBubble
-      tone={theme => AppUtils.mix(theme.palette.primary.main, theme.palette.background.paper, 0.3)}
+      tone={theme => AppUtils.mix(theme.palette.primary.main, theme.palette.background.paper, 0.4)}
       caption={[props.message.author, props.message.time].join(' · ')}
       collapsed={props.message.collapsed}
       onToggleCollapse={props.onSetCollapsed ? onClickCollapse : undefined}

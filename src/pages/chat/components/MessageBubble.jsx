@@ -47,7 +47,7 @@ export function MessageBubble(props) {
   }
 
   return (
-    <Stack spacing={1}>
+    <Stack spacing={1} data-bubble>
       <Box
         sx={theme => ({
           paddingX: 1.5,

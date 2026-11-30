@@ -40,6 +40,8 @@ export const cnLocalization = {
       t_attachments_clear_text: '全部附件将从消息草稿中移除。消息尚未发送。',
       t_translate: '翻译',
       t_scroll_down: '滚动到底部',
+      t_scroll_step_up: '上一条消息',
+      t_scroll_step_down: '下一条消息',
       t_generating: '思考中...',
       t_cancelled: '生成已取消',
       t_empty_answer: '模型未返回回答',

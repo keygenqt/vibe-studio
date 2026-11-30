@@ -41,6 +41,8 @@ export const enLocalization = {
         'All attachments will be dropped from the draft. The message is not sent yet.',
       t_translate: 'Translate',
       t_scroll_down: 'Scroll to bottom',
+      t_scroll_step_up: 'Previous message',
+      t_scroll_step_down: 'Next message',
       t_generating: 'Thinking...',
       t_cancelled: 'Generation cancelled',
       t_empty_answer: 'The model returned no answer',

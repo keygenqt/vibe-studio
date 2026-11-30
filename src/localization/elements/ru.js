@@ -41,6 +41,8 @@ export const ruLocalization = {
         'Все вложения будут убраны из черновика. Сообщение ещё не отправлено.',
       t_translate: 'Перевод',
       t_scroll_down: 'Прокрутить вниз',
+      t_scroll_step_up: 'Предыдущее сообщение',
+      t_scroll_step_down: 'Следующее сообщение',
       t_generating: 'Думаю...',
       t_cancelled: 'Генерация отменена',
       t_empty_answer: 'Пустой ответ модели',
