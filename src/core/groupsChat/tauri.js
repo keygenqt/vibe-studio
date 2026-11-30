@@ -42,6 +42,9 @@ export const GroupsChatTauri = {
       collapsedChats,
     })
   },
+  setGroupChatPositions: async function (ids) {
+    return invoke('set_group_chat_positions', { ids })
+  },
   selectGroupChat: async function (groupChatId, chatId) {
     return invoke('select_group_chat', { groupChatId, chatId })
   },

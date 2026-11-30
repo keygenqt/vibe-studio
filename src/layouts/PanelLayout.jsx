@@ -6,8 +6,9 @@
  */
 import PropTypes from 'prop-types'
 import { Box } from '@mui/material'
+import { useLocation } from 'react-router'
 
-import { SIDE_BAR_SIZE_MAX, SIDE_BAR_SIZE_MIN } from '../constants'
+import { AppRoutes, SIDE_BAR_SIZE_MAX, SIDE_BAR_SIZE_MIN } from '../constants'
 import { useWorkspace, WorkspaceMethod } from '../core'
 import { useDragResize } from '../hooks'
 import { HandleView } from './components'
@@ -16,6 +17,11 @@ import { ScrollLayout } from './ScrollLayout'
 
 export function PanelLayout(props) {
   const workspace = useWorkspace()
+  const location = useLocation()
+  // the collapse works on the main section only: the root and the chat pages
+  const collapsed =
+    workspace.sideBarCollapsed &&
+    (location.pathname === AppRoutes.main() || location.pathname.startsWith(AppRoutes.chat('')))
   const drag = useDragResize({
     axis: 'x',
     getSize: () => workspace.sideBarSize,
@@ -36,7 +42,7 @@ export function PanelLayout(props) {
           display: 'flex',
           flexDirection: 'column',
           gap: '10px',
-          opacity: workspace.sideBarCollapsed ? 0 : 1,
+          opacity: collapsed ? 0 : 1,
           boxSizing: 'border-box',
           transition: drag.dragging
             ? 'none'
@@ -71,7 +77,7 @@ export function PanelLayout(props) {
       </Box>
       <HandleView
         orientation="vertical"
-        onPointerDown={workspace.sideBarCollapsed ? undefined : drag.onHandlePointerDown}
+        onPointerDown={collapsed ? undefined : drag.onHandlePointerDown}
       />
       <Box
         sx={theme => ({
@@ -80,7 +86,7 @@ export function PanelLayout(props) {
           display: 'flex',
           flexDirection: 'column',
           gap: '10px',
-          marginLeft: workspace.sideBarCollapsed
+          marginLeft: collapsed
             ? `calc(-1 * (${workspace.sideBarSize}px + ${theme.spacing(2)} + 2px))`
             : 0,
           position: 'relative',

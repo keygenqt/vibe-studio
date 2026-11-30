@@ -4,5 +4,6 @@ CREATE TABLE groups_chat (
     system_prompt TEXT,
     model_id INTEGER NOT NULL,
     icon TEXT,
-    icon_color TEXT
+    icon_color TEXT,
+    position INTEGER NOT NULL DEFAULT 0
 );

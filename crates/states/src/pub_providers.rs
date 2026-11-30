@@ -32,6 +32,11 @@ pub fn delete_provider(store: &Store, id: i32) -> Result<usize> {
     store.delete_provider(id)
 }
 
+/// Persists the provider display order: the ids in the final order.
+pub fn set_provider_positions(store: &Store, ids: &[i32]) -> Result<()> {
+    store.set_provider_positions(ids)
+}
+
 /// All models, optionally of one provider — `None` takes the whole
 /// table behind the providers block state.
 pub fn get_provider_models(store: &Store, provider_id: Option<i32>) -> Result<Vec<ProviderModelData>> {

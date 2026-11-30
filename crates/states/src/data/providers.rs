@@ -25,6 +25,9 @@ pub struct ProviderData {
     pub api_key: Option<String>,
     /// Project/folder id for providers that route by it (Yandex).
     pub project: Option<String>,
+    /// Store-owned display order: written only by the reorder
+    /// command, rides the row to the shell.
+    pub position: i32,
 }
 
 diesel::table! {
@@ -35,6 +38,7 @@ diesel::table! {
         host -> Text,
         api_key -> Nullable<Text>,
         project -> Nullable<Text>,
+        position -> Integer,
     }
 }
 
@@ -49,9 +53,11 @@ struct ProviderRow {
     host: String,
     api_key: Option<String>,
     project: Option<String>,
+    position: i32,
 }
 
-/// Insert or update values: the id is owned by SQLite.
+/// Insert or update values: the id is owned by SQLite, the position
+/// stays out — inserts take the default 0, updates never touch it.
 #[derive(Debug, Clone, Insertable, AsChangeset)]
 #[diesel(table_name = providers)]
 struct ProviderNewData {
@@ -72,6 +78,7 @@ impl From<ProviderRow> for ProviderData {
             host: row.host,
             api_key: row.api_key,
             project: row.project,
+            position: row.position,
         }
     }
 }
@@ -90,11 +97,12 @@ impl From<&ProviderData> for ProviderNewData {
 }
 
 impl Store {
-    /// All configured providers, in id order — `id` is the rowid
-    /// alias, the table has no secondary indexes.
+    /// All configured providers in stored order: position first,
+    /// untouched rows (default 0) above the dragged ones by id.
     pub(crate) fn get_providers(&self) -> Result<Vec<ProviderData>> {
-        Ok(self
-            .select::<_, ProviderRow>(providers::table)?
+        Ok(providers::table
+            .order((providers::position.asc(), providers::id.desc()))
+            .load::<ProviderRow>(&mut *self.lock())?
             .into_iter()
             .map(ProviderData::from)
             .collect())
@@ -113,6 +121,22 @@ impl Store {
         let values = ProviderNewData::from(provider);
         let row: ProviderRow = self.save(providers::table, provider.id, values)?;
         Ok(ProviderData::from(row))
+    }
+
+    /// Persists the display order: writes `position` 1..N in the
+    /// given id order. Unknown ids write nothing, gaps stay — the
+    /// order is relative, not dense.
+    pub(crate) fn set_provider_positions(&self, ids: &[i32]) -> Result<()> {
+        let mut conn = self.lock();
+        conn.transaction::<(), anyhow::Error, _>(|conn| {
+            for (index, id) in ids.iter().enumerate() {
+                diesel::update(providers::table.find(*id))
+                    .set(providers::position.eq((index + 1) as i32))
+                    .execute(conn)?;
+            }
+            Ok(())
+        })?;
+        Ok(())
     }
 
     /// Deletes the provider with the given id, returns affected rows.

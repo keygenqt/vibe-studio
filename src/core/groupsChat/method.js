@@ -22,6 +22,9 @@ export const GroupsChatMethod = {
   setGroupChatView: function (groupChatId, collapsedGroup, collapsedChats) {
     return GroupsChatTauri.setGroupChatView(groupChatId, collapsedGroup, collapsedChats)
   },
+  setGroupChatPositions: function (ids) {
+    return GroupsChatTauri.setGroupChatPositions(ids)
+  },
   selectGroupChat: function (groupChatId, chatId) {
     return GroupsChatTauri.selectGroupChat(groupChatId, chatId)
   },

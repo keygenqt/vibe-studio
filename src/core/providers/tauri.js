@@ -49,6 +49,9 @@ export const ProvidersTauri = {
   saveProviderModels: async function (providerId, checked) {
     return invoke('save_provider_models', { providerId, checked })
   },
+  setProviderPositions: async function (ids) {
+    return invoke('set_provider_positions', { ids })
+  },
   onState: async function () {
     return listen('event-providers', event => {
       // the fresh block state assembled by Rust: catalog, providers, models

@@ -28,6 +28,9 @@ pub struct GroupChatData {
     pub icon: Option<String>,
     /// User-owned icon color scheme key; `None` = the accent color.
     pub icon_color: Option<String>,
+    /// Store-owned display order: written only by the reorder
+    /// command, rides the row to the shell.
+    pub position: i32,
 }
 
 diesel::table! {
@@ -38,6 +41,7 @@ diesel::table! {
         model_id -> Integer,
         icon -> Nullable<Text>,
         icon_color -> Nullable<Text>,
+        position -> Integer,
     }
 }
 
@@ -52,10 +56,12 @@ struct GroupChatRow {
     model_id: i32,
     icon: Option<String>,
     icon_color: Option<String>,
+    position: i32,
 }
 
-/// Insert values: the id is owned by SQLite. `AsChangeset` only
-/// satisfies the generic `save` signature — update goes concrete.
+/// Insert values: the id is owned by SQLite, the position stays out
+/// — inserts take the default 0. `AsChangeset` only satisfies the
+/// generic `save` signature — update goes concrete.
 #[derive(Debug, Clone, Insertable, AsChangeset)]
 #[diesel(table_name = groups_chat)]
 struct GroupChatNewData {
@@ -76,6 +82,7 @@ impl From<GroupChatRow> for GroupChatData {
             model_id: row.model_id,
             icon: row.icon,
             icon_color: row.icon_color,
+            position: row.position,
         }
     }
 }
@@ -94,11 +101,12 @@ impl From<&GroupChatData> for GroupChatNewData {
 }
 
 impl Store {
-    /// All chat groups, in id order — `id` is the rowid alias, the
-    /// table has no secondary indexes.
+    /// All chat groups in stored order: position first, untouched
+    /// rows (default 0) above the dragged ones by id.
     pub(crate) fn get_groups_chat(&self) -> Result<Vec<GroupChatData>> {
-        Ok(self
-            .select::<_, GroupChatRow>(groups_chat::table)?
+        Ok(groups_chat::table
+            .order((groups_chat::position.asc(), groups_chat::id.desc()))
+            .load::<GroupChatRow>(&mut *self.lock())?
             .into_iter()
             .map(GroupChatData::from)
             .collect())
@@ -135,6 +143,22 @@ impl Store {
                 Ok(GroupChatData::from(row))
             }
         }
+    }
+
+    /// Persists the display order: writes `position` 1..N in the
+    /// given id order. Unknown ids write nothing, gaps stay — the
+    /// order is relative, not dense.
+    pub(crate) fn set_group_chat_positions(&self, ids: &[i32]) -> Result<()> {
+        let mut conn = self.lock();
+        conn.transaction::<(), anyhow::Error, _>(|conn| {
+            for (index, id) in ids.iter().enumerate() {
+                diesel::update(groups_chat::table.find(*id))
+                    .set(groups_chat::position.eq((index + 1) as i32))
+                    .execute(conn)?;
+            }
+            Ok(())
+        })?;
+        Ok(())
     }
 
     /// Deletes the group with the given id, returns affected rows.

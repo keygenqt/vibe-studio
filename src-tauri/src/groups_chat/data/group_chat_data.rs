@@ -22,6 +22,10 @@ pub struct GroupChatData {
     pub icon: Option<String>,
     /// User-owned icon color scheme key; `None` = the accent color.
     pub icon_color: Option<String>,
+    /// Store-owned display order; rides the row to the shell, the
+    /// save never writes it.
+    #[serde(default)]
+    pub position: i32,
 }
 
 impl From<studio_core::GroupChatData> for GroupChatData {
@@ -33,6 +37,7 @@ impl From<studio_core::GroupChatData> for GroupChatData {
             model_id: data.model_id,
             icon: data.icon,
             icon_color: data.icon_color,
+            position: data.position,
         }
     }
 }
@@ -46,6 +51,7 @@ impl From<&GroupChatData> for studio_core::GroupChatData {
             model_id: data.model_id,
             icon: data.icon.clone(),
             icon_color: data.icon_color.clone(),
+            position: data.position,
         }
     }
 }

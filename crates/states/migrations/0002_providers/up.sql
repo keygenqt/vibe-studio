@@ -4,5 +4,6 @@ CREATE TABLE providers (
     provider TEXT NOT NULL,
     host TEXT NOT NULL,
     api_key TEXT,
-    project TEXT
+    project TEXT,
+    position INTEGER NOT NULL DEFAULT 0
 );

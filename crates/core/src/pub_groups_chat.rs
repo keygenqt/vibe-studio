@@ -63,6 +63,12 @@ pub fn delete_group_chat(store: &Store, id: i32) -> Result<()> {
     Ok(())
 }
 
+/// Persists the group display order: the ids in the final order.
+/// Unknown ids write nothing — a stale list is not an error.
+pub fn set_group_chat_positions(store: &Store, ids: &[i32]) -> Result<()> {
+    studio_states::set_group_chat_positions(store, ids)
+}
+
 /// All group chat history rows; a store error yields an empty list —
 /// loading never blocks the UI.
 pub fn get_group_chat_histories(store: &Store) -> Vec<GroupChatHistoryData> {

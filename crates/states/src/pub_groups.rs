@@ -32,6 +32,11 @@ pub fn delete_group_chat(store: &Store, id: i32) -> Result<usize> {
     store.delete_group_chat(id)
 }
 
+/// Persists the group display order: the ids in the final order.
+pub fn set_group_chat_positions(store: &Store, ids: &[i32]) -> Result<()> {
+    store.set_group_chat_positions(ids)
+}
+
 /// All group chat history rows.
 pub fn get_group_chat_histories(store: &Store) -> Result<Vec<GroupChatHistoryData>> {
     store.get_group_chat_histories()

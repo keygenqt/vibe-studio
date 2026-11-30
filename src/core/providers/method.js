@@ -19,4 +19,7 @@ export const ProvidersMethod = {
   saveProviderModels: function (providerId, checked) {
     return ProvidersTauri.saveProviderModels(providerId, checked)
   },
+  setProviderPositions: function (ids) {
+    return ProvidersTauri.setProviderPositions(ids)
+  },
 }

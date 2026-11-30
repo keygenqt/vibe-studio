@@ -65,6 +65,18 @@ pub fn delete_provider(window: WebviewWindow, store: State<Store>, id: i32) -> R
     OkEmit(&window, ProvidersData::new(&store))
 }
 
+/// Persists the provider display order: the ids in the final order;
+/// emits and returns the fresh state of the providers block.
+#[tauri::command]
+pub fn set_provider_positions(
+    window: WebviewWindow,
+    store: State<Store>,
+    ids: Vec<i32>,
+) -> Result<ProvidersData, String> {
+    studio_core::set_provider_positions(&store, &ids).map_err(|e| e.to_string())?;
+    OkEmit(&window, ProvidersData::new(&store))
+}
+
 /// Fetches the live model catalog of a provider host.
 #[tauri::command]
 pub async fn get_provider_models_by_type(

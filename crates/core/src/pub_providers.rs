@@ -57,6 +57,12 @@ pub fn delete_provider(store: &Store, id: i32) -> Result<()> {
     Ok(())
 }
 
+/// Persists the provider display order: the ids in the final order.
+/// Unknown ids write nothing — a stale list is not an error.
+pub fn set_provider_positions(store: &Store, ids: &[i32]) -> Result<()> {
+    studio_states::set_provider_positions(store, ids)
+}
+
 /// All models, optionally of one provider; a store error yields an
 /// empty list — loading never blocks the UI.
 pub fn get_provider_models(store: &Store, provider_id: Option<i32>) -> Vec<ProviderModelData> {

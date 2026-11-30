@@ -55,6 +55,18 @@ pub fn delete_group_chat(window: WebviewWindow, store: State<Store>, id: i32) ->
     OkEmit(&window, GroupsChatData::new(&store))
 }
 
+/// Persists the group display order: the ids in the final order;
+/// emits and returns the fresh state of the groups chat block.
+#[tauri::command]
+pub fn set_group_chat_positions(
+    window: WebviewWindow,
+    store: State<Store>,
+    ids: Vec<i32>,
+) -> Result<GroupsChatData, String> {
+    studio_core::set_group_chat_positions(&store, &ids).map_err(|e| e.to_string())?;
+    OkEmit(&window, GroupsChatData::new(&store))
+}
+
 /// All chats.
 #[tauri::command]
 pub fn get_chats(store: State<Store>) -> Vec<ChatData> {

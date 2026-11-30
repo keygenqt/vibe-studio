@@ -103,11 +103,13 @@ pub fn run() {
             providers::commands::get_model_defaults,
             providers::commands::save_provider_model,
             providers::commands::save_provider_models,
+            providers::commands::set_provider_positions,
             // groups chat: groups, chats and their view state
             groups_chat::commands::get_groups_chat,
             groups_chat::commands::get_group_chat,
             groups_chat::commands::save_group_chat,
             groups_chat::commands::delete_group_chat,
+            groups_chat::commands::set_group_chat_positions,
             groups_chat::commands::get_chats,
             groups_chat::commands::save_chat,
             groups_chat::commands::delete_chat,

@@ -23,6 +23,10 @@ pub struct ProviderData {
     pub api_key: Option<String>,
     /// Project/folder id for providers that route by it.
     pub project: Option<String>,
+    /// Store-owned display order; rides the row to the shell, the
+    /// save never writes it.
+    #[serde(default)]
+    pub position: i32,
 }
 
 impl From<studio_core::ProviderData> for ProviderData {
@@ -34,6 +38,7 @@ impl From<studio_core::ProviderData> for ProviderData {
             host: data.host,
             api_key: data.api_key,
             project: data.project,
+            position: data.position,
         }
     }
 }
@@ -47,6 +52,7 @@ impl From<&ProviderData> for studio_core::ProviderData {
             host: data.host.clone(),
             api_key: data.api_key.clone(),
             project: data.project.clone(),
+            position: data.position,
         }
     }
 }
