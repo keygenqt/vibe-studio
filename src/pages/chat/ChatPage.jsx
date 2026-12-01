@@ -32,6 +32,7 @@ import { CHAT_INPUT_SIZE_MIN } from '../../constants'
 import { AppUtils } from '../../utils'
 import { scrollToBottom, watchBottom } from '../../init'
 import { useBubbleSteps } from './hooks/useBubbleSteps'
+import { useCacheReset } from './hooks/useCacheReset'
 
 import { ChatTitleView } from './elements/ChatTitleView'
 import { ContextLimitView } from './elements/ContextLimitView'
@@ -105,13 +106,14 @@ export function ChatPage() {
     (history ?? []).find(item => item.messageType === 'compress' && item.status === 'progress') ??
     null
 
-  // the context limit plate: the measured input of each answer — the
-  // plate paints after the first answer whose call crossed the limit
+  // the context limit plate: the measured context of each answer
+  // (full input) — the plate paints after the first answer whose
+  // call crossed the limit
   const contextLimitId = React.useMemo(() => {
     if (!history || !settings.chatContextLimit) return null
     const limit = settings.chatContextLimit * 1000
     const crossed = history.find(
-      message => message.messageType === 'assistant' && message.tokensInput > limit
+      message => message.messageType === 'assistant' && message.tokensFullInput > limit
     )
     return crossed?.id ?? null
   }, [history, settings.chatContextLimit])
@@ -119,6 +121,10 @@ export function ChatPage() {
   // the chat opens at the bottom: this many last messages render
   // markdown at once — the rest upgrade lazily on the scroll up
   const VISIBLE_TAIL = 4
+
+  // the cache reset flash: the stats line flashes red when the fresh
+  // answer's cache share collapsed
+  const cacheReset = useCacheReset(cid, history)
 
   // the per-chat scroll key: the follow state and the saved position
   const scrollKey = `chat.history:${cid}`
@@ -297,6 +303,7 @@ export function ChatPage() {
             groupModel={groupModel}
             stats={stats}
             contextLimit={settings.chatContextLimit}
+            cacheReset={cacheReset}
           />
 
           {chatAttachments.length > 0 && (

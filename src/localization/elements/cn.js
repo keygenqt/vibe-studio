@@ -72,7 +72,7 @@ export const cnLocalization = {
       t_stats_translate: '翻译',
       t_stats_attachments: '附件',
       t_stats_input: '输入',
-      t_stats_cached: '来自缓存',
+      t_stats_cached: '缓存',
       t_effort: '推理力度',
       t_think: '推理',
       t_enabled: '开启',

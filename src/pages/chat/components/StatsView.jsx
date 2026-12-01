@@ -25,15 +25,21 @@ const COMPACT_ICON_SX = { fontSize: 13 }
 export function StatsView(props) {
   const { t } = useTranslation()
   const stats = props.stats
+  const cacheReset = props.cacheReset ?? false
   if (!stats) return null
+  // the full sums from the hook: the context is the measured input
+  // plus the cache hits, the output adds the generated artifacts
+  const context = stats.tokensFullInput ?? 0
+  const output = stats.tokensFullOutput ?? 0
   // only the measured facts paint: what the provider did not report
   // stays out of the view
-  const hasInput = stats.tokensInput > 0
+  const hasContext = context > 0
   const hasCached = stats.tokensCached > 0
+  const hasInput = stats.tokensInput > 0
   const hasAnswer = stats.tokensOutput > 0
   const hasThinking = stats.tokensThinking > 0
   const hasSpeed = stats.tokensPerSecond != null
-  if (!hasInput && !hasAnswer) return null
+  if (!hasContext && output === 0) return null
 
   const limit = props.contextLimit != null ? props.contextLimit * 1000 : null
   // the footer sums the artifacts: summary, compress and translate
@@ -74,33 +80,35 @@ export function StatsView(props) {
     <TooltipView
       title={
         <Stack spacing={1} sx={{ minWidth: 220, py: 0.5 }}>
-          {limit != null && hasInput && (
+          {hasContext && (
             <Box>
               <Stack direction={'row'} spacing={1} alignItems={'center'}>
-                <Typography variant={'caption'} color={'text.secondary'}>
-                  {t('chat.t_stats_context')}
-                </Typography>
+                <ArrowUpward sx={ICON_SX} />
+                <Typography variant={'caption'}>{t('chat.t_stats_context')}</Typography>
                 <Typography variant={'caption'} sx={{ ml: 'auto' }}>
-                  {AppUtils.human(stats.tokensInput)} / {AppUtils.human(limit)}
+                  {limit != null
+                    ? `${AppUtils.human(context)} / ${AppUtils.human(limit)}`
+                    : AppUtils.human(context)}
                 </Typography>
               </Stack>
-              <LinearProgress
-                variant={'determinate'}
-                color={stats.tokensInput > limit ? 'error' : 'primary'}
-                value={Math.min(100, (stats.tokensInput / limit) * 100)}
-                sx={{ mt: 0.5, height: 4, borderRadius: 1 }}
-              />
+              {limit != null && (
+                <LinearProgress
+                  variant={'determinate'}
+                  color={context > limit ? 'error' : 'primary'}
+                  value={Math.min(100, (context / limit) * 100)}
+                  sx={{ mt: 0.5, height: 4, borderRadius: 1 }}
+                />
+              )}
+              {(hasCached || hasInput) && (
+                <Stack spacing={0.25} sx={{ pl: '22px', pt: 0.25 }}>
+                  {hasCached &&
+                    subRow('cached', t('chat.t_stats_cached'), AppUtils.human(stats.tokensCached))}
+                  {hasInput &&
+                    subRow('input', t('chat.t_stats_input'), AppUtils.human(stats.tokensInput))}
+                </Stack>
+              )}
             </Box>
           )}
-          {hasInput &&
-            section(
-              <ArrowDownward sx={ICON_SX} />,
-              t('chat.t_stats_input'),
-              AppUtils.human(stats.tokensInput),
-              hasCached
-                ? [subRow('cached', t('chat.t_stats_cached'), AppUtils.human(stats.tokensCached))]
-                : []
-            )}
           {hasAnswer &&
             section(
               <ChatBubbleOutline sx={ICON_SX} />,
@@ -170,19 +178,28 @@ export function StatsView(props) {
       <Typography
         variant={'caption'}
         noWrap
-        color={'text.secondary'}
-        sx={{ minWidth: 0, display: 'inline-flex', alignItems: 'center', gap: 0.5 }}
+        color={cacheReset ? 'error.main' : 'text.secondary'}
+        sx={{
+          minWidth: 0,
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 0.5,
+        }}
       >
-        {hasInput && (
+        {hasContext && (
           <Box component={'span'} sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
-            <ArrowDownward sx={COMPACT_ICON_SX} />
-            {AppUtils.human(stats.tokensInput)}
+            <ArrowUpward
+              sx={{ ...COMPACT_ICON_SX, color: cacheReset ? 'error.main' : undefined }}
+            />
+            {AppUtils.human(context)}
           </Box>
         )}
-        {hasAnswer && (
+        {output > 0 && (
           <Box component={'span'} sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
-            <ArrowUpward sx={COMPACT_ICON_SX} />
-            {AppUtils.human(stats.tokensOutput)}
+            <ArrowDownward
+              sx={{ ...COMPACT_ICON_SX, color: cacheReset ? 'error.main' : undefined }}
+            />
+            {AppUtils.human(output)}
           </Box>
         )}
       </Typography>
@@ -191,8 +208,10 @@ export function StatsView(props) {
 }
 
 StatsView.propTypes = {
-  // the chat usage stats from Rust: the breakdown and the speed
+  // the chat usage stats from Rust, the full sums added in useChat
   stats: PropTypes.shape({
+    tokensFullInput: PropTypes.number,
+    tokensFullOutput: PropTypes.number,
     tokensOutput: PropTypes.number,
     tokensThinking: PropTypes.number,
     tokensTranslate: PropTypes.number,
@@ -206,4 +225,6 @@ StatsView.propTypes = {
   }),
   // the context limit in thousands of tokens, from the settings
   contextLimit: PropTypes.number,
+  // the cache reset flash: the line paints red and bold for a moment
+  cacheReset: PropTypes.bool,
 }

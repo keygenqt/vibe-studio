@@ -73,7 +73,7 @@ export const ruLocalization = {
       t_stats_translate: 'Перевод',
       t_stats_attachments: 'Вложения',
       t_stats_input: 'Ввод',
-      t_stats_cached: 'Из кэша',
+      t_stats_cached: 'Кэш',
       t_effort: 'Усилие',
       t_think: 'Рассуждения',
       t_enabled: 'Включено',

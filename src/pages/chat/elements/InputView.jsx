@@ -49,6 +49,7 @@ export function InputView(props) {
     groupModel,
     stats,
     contextLimit,
+    cacheReset,
   } = props
   const inputRef = React.useRef(null)
 
@@ -290,7 +291,7 @@ export function InputView(props) {
                     </Button>
                   </Tooltip>
                 )}
-                <StatsView stats={stats} contextLimit={contextLimit} />
+                <StatsView stats={stats} contextLimit={contextLimit} cacheReset={cacheReset} />
               </Stack>
             )}
           </Stack>
@@ -421,4 +422,6 @@ InputView.propTypes = {
   stats: PropTypes.object,
   // the context limit in thousands of tokens
   contextLimit: PropTypes.number,
+  // the cache reset flash: the stats line paints red for a moment
+  cacheReset: PropTypes.bool,
 }

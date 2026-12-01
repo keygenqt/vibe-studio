@@ -73,7 +73,7 @@ export const enLocalization = {
       t_stats_translate: 'Translation',
       t_stats_attachments: 'Attachments',
       t_stats_input: 'Input',
-      t_stats_cached: 'From cache',
+      t_stats_cached: 'Cache',
       t_effort: 'Effort',
       t_think: 'Reasoning',
       t_enabled: 'Enabled',
