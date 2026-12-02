@@ -138,6 +138,9 @@ export const ChatMethod = {
   deleteMessage: function (chatId, messageId) {
     return ChatTauri.deleteMessage(chatId, messageId)
   },
+  copyMessage: function (chatId, messageId) {
+    return ChatTauri.copyMessage(chatId, messageId)
+  },
   setMessageCollapsed: function (chatId, messageId, collapsed) {
     return ChatTauri.setMessageCollapsed(chatId, messageId, collapsed)
   },

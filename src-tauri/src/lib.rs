@@ -124,6 +124,7 @@ pub fn run() {
             chat::commands::chat_set_message_show_type,
             chat::commands::chat_set_message_collapsed,
             chat::commands::chat_delete_message,
+            chat::commands::chat_copy_message,
             chat::commands::chat_resend_message,
             chat::commands::chat_translate_message,
             chat::commands::chat_compress_message,

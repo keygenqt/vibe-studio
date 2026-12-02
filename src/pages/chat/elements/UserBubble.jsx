@@ -12,7 +12,7 @@ import DeleteOutline from '@mui/icons-material/DeleteOutline'
 import AutoAwesome from '@mui/icons-material/AutoAwesome'
 
 import { AttachmentChip, MessageBubble } from '../components'
-import { AppMethod, UiMethod } from '../../../core'
+import { UiMethod } from '../../../core'
 import { AppUtils } from '../../../utils'
 
 export function UserBubble(props) {
@@ -21,7 +21,7 @@ export function UserBubble(props) {
   // the logic stays with the view: the shell owns presentation only
   const onClickCopy = async () => {
     try {
-      await AppMethod.clipboardWriteText(shownText)
+      await props.onCopy(props.message.id)
       return true
     } catch (err) {
       UiMethod.showError(t(String(err)))
@@ -51,17 +51,13 @@ export function UserBubble(props) {
     }
   }
 
-  // the copy takes the shown view: the summary or the text itself
-  const shownText =
-    props.message.showType === 'summary' ? props.message.summary : props.message.text
-
   return (
     <MessageBubble
       tone={theme => AppUtils.mix(theme.palette.primary.main, theme.palette.background.paper, 0.4)}
       caption={[props.message.author, props.message.time].join(' · ')}
       collapsed={props.message.collapsed}
       onToggleCollapse={props.onSetCollapsed ? onClickCollapse : undefined}
-      onCopy={shownText ? onClickCopy : undefined}
+      onCopy={onClickCopy}
       primary={[
         { key: 'refresh', Icon: Refresh, onClick: props.onRefresh },
         { key: 'delete', Icon: DeleteOutline, onClick: props.onDelete },
@@ -135,6 +131,8 @@ UserBubble.propTypes = {
   }).isRequired,
   // the message text size in px
   fontSize: PropTypes.number.isRequired,
+  // copies the message: the ids go to Rust, the text is built there
+  onCopy: PropTypes.func,
   // opens the resend confirmation: everything below goes away
   onRefresh: PropTypes.func.isRequired,
   // opens the delete confirmation: the message and everything below

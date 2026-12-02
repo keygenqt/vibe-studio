@@ -23,6 +23,7 @@ use crate::ChatStreamEvent;
 use crate::data::TranslateTargetData;
 use crate::defaults::models;
 use crate::services::attachment;
+use crate::services::clipboard;
 use crate::services::stream;
 use crate::services::tokens;
 use crate::utils;
@@ -299,6 +300,43 @@ pub fn chat_delete_message(store: &Store, chat_id: i32, message_id: i32) -> Resu
     tokens::cancel_summary_token(message_id);
     studio_states::delete_chat_histories_from(store, chat_id, message_id)?;
     Ok(())
+}
+
+/// Copies one message of the chat to the clipboard: the artifact of
+/// the shown view — the translate, the summary or the thinking, with
+/// the fallback to the text while the artifact is not there yet. The
+/// text view of a user message copies the prompt (the text with the
+/// inlined files and the image facts), of an answer or a compress
+/// base — the stored text. The UI is not trusted: the chat must
+/// exist and the message must belong to it.
+pub fn chat_copy_message(store: &Store, chat_id: i32, message_id: i32) -> Result<()> {
+    studio_states::get_chat(store, chat_id)?;
+    let histories = studio_states::get_chat_histories(store, chat_id)?;
+    let message = histories
+        .iter()
+        .find(|message| message.id == Some(message_id))
+        .ok_or_else(|| anyhow::anyhow!("Unknown message."))?;
+    // the shown view the toggle persisted — the copy follows it; the
+    // cut and failed answers always render as text
+    let show_type = if message.status == ChatStatus::Complete {
+        message.show_type
+    } else {
+        ChatShowType::Text
+    };
+    let text = match show_type {
+        // the artifact of the shown view; a missing one falls back to
+        // the text — the generation may not have landed yet
+        ChatShowType::Translate => message.translate.clone().unwrap_or_else(|| message.text.clone()),
+        ChatShowType::Summary => message.summary.clone().unwrap_or_else(|| message.text.clone()),
+        ChatShowType::Thinking => message.thinking.clone().unwrap_or_else(|| message.text.clone()),
+        // the user turn in the text view copies the prompt: the text
+        // with the inlined files and the image facts
+        ChatShowType::Text if message.message_type == ChatMessageType::User => {
+            attachment::render_message_parts(store, message)?.0
+        }
+        ChatShowType::Text => message.text.clone(),
+    };
+    clipboard::write_text(&text)
 }
 
 /// The send path shared by send and resend: resolves the chat's

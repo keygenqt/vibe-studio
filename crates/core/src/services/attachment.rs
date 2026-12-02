@@ -60,12 +60,14 @@ pub struct AttachmentItemData {
 }
 
 /// The prompt parts built from the validated attachments: the text
-/// files inlined under their full paths, the images as base64 strings.
+/// files inlined under their full paths, the images as base64 strings
+/// with their facts inlined next to them.
 #[derive(Debug, Default)]
 pub(crate) struct PreparedAttachments {
     /// The rows ready to store with the user message.
     pub rows: Vec<ChatAttachmentNewData>,
-    /// The inlined text files, appended after the user text.
+    /// The inlined prompt blocks: the text files and the image
+    /// facts, appended after the user text.
     pub inline: String,
     /// The base64 images for a vision model.
     pub images: Vec<String>,
@@ -256,6 +258,9 @@ fn prepare_bytes(
     }
     match sniff_mime(bytes) {
         Some(mime) => {
+            prepared
+                .inline
+                .push_str(&render_image(path.unwrap_or(name), mime, bytes.len()));
             prepared.images.push(BASE64.encode(bytes));
             prepared.rows.push(ChatAttachmentNewData {
                 name: name.to_string(),
@@ -269,6 +274,8 @@ fn prepare_bytes(
         None if is_text(bytes) => {
             prepared.inline.push_str(&render_inline(
                 path.expect("file text carries its path"),
+                "text/plain",
+                bytes.len(),
                 std::str::from_utf8(bytes).expect("utf-8 checked"),
             ));
             prepared.rows.push(ChatAttachmentNewData {
@@ -319,10 +326,17 @@ fn read_capped(path: &PathBuf, name: &str) -> Result<Vec<u8>> {
     Ok(std::fs::read(path).map_err(|_| anyhow!("File cannot be read: {name}."))?)
 }
 
-/// One text file in the prompt: the full path as the header, the
-/// content raw — no fence, nothing to break out of.
-pub(crate) fn render_inline(path: &str, content: &str) -> String {
-    format!("\n\n[{path}]\n{content}\n")
+/// One text file in the prompt: the header carries the facts — the
+/// full path, mime, size — the content raw, no fence, nothing to
+/// break out of.
+pub(crate) fn render_inline(path: &str, mime: &str, size: usize, content: &str) -> String {
+    format!("\n\n[{path}, {mime}, {size} bytes]\n{content}\n")
+}
+
+/// One image attachment in the prompt: the path (the name for a
+/// clipboard image) with its facts — mime and size, no bytes.
+pub(crate) fn render_image(path: &str, mime: &str, size: usize) -> String {
+    format!("\n\n[{path}, {mime}, {size} bytes]")
 }
 
 /// The prompt parts of a stored message, rebuilt from the database
@@ -342,10 +356,12 @@ pub(crate) fn prepare_stored(store: &Store, message: &ChatHistoryData) -> Result
     let blobs = studio_states::get_chat_attachment_blobs(store, message.id.expect("stored message id"))?;
     for blob in &blobs {
         if blob.mime.starts_with("image/") {
+            let path = blob.path.as_deref().unwrap_or(&blob.name);
+            prompt.push_str(&render_image(path, &blob.mime, blob.data.len()));
             images.push(BASE64.encode(&blob.data));
         } else {
             let path = blob.path.as_deref().unwrap_or(&blob.name);
-            prompt.push_str(&render_inline(path, stored_text(blob)?));
+            prompt.push_str(&render_inline(path, &blob.mime, blob.data.len(), stored_text(blob)?));
         }
     }
     let images = if images.is_empty() { None } else { Some(images) };
@@ -369,22 +385,19 @@ pub(crate) fn render_message_parts(
     for blob in &blobs {
         let path = blob.path.as_deref().unwrap_or(&blob.name);
         if blob.mime.starts_with("image/") {
+            content.push_str(&render_image(path, &blob.mime, blob.data.len()));
             images.push((path.to_string(), BASE64.encode(&blob.data)));
         } else {
-            content.push_str(&render_inline(path, stored_text(blob)?));
+            content.push_str(&render_inline(path, &blob.mime, blob.data.len(), stored_text(blob)?));
         }
     }
     Ok((content, images))
 }
 
 /// Renders a stored message as text only — the compress base cannot
-/// re-attach images, they go as named placeholders.
+/// re-attach images, their blocks with the facts stay in the text.
 pub(crate) fn render_message(store: &Store, message: &ChatHistoryData) -> Result<String> {
-    let (mut content, images) = render_message_parts(store, message)?;
-    for (path, _) in &images {
-        content.push_str(&format!("\n\n[attached image: {path}]"));
-    }
-    Ok(content)
+    Ok(render_message_parts(store, message)?.0)
 }
 
 /// The stored text bytes as UTF-8; the store keeps only validated

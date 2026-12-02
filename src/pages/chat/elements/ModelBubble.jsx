@@ -14,7 +14,7 @@ import Translate from '@mui/icons-material/Translate'
 
 import { DeferredMarkdown } from './DeferredMarkdown'
 import { MessageBubble } from '../components'
-import { AppMethod, UiMethod } from '../../../core'
+import { UiMethod } from '../../../core'
 import { useThinkingPreview } from '../hooks/useThinkingPreview'
 
 export function ModelBubble(props) {
@@ -34,7 +34,7 @@ export function ModelBubble(props) {
   // the logic stays with the view: the shell owns presentation only
   const onClickCopy = async () => {
     try {
-      await AppMethod.clipboardWriteText(shownText)
+      await props.onCopy(message.id)
       return true
     } catch (err) {
       UiMethod.showError(t(String(err)))
@@ -82,17 +82,6 @@ export function ModelBubble(props) {
     }
   }
 
-  // the copy takes the shown view: the active artifact, not the
-  // original text
-  const shownText =
-    showType === 'translate'
-      ? props.translation
-      : showType === 'summary'
-        ? message.summary
-        : showType === 'thinking'
-          ? message.thinking
-          : message.text
-
   // the toggle row: each entry carries its own availability gate
   const toggles = [
     !message.collapsed &&
@@ -136,7 +125,7 @@ export function ModelBubble(props) {
       captionColor={isError ? 'error.main' : undefined}
       collapsed={message.collapsed}
       onToggleCollapse={isFinal && props.onSetCollapsed ? onClickCollapse : undefined}
-      onCopy={!isProgress && shownText ? onClickCopy : undefined}
+      onCopy={!isProgress && message.text ? onClickCopy : undefined}
       primary={!isProgress ? [{ key: 'delete', Icon: DeleteOutline, onClick: props.onDelete }] : []}
       toggles={toggles}
     >
@@ -229,6 +218,8 @@ ModelBubble.propTypes = {
   translation: PropTypes.string,
   // a translation request is running for this message
   translating: PropTypes.bool,
+  // copies the message: the ids go to Rust, the text is built there
+  onCopy: PropTypes.func,
   // switches to the translate view and generates an empty column;
   // undefined hides the action — the translation model is not set
   onTranslate: PropTypes.func,

@@ -76,6 +76,7 @@ export function ChatPage() {
   }
   const stop = () => ChatMethod.cancelSend(cid)
   const remove = messageId => ChatMethod.deleteMessage(cid, messageId)
+  const copyMessage = messageId => ChatMethod.copyMessage(cid, messageId)
   const resend = messageId => ChatMethod.resendMessage(cid, messageId)
   // the translation view shows the stored one, an empty column
   // generates once — the errors surface in the view
@@ -161,6 +162,7 @@ export function ChatPage() {
         }}
         fontSize={fontSize}
         immediate={immediate}
+        onCopy={copyMessage}
         onDelete={() => setConfirm({ action: 'delete', messageId: message.id })}
         onShowType={setShowType}
         onSetCollapsed={setCollapsed}
@@ -170,6 +172,7 @@ export function ChatPage() {
         key={key}
         message={view}
         fontSize={fontSize}
+        onCopy={copyMessage}
         onRefresh={() => setConfirm({ action: 'resend', messageId: message.id })}
         onDelete={() => setConfirm({ action: 'delete', messageId: message.id })}
         onShowType={setShowType}
@@ -189,6 +192,7 @@ export function ChatPage() {
         }
         translating={translateStream?.messageId === message.id}
         onTranslate={canTranslate ? translate : undefined}
+        onCopy={copyMessage}
         onDelete={() => setConfirm({ action: 'delete', messageId: message.id })}
         onShowType={setShowType}
         canSummarize={canSummarize}

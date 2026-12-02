@@ -160,6 +160,14 @@ pub fn chat_delete_message(
     OkEmit(&window, ChatStateData::new(&store, chat_id))
 }
 
+/// Copies one message of the chat to the clipboard on the Rust side:
+/// a user message — its prompt text, an answer or a compress base —
+/// the stored text. The state is untouched: no block event.
+#[tauri::command]
+pub fn chat_copy_message(store: State<Store>, chat_id: i32, message_id: i32) -> Result<(), String> {
+    studio_core::chat_copy_message(&store, chat_id, message_id).map_err(|e| e.to_string())
+}
+
 /// Resends the user's message: everything below it is deleted and
 /// the message goes through the send path again; the stream deltas
 /// go to `on_delta`, every stored state ends with the event.

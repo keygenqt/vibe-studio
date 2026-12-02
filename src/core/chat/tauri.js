@@ -38,6 +38,9 @@ export const ChatTauri = {
   deleteMessage: async function (chatId, messageId) {
     return invoke('chat_delete_message', { chatId, messageId })
   },
+  copyMessage: async function (chatId, messageId) {
+    return invoke('chat_copy_message', { chatId, messageId })
+  },
   setMessageCollapsed: async function (chatId, messageId, collapsed) {
     return invoke('chat_set_message_collapsed', { chatId, messageId, collapsed })
   },

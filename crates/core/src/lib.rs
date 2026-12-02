@@ -35,6 +35,7 @@ pub use pub_app::open_in_browser;
 pub use pub_app::store_open;
 pub use pub_chat::chat_cancel_send;
 pub use pub_chat::chat_compress_message;
+pub use pub_chat::chat_copy_message;
 pub use pub_chat::chat_delete_message;
 pub use pub_chat::chat_get_history;
 pub use pub_chat::chat_regenerate_name;

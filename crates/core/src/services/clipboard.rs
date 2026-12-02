@@ -7,6 +7,8 @@
 //! Read priority: files → text → image.
 
 use std::path::PathBuf;
+use std::sync::Mutex;
+use std::sync::OnceLock;
 
 use anyhow::Result;
 use base64::Engine as _;
@@ -21,9 +23,7 @@ use crate::data::ClipboardRead;
 
 /// Sets the clipboard to plain text.
 pub(crate) fn write_text(text: &str) -> Result<()> {
-    let ctx = context()?;
-    ctx.set_text(text.to_string())
-        .map_err(|_| anyhow::anyhow!("Clipboard is not available."))?;
+    with(|ctx| ctx.set_text(text.to_string()))?.map_err(|_| anyhow::anyhow!("Clipboard is not available."))?;
     Ok(())
 }
 
@@ -33,56 +33,50 @@ pub(crate) fn write_image(png: &str) -> Result<()> {
         .decode(png.as_bytes())
         .map_err(|_| anyhow::anyhow!("Invalid image data."))?;
     let img = image::load_from_memory(&bytes).map_err(|_| anyhow::anyhow!("Invalid image data."))?;
-    let ctx = context()?;
-    ctx.set_image(RustImageData::from_dynamic_image(img))
+    with(|ctx| ctx.set_image(RustImageData::from_dynamic_image(img)))?
         .map_err(|_| anyhow::anyhow!("Clipboard is not available."))?;
     Ok(())
 }
 
 /// Sets the clipboard to the file references.
 pub(crate) fn write_files(paths: &[PathBuf]) -> Result<()> {
-    let ctx = context()?;
-    ctx.set_files(paths.iter().map(|path| path.to_string_lossy().into_owned()).collect())
+    with(|ctx| ctx.set_files(paths.iter().map(|path| path.to_string_lossy().into_owned()).collect()))?
         .map_err(|_| anyhow::anyhow!("Clipboard is not available."))?;
     Ok(())
 }
 
 /// Clears the system clipboard.
 pub(crate) fn clear() -> Result<()> {
-    let ctx = context()?;
-    ctx.clear()
-        .map_err(|_| anyhow::anyhow!("Clipboard is not available."))?;
+    with(|ctx| ctx.clear())?.map_err(|_| anyhow::anyhow!("Clipboard is not available."))?;
     Ok(())
 }
 
 /// Raw plain text from the clipboard, or `None` if unavailable.
 pub(crate) fn read_text() -> Option<String> {
-    let ctx = ClipboardContext::new().ok()?;
-    ctx.get_text().ok()
+    with(|ctx| ctx.get_text().ok()).ok().flatten()
 }
 
 /// Image from the clipboard as base64-encoded PNG, or `None`.
 pub(crate) fn read_image() -> Option<String> {
-    let ctx = ClipboardContext::new().ok()?;
-    let png = ctx.get_image().ok()?.to_png().ok()?;
-    Some(BASE64.encode(png.get_bytes()))
+    with(|ctx| {
+        let png = ctx.get_image().ok()?.to_png().ok()?;
+        Some(BASE64.encode(png.get_bytes()))
+    })
+    .ok()
+    .flatten()
 }
 
 /// File paths copied in a file manager: the native list first, the
 /// `file://` text fallback second.
 pub(crate) fn read_files() -> Vec<PathBuf> {
-    let ctx = match ClipboardContext::new() {
-        Ok(ctx) => ctx,
-        Err(_) => return Vec::new(),
-    };
-    if let Ok(files) = ctx.get_files() {
+    if let Ok(files) = with(|ctx| ctx.get_files().unwrap_or_default()) {
         let paths: Vec<PathBuf> = files.into_iter().map(PathBuf::from).collect();
         if !paths.is_empty() {
             return paths;
         }
     }
     // the text fallback counts as files only when the targets exist
-    if let Ok(text) = ctx.get_text() {
+    if let Some(text) = with(|ctx| ctx.get_text().ok()).ok().flatten() {
         if let Some(paths) = file_targets(&text) {
             return paths;
         }
@@ -139,7 +133,18 @@ fn parse_uri_list(text: &str) -> Vec<PathBuf> {
         .collect()
 }
 
-/// A fresh clipboard context; the shared error text is the i18n key.
-fn context() -> Result<ClipboardContext> {
-    ClipboardContext::new().map_err(|_| anyhow::anyhow!("Clipboard is not available."))
+/// Runs one clipboard operation on the shared context, created once
+/// for the app's lifetime: on X11 and Wayland the buffer content
+/// lives in the owner process — a context dropped after every call
+/// takes the owner with it. A failed creation retries on the next call.
+fn with<R>(op: impl FnOnce(&ClipboardContext) -> R) -> Result<R> {
+    static CONTEXT: OnceLock<Mutex<Option<ClipboardContext>>> = OnceLock::new();
+    let mut guard = CONTEXT
+        .get_or_init(|| Mutex::new(None))
+        .lock()
+        .expect("clipboard mutex poisoned");
+    if guard.is_none() {
+        *guard = Some(ClipboardContext::new().map_err(|_| anyhow::anyhow!("Clipboard is not available."))?);
+    }
+    Ok(op(guard.as_ref().expect("just initialized")))
 }

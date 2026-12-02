@@ -11,7 +11,7 @@ import DeleteOutline from '@mui/icons-material/DeleteOutline'
 import Psychology from '@mui/icons-material/Psychology'
 
 import { MessageBubble } from '../components'
-import { AppMethod, UiMethod } from '../../../core'
+import { UiMethod } from '../../../core'
 import { useThinkingPreview } from '../hooks/useThinkingPreview'
 
 import { DeferredMarkdown } from './DeferredMarkdown'
@@ -26,7 +26,7 @@ export function CompressBubble(props) {
   // the logic stays with the view: the shell owns presentation only
   const onClickCopy = async () => {
     try {
-      await AppMethod.clipboardWriteText(shownText)
+      await props.onCopy(message.id)
       return true
     } catch (err) {
       UiMethod.showError(t(String(err)))
@@ -53,8 +53,6 @@ export function CompressBubble(props) {
     }
   }
 
-  // the copy takes the shown view: the thinking or the base
-  const shownText = showType === 'thinking' ? message.thinking : message.text
   // the live preview: the last complete sentence of the growing
   // attempt, at most one change per second
   const thinkingPreview = useThinkingPreview(isProgress ? message.thinking : undefined)
@@ -67,7 +65,7 @@ export function CompressBubble(props) {
       caption={caption}
       collapsed={message.collapsed}
       onToggleCollapse={!isProgress && props.onSetCollapsed ? onClickCollapse : undefined}
-      onCopy={!isProgress && shownText ? onClickCopy : undefined}
+      onCopy={!isProgress && message.text ? onClickCopy : undefined}
       primary={!isProgress ? [{ key: 'delete', Icon: DeleteOutline, onClick: props.onDelete }] : []}
       toggles={
         !message.collapsed && message.thinking && props.onShowType
@@ -129,6 +127,8 @@ CompressBubble.propTypes = {
   fontSize: PropTypes.number.isRequired,
   // the visible attempt renders markdown without the lazy upgrade
   immediate: PropTypes.bool,
+  // copies the message: the ids go to Rust, the text is built there
+  onCopy: PropTypes.func,
   // opens the delete confirmation
   onDelete: PropTypes.func.isRequired,
   // persists the show type — the thinking toggle
