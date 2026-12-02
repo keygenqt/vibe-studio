@@ -168,6 +168,14 @@ pub fn chat_copy_message(store: State<Store>, chat_id: i32, message_id: i32) -> 
     studio_core::chat_copy_message(&store, chat_id, message_id).map_err(|e| e.to_string())
 }
 
+/// Opens a stored attachment with the desktop's default application:
+/// core writes the stored bytes as a fresh temp copy and spawns the
+/// OS opener. The state is untouched: no block event.
+#[tauri::command]
+pub fn chat_open_attachment(store: State<Store>, attachment_id: i32) -> Result<(), String> {
+    studio_core::chat_open_attachment(&store, attachment_id).map_err(|e| e.to_string())
+}
+
 /// Resends the user's message: everything below it is deleted and
 /// the message goes through the send path again; the stream deltas
 /// go to `on_delta`, every stored state ends with the event.

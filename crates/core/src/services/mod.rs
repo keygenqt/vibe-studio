@@ -10,6 +10,7 @@
 //! # Submodules
 //!
 //! - `attachment` — the attachment validation and preparation.
+//! - `opener` — the OS opener: the temp copy of an attachment and the desktop open.
 //! - `stream` — the streaming pump: the rate gate and the event loop.
 //! - `tokens` — the cancel token registries of the running generations.
 //! - `theme` — the OS theme detection with its change watcher.
@@ -17,6 +18,7 @@
 
 pub(crate) mod attachment;
 pub(crate) mod clipboard;
+pub(crate) mod opener;
 pub(crate) mod stream;
 pub(crate) mod theme;
 pub(crate) mod tokens;

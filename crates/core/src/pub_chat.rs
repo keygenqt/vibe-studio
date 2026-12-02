@@ -24,6 +24,7 @@ use crate::data::TranslateTargetData;
 use crate::defaults::models;
 use crate::services::attachment;
 use crate::services::clipboard;
+use crate::services::opener;
 use crate::services::stream;
 use crate::services::tokens;
 use crate::utils;
@@ -337,6 +338,15 @@ pub fn chat_copy_message(store: &Store, chat_id: i32, message_id: i32) -> Result
         ChatShowType::Text => message.text.clone(),
     };
     clipboard::write_text(&text)
+}
+
+/// Opens a stored attachment with the desktop's default
+/// application: the stored bytes land as a fresh temp copy — the
+/// file shown is the one stored, not the original on disk. The
+/// state is untouched: no block event.
+pub fn chat_open_attachment(store: &Store, attachment_id: i32) -> Result<()> {
+    let blob = studio_states::get_chat_attachment_blob(store, attachment_id)?;
+    opener::open_attachment(attachment_id, &blob)
 }
 
 /// The send path shared by send and resend: resolves the chat's

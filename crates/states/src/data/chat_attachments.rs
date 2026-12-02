@@ -4,6 +4,7 @@
 // INFO: The chat_attachments table: message attachments with the stored bytes.
 
 use anyhow::Result;
+use anyhow::anyhow;
 use diesel::prelude::*;
 use diesel::sqlite::SqliteConnection;
 
@@ -163,5 +164,23 @@ impl Store {
             .into_iter()
             .map(|(name, path, mime, data)| ChatAttachmentBlob { name, path, mime, data })
             .collect())
+    }
+
+    /// The stored bytes of one attachment by its id — the source for
+    /// the temp copy; a missing row is an error.
+    pub(crate) fn get_chat_attachment_blob(&self, id: i32) -> Result<ChatAttachmentBlob> {
+        let mut conn = self.lock();
+        let (name, path, mime, data): (String, Option<String>, String, Vec<u8>) = chat_attachments::table
+            .find(id)
+            .select((
+                chat_attachments::name,
+                chat_attachments::path,
+                chat_attachments::mime,
+                chat_attachments::data,
+            ))
+            .first(&mut *conn)
+            .optional()?
+            .ok_or_else(|| anyhow!("Attachment {id} not found."))?;
+        Ok(ChatAttachmentBlob { name, path, mime, data })
     }
 }

@@ -78,6 +78,16 @@ export function ChatPage() {
   const remove = messageId => ChatMethod.deleteMessage(cid, messageId)
   const copyMessage = messageId => ChatMethod.copyMessage(cid, messageId)
   const resend = messageId => ChatMethod.resendMessage(cid, messageId)
+  // one open per gesture: the command resolves in ms — an in-flight
+  // guard never overlaps, the time window is the only lockout
+  const openAt = React.useRef(new Map())
+  // the stored file opens with the OS: the failure surfaces in the toast
+  const openAttachment = attachmentId => {
+    const now = Date.now()
+    if (now - (openAt.current.get(attachmentId) ?? 0) < 750) return
+    openAt.current.set(attachmentId, now)
+    ChatMethod.openAttachment(attachmentId).catch(err => UiMethod.showError(String(err)))
+  }
   // the translation view shows the stored one, an empty column
   // generates once — the errors surface in the view
   const translate = messageId => ChatMethod.translateMessage(cid, messageId)
@@ -178,6 +188,7 @@ export function ChatPage() {
         onShowType={setShowType}
         canSummarize={canSummarize}
         onSetCollapsed={setCollapsed}
+        onOpen={openAttachment}
       />
     ) : (
       <ModelBubble

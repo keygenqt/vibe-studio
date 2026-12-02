@@ -101,7 +101,11 @@ export function UserBubble(props) {
           sx={{ flexWrap: 'wrap', pt: props.message.text ? 2 : 0 }}
         >
           {props.message.attachments.map(attachment => (
-            <AttachmentChip key={attachment.id} attachment={attachment} />
+            <AttachmentChip
+              key={attachment.id}
+              attachment={attachment}
+              onOpen={attachment.id != null ? () => props.onOpen(attachment.id) : undefined}
+            />
           ))}
         </Stack>
       )}
@@ -137,6 +141,8 @@ UserBubble.propTypes = {
   onRefresh: PropTypes.func.isRequired,
   // opens the delete confirmation: the message and everything below
   onDelete: PropTypes.func.isRequired,
+  // opens the stored attachment with the OS; receives the attachment id
+  onOpen: PropTypes.func,
   // persists the show type of the bubble
   onShowType: PropTypes.func,
   // persists the collapsed flag of the bubble

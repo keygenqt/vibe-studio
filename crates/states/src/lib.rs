@@ -44,6 +44,7 @@ pub use pub_chats::delete_chat_history;
 pub use pub_chats::delete_group_chats;
 pub use pub_chats::delete_progress_chat_histories_compress;
 pub use pub_chats::get_chat;
+pub use pub_chats::get_chat_attachment_blob;
 pub use pub_chats::get_chat_attachment_blobs;
 pub use pub_chats::get_chat_histories;
 pub use pub_chats::get_chats;

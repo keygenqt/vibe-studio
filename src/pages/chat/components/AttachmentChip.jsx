@@ -12,11 +12,22 @@ import AttachFile from '@mui/icons-material/AttachFile'
 import { AppUtils } from '../../../utils'
 
 export function AttachmentChip(props) {
-  const { attachment, onDelete } = props
+  const { attachment, onDelete, onOpen } = props
   const isImage = attachment.mime?.startsWith('image/')
   const chip = (
     <Chip
       size={'small'}
+      onClick={onOpen}
+      // the history zone selects text everywhere: the chip fights
+      // the page rule, so its none also needs !important
+      sx={{
+        WebkitUserSelect: 'none !important',
+        userSelect: 'none !important',
+        '& *': {
+          WebkitUserSelect: 'none !important',
+          userSelect: 'none !important',
+        },
+      }}
       label={
         <Stack direction={'row'} spacing={0.5} alignItems={'center'}>
           {isImage ? <ImageIcon sx={{ fontSize: 14 }} /> : <AttachFile sx={{ fontSize: 14 }} />}
@@ -48,4 +59,7 @@ AttachmentChip.propTypes = {
   // the remove action of the composer draft; the stored message
   // chips render without it
   onDelete: PropTypes.func,
+  // opens the stored file with the OS; the draft chips have no id —
+  // undefined keeps the chip inert
+  onOpen: PropTypes.func,
 }

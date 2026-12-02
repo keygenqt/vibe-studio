@@ -41,6 +41,9 @@ export const ChatTauri = {
   copyMessage: async function (chatId, messageId) {
     return invoke('chat_copy_message', { chatId, messageId })
   },
+  openAttachment: async function (attachmentId) {
+    return invoke('chat_open_attachment', { attachmentId })
+  },
   setMessageCollapsed: async function (chatId, messageId, collapsed) {
     return invoke('chat_set_message_collapsed', { chatId, messageId, collapsed })
   },

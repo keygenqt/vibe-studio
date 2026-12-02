@@ -100,6 +100,12 @@ pub fn get_chat_attachment_blobs(store: &Store, message_id: i32) -> Result<Vec<C
     store.get_chat_attachment_blobs(message_id)
 }
 
+/// The stored bytes of one attachment by its id — the source for
+/// the temp copy; a missing row is an error.
+pub fn get_chat_attachment_blob(store: &Store, id: i32) -> Result<ChatAttachmentBlob> {
+    store.get_chat_attachment_blob(id)
+}
+
 /// The final write of a finished run: the stream text/thinking, the
 /// outcome status and the provider-reported token facts — `None`
 /// stays `NULL`, nothing is invented. Returns affected rows.

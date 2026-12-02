@@ -141,6 +141,9 @@ export const ChatMethod = {
   copyMessage: function (chatId, messageId) {
     return ChatTauri.copyMessage(chatId, messageId)
   },
+  openAttachment: function (attachmentId) {
+    return ChatTauri.openAttachment(attachmentId)
+  },
   setMessageCollapsed: function (chatId, messageId, collapsed) {
     return ChatTauri.setMessageCollapsed(chatId, messageId, collapsed)
   },
