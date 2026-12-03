@@ -18,8 +18,8 @@ export const cnLocalization = {
       t_theme: '切换主题',
       t_sidebar: '切换侧边栏',
       t_settings: '设置',
-      t_assistants: '助手',
-      t_add_assistant: '添加助手',
+      t_chats: '聊天',
+      t_add_chat: '添加聊天',
       t_no_groups: '创建分组以开始聊天。',
       t_add_group: '创建分组',
       t_chat_delete_title: '删除聊天？',
@@ -28,6 +28,9 @@ export const cnLocalization = {
       t_chat_more: '更多 {{n}}',
       t_chat_less: '收起',
       t_group_collapse: '折叠 / 展开',
+      t_group_no_model: '未指定模型',
+      t_group_model_required: '请指定分组模型。',
+      t_edit_group: '编辑分组',
     },
     chat: {
       t_you: '你',
@@ -79,7 +82,7 @@ export const cnLocalization = {
       t_disabled: '关闭',
     },
     chat_empty: {
-      t_no_chat: '选择聊天',
+      t_create_chat: '创建聊天',
     },
     settings: {
       t_providers: '提供商',

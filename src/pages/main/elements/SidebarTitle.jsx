@@ -24,10 +24,10 @@ export function SidebarTitle(props) {
       }}
     >
       <Typography variant={'h5'} color={'text.primary'}>
-        {t('main.t_assistants')}
+        {t('main.t_chats')}
       </Typography>
       {props.canAdd && (
-        <TooltipIconButton size={'mini'} title={t('main.t_add_assistant')} onClick={props.onAdd}>
+        <TooltipIconButton size={'mini'} title={t('main.t_add_chat')} onClick={props.onAdd}>
           <Add />
         </TooltipIconButton>
       )}

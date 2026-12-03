@@ -18,8 +18,8 @@ export const enLocalization = {
       t_theme: 'Theme',
       t_sidebar: 'Toggle sidebar',
       t_settings: 'Settings',
-      t_assistants: 'Assistants',
-      t_add_assistant: 'Add assistant',
+      t_chats: 'Chats',
+      t_add_chat: 'Add chat',
       t_no_groups: 'Create a group to start chatting.',
       t_add_group: 'Create group',
       t_chat_delete_title: 'Delete chat?',
@@ -28,6 +28,9 @@ export const enLocalization = {
       t_chat_more: 'More {{n}}',
       t_chat_less: 'Collapse',
       t_group_collapse: 'Collapse / expand',
+      t_group_no_model: 'No model set',
+      t_group_model_required: 'Set the group model.',
+      t_edit_group: 'Edit group',
     },
     chat: {
       t_you: 'You',
@@ -80,7 +83,7 @@ export const enLocalization = {
       t_disabled: 'Disabled',
     },
     chat_empty: {
-      t_no_chat: 'Select a chat',
+      t_create_chat: 'Create a chat',
     },
     settings: {
       t_providers: 'Providers',

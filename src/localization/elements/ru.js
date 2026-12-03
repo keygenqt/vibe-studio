@@ -18,8 +18,8 @@ export const ruLocalization = {
       t_theme: 'Тема',
       t_sidebar: 'Свернуть панель',
       t_settings: 'Настройки',
-      t_assistants: 'Ассистенты',
-      t_add_assistant: 'Добавить ассистента',
+      t_chats: 'Чаты',
+      t_add_chat: 'Добавить чат',
       t_no_groups: 'Создайте группу, чтобы начать общение.',
       t_add_group: 'Создать группу',
       t_chat_delete_title: 'Удалить чат?',
@@ -28,6 +28,9 @@ export const ruLocalization = {
       t_chat_more: 'Ещё {{n}}',
       t_chat_less: 'Свернуть',
       t_group_collapse: 'Свернуть / развернуть',
+      t_group_no_model: 'Не указана модель',
+      t_group_model_required: 'Укажите модель группы.',
+      t_edit_group: 'Редактировать группу',
     },
     chat: {
       t_you: 'Вы',
@@ -80,7 +83,7 @@ export const ruLocalization = {
       t_disabled: 'Выключено',
     },
     chat_empty: {
-      t_no_chat: 'Выберите чат',
+      t_create_chat: 'Создайте чат',
     },
     settings: {
       t_providers: 'Провайдеры',

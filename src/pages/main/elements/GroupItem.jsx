@@ -38,13 +38,14 @@ export function GroupItem(props) {
             <Typography noWrap color={'text.primary'} sx={{ minWidth: 0 }}>
               {props.name}
             </Typography>
+            {/* undefined — the catalog is still loading, null — the model is unset or stale */}
             <Typography
               variant={'caption'}
               noWrap
               color={'text.secondary'}
-              sx={{ fontFamily: 'monospace' }}
+              sx={{ fontFamily: typeof props.model === 'string' ? 'monospace' : undefined }}
             >
-              {props.model ?? '—'}
+              {props.model === undefined ? '—' : (props.model ?? t('main.t_group_no_model'))}
             </Typography>
           </Stack>
         </Stack>

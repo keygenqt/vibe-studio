@@ -5,7 +5,7 @@
  * INFO: The chat shell: group sidebar, chat area, composer.
  */
 import * as React from 'react'
-import { Outlet, useLocation, useNavigate } from 'react-router'
+import { Outlet, useLocation, useNavigate, useParams } from 'react-router'
 import { Box } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import ViewSidebar from '@mui/icons-material/ViewSidebar'
@@ -26,6 +26,7 @@ import { PanelLayout } from '../../layouts'
 import { TooltipIconButton } from '../components/buttons'
 import { AppNav } from '../../utils'
 
+import { NoModelView } from './elements/NoModelView'
 import { SidebarTitle } from './elements/SidebarTitle'
 import { SidebarView } from './elements/SidebarView'
 
@@ -47,6 +48,23 @@ export function MainPage() {
   // one it falls back to the first group — highlight only, no write
   const activeId =
     history?.find(item => item.currentIsActive)?.groupChatId ?? groupsChat?.[0]?.id ?? null
+  const { chatId } = useParams()
+  // a group's model may be unset or stale after a sync: the id is set
+  // but resolves to nothing in the live catalog
+  const modelMissing = group =>
+    group !== null && models !== null && !models.some(model => model.id === group.modelId)
+  const activeGroup = (groupsChat ?? []).find(item => item.id === activeId) ?? null
+  const activeModelMissing = modelMissing(activeGroup)
+  // the content gate follows the route: the selection flips through the
+  // block event before the navigate lands — the routed chat's group
+  // keeps the placeholder until the route catches up
+  const routedGroup =
+    chatId != null ? ((chats ?? []).find(item => item.id === Number(chatId)) ?? null) : null
+  const gateGroup =
+    routedGroup !== null
+      ? ((groupsChat ?? []).find(item => item.id === routedGroup.groupChatId) ?? null)
+      : activeGroup
+  const gateModelMissing = modelMissing(gateGroup)
 
   // the rail toggle persists the collapsed flag of the sidebar
   const toggleSidebar = () =>
@@ -85,7 +103,7 @@ export function MainPage() {
       scrollContent={false}
       sidebarTitle={
         <SidebarTitle
-          canAdd={groupsChat !== null && groupsChat.length > 0}
+          canAdd={groupsChat !== null && groupsChat.length > 0 && !activeModelMissing}
           onAdd={() => {
             if (activeId === null) return
             GroupsChatMethod.saveChat({ id: null, name: '', groupChatId: activeId })
@@ -137,7 +155,7 @@ export function MainPage() {
           gap: '10px',
         }}
       >
-        <Outlet />
+        {gateModelMissing ? <NoModelView groupId={gateGroup.id} /> : <Outlet />}
       </Box>
     </PanelLayout>
   )

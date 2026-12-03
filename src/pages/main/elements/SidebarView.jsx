@@ -55,18 +55,24 @@ export function SidebarView(props) {
           const isCollapsed = Boolean(item?.currentCollapsedGroup)
           const isExpanded = Boolean(item && !item.currentCollapsedChats)
           const visible = isExpanded ? chats : chats.slice(0, CHATS_PREVIEW_COUNT)
+          // undefined — the catalog is still loading, null — unset or stale after a sync
+          const model =
+            props.models === null
+              ? undefined
+              : (props.models.find(item => item.id === group.modelId)?.name ?? null)
+          const hasModel = props.models !== null && model !== null
           return (
             <React.Fragment key={`group-${group.id}`}>
               <GroupItem
                 name={group.name}
                 icon={group.icon}
                 color={group.iconColor}
-                model={props.models?.find(model => model.id === group.modelId)?.name ?? null}
+                model={model}
                 active={props.activeId === group.id}
                 collapsed={isCollapsed}
                 onActivate={() => props.onActivate(group.id)}
                 onToggle={
-                  chats.length > 0
+                  chats.length > 0 && hasModel
                     ? () =>
                         GroupsChatMethod.setGroupChatView(
                           group.id,
@@ -76,7 +82,7 @@ export function SidebarView(props) {
                     : undefined
                 }
               />
-              {!isCollapsed && chats.length > 0 && (
+              {hasModel && !isCollapsed && chats.length > 0 && (
                 // the connector line ties the chats to their group header
                 <Box
                   sx={{
