@@ -4,9 +4,11 @@
  * TAGS: ['components']
  * INFO: The model message bubble: one view at a time — answer, translation, summary, thinking.
  */
+import * as React from 'react'
 import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'
-import { Typography } from '@mui/material'
+import { Divider, Typography } from '@mui/material'
+import { useTheme } from '@mui/material/styles'
 import DeleteOutline from '@mui/icons-material/DeleteOutline'
 import Psychology from '@mui/icons-material/Psychology'
 import AutoAwesome from '@mui/icons-material/AutoAwesome'
@@ -15,10 +17,12 @@ import Translate from '@mui/icons-material/Translate'
 import { DeferredMarkdown } from './DeferredMarkdown'
 import { MessageBubble } from '../components'
 import { UiMethod } from '../../../core'
+import { AppUtils } from '../../../utils'
 import { useThinkingPreview } from '../hooks/useThinkingPreview'
 
 export function ModelBubble(props) {
   const { t } = useTranslation()
+  const theme = useTheme()
   const message = props.message
   const isCancelled = message.status === 'cancelled'
   const isError = message.status === 'error'
@@ -27,9 +31,14 @@ export function ModelBubble(props) {
   const isProgress = message.status === 'progress'
   // the view toggles live only on a finished answer
   const isFinal = message.status === 'complete'
-  // error and cancelled answers always render as text — the broken
-  // bubble keeps its raw content whatever the stored view is
+  // error and cancelled answers keep the text view: the failed or
+  // stopped bubble ignores the stored artifact switch
   const showType = isCancelled || isError ? 'text' : message.showType
+  // the cancelled tone: the warning mixed toward the paper
+  const cancelledTone = React.useMemo(
+    () => AppUtils.mix(theme.palette.warning.main, theme.palette.background.paper, 0.4),
+    [theme]
+  )
 
   // the logic stays with the view: the shell owns presentation only
   const onClickCopy = async () => {
@@ -120,7 +129,13 @@ export function ModelBubble(props) {
 
   return (
     <MessageBubble
-      tone={theme => (isError ? theme.palette.error.light : theme.palette.bubble.main)}
+      tone={
+        isError
+          ? theme.palette.error.light
+          : isCancelled
+            ? cancelledTone
+            : theme.palette.bubble.main
+      }
       caption={[message.author, message.time].filter(Boolean).join(' · ')}
       captionColor={isError ? 'error.main' : undefined}
       collapsed={message.collapsed}
@@ -163,17 +178,18 @@ export function ModelBubble(props) {
         </Typography>
       ) : isCancelled ? (
         <>
-          <Typography variant={'body2'} color={'text.primary'}>
+          <Typography variant={'body2'} color={'warning.main'}>
             {t('chat.t_cancelled')}
           </Typography>
           {message.text && (
-            <Typography
-              variant={'body2'}
-              color={'text.primary'}
-              sx={{ fontStyle: 'italic', whiteSpace: 'pre-line' }}
-            >
-              {message.text}
-            </Typography>
+            <>
+              <Divider sx={{ my: 1.5, borderColor: cancelledTone, borderBottomWidth: 2 }} />
+              <DeferredMarkdown
+                text={message.text}
+                fontSize={props.fontSize}
+                immediate={props.immediate}
+              />
+            </>
           )}
         </>
       ) : message.text ? (
