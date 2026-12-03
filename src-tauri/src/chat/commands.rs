@@ -235,7 +235,8 @@ pub async fn chat_compress_message(
     on_delta: Channel<StreamChunk>,
 ) -> Result<ChatStateData, String> {
     // the fresh state in any outcome: an error or a cancel deletes
-    // the attempt — the shell must see the history return
+    // the attempt — the shell must see the history return, so the
+    // emit precedes the error propagation
     let result = studio_core::chat_compress_message(
         &store,
         chat_id,
@@ -243,6 +244,7 @@ pub async fn chat_compress_message(
         chat_stream_forwarder(window.clone(), on_delta),
     )
     .await;
+    let state = OkEmit(&window, ChatStateData::new(&store, chat_id));
     result.map_err(|e| e.to_string())?;
-    OkEmit(&window, ChatStateData::new(&store, chat_id))
+    state
 }

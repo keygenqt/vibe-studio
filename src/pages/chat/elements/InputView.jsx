@@ -89,7 +89,8 @@ export function InputView(props) {
   React.useEffect(() => {
     // the drag owns the size while active: onMove saves the wanted
     // height and the onEnd clamp reconciles it with the rendered one
-    if (drag.dragging || blockHeight === null) return
+    // — the send reset owns it the same way while sending
+    if (drag.dragging || blockHeight === null || sending) return
     // the content growth is held by the layout cap: the stored size
     // is the wish, the reconcile must not drag it down
     if (lastGrow.current !== null && blockHeight < lastGrow.current) return
@@ -100,7 +101,7 @@ export function InputView(props) {
       WorkspaceMethod.save({ chatInputSize: blockHeight })
     }, 100)
     return () => clearTimeout(timer)
-  }, [blockHeight, chatInputSize])
+  }, [blockHeight, chatInputSize, sending])
 
   // the content overflow grows the composer: the textarea fills the
   // box, so its scroll delta adds straight to the height

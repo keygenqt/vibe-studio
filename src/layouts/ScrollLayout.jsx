@@ -35,6 +35,7 @@ export function ScrollLayout(props) {
             height: 1,
             p: 1,
             boxSizing: 'border-box',
+            overflowX: 'hidden',
           }}
         >
           <OutletLayout

@@ -41,6 +41,9 @@ const streamCoalescer = (seq, chatId) => {
     const snapshot = pending
     pending = null
     if (seq !== streamSeq) return
+    // the block event may close the copy mid-flight: the held
+    // snapshot must not resurrect it before the settle
+    if (store.getState().chat.stream?.seq !== seq) return
     Object.entries(snapshot).forEach(([kind, text]) =>
       store.dispatch(chatStreamAppend({ seq, chatId, kind, text }))
     )
@@ -49,21 +52,33 @@ const streamCoalescer = (seq, chatId) => {
     pending = { ...pending, [chunk.kind]: chunk.text }
     if (timer === null) timer = setTimeout(flush, STREAM_COMMIT_INTERVAL)
   }
-  return { push, flush }
+  // the success drop: the block event closes the stream — the held
+  // snapshot must not resurrect it from the pending timer
+  const drop = () => {
+    if (timer !== null) {
+      clearTimeout(timer)
+      timer = null
+    }
+    pending = null
+  }
+  return { push, flush, drop }
 }
 
 // the newest generation wins: stale streams paint and reset nothing
 const runStream = async (chatId, invoke) => {
   const seq = ++streamSeq
   store.dispatch(chatStreamStart({ seq, chatId }))
-  const { push, flush } = streamCoalescer(seq, chatId)
+  const { push, flush, drop } = streamCoalescer(seq, chatId)
+  // the settle seals the generation: a chunk the IPC delivers after
+  // the response must not resurrect the closed stream
+  let done = false
   // the answer phase flips the bubble once per stream: when the text
   // begins, the thinking view of the live row gives way — the fresh
   // state rides the command's own event
   let sawText = false
   try {
     await invoke(chunk => {
-      if (seq !== streamSeq) return
+      if (done || seq !== streamSeq) return
       push(chunk)
       if (chunk.kind === 'text' && !sawText) {
         sawText = true
@@ -77,13 +92,19 @@ const runStream = async (chatId, invoke) => {
         }
       }
     })
-  } finally {
+    // the success closes by the block event: the final text rides it,
+    // no empty frame; the held snapshot dies together with its timer
+    drop()
+  } catch (err) {
+    // the failed path may carry no event: the tail paints and the
+    // stream closes here
     if (seq === streamSeq) {
-      // the held tail paints before the completion: the stored history
-      // may land later — the last snapshot must not flash away
       flush()
       store.dispatch(chatStreamFinal(seq))
     }
+    throw err
+  } finally {
+    done = true
   }
 }
 
@@ -91,16 +112,34 @@ const runStream = async (chatId, invoke) => {
 const runTranslate = async (messageId, invoke) => {
   const seq = ++translateSeq
   store.dispatch(chatTranslateStart({ seq, messageId }))
+  // the settle seals the generation: a chunk the IPC delivers after
+  // the response must not resurrect the closed stream
+  let done = false
   try {
-    await invoke(chunk => {
-      if (seq === translateSeq && chunk.kind === 'text') {
-        store.dispatch(chatTranslateAppend({ seq, messageId, text: chunk.text }))
-      }
+    const state = await invoke(chunk => {
+      if (done || seq !== translateSeq || chunk.kind !== 'text') return
+      // the block event may close the copy mid-flight: a late chunk
+      // must not resurrect it
+      if (store.getState().chat.translateStream?.seq !== seq) return
+      store.dispatch(chatTranslateAppend({ seq, messageId, text: chunk.text }))
     })
-  } finally {
+    // the stored column closes by the event — no placeholder frame;
+    // a skipped write expects no marker: the copy closes here
+    const stored = (state?.history ?? []).some(
+      message => message.id === messageId && message.translate != null
+    )
+    if (!stored && seq === translateSeq) {
+      store.dispatch(chatTranslateFinal(seq))
+    }
+  } catch (err) {
+    // the failed path writes nothing and carries no marker: the
+    // copy closes here
     if (seq === translateSeq) {
       store.dispatch(chatTranslateFinal(seq))
     }
+    throw err
+  } finally {
+    done = true
   }
 }
 

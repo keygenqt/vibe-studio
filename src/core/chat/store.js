@@ -55,6 +55,16 @@ const chatSlice = createSlice({
       ) {
         state.stream = null
       }
+      // a snapshot with the stored translation closes the translation
+      // stream of that message — the column is the completion marker
+      if (
+        state.translateStream &&
+        state.history?.some(
+          message => message.id === state.translateStream.messageId && message.translate != null
+        )
+      ) {
+        state.translateStream = null
+      }
     },
     chatHistorySet: (state, action) => {
       state.history = action.payload.history
