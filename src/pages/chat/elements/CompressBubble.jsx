@@ -15,6 +15,7 @@ import { UiMethod } from '../../../core'
 import { useThinkingPreview } from '../hooks/useThinkingPreview'
 
 import { DeferredMarkdown } from './DeferredMarkdown'
+import { AppUtils } from '../../../utils'
 
 export function CompressBubble(props) {
   const { t } = useTranslation()
@@ -61,7 +62,9 @@ export function CompressBubble(props) {
 
   return (
     <MessageBubble
-      tone={theme => theme.palette.bubble.main}
+      tone={theme =>
+        AppUtils.mix(theme.palette.secondary.main, theme.palette.background.paper, 0.4)
+      }
       caption={caption}
       collapsed={message.collapsed}
       onToggleCollapse={!isProgress && props.onSetCollapsed ? onClickCollapse : undefined}
