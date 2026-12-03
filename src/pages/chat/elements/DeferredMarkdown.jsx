@@ -34,6 +34,20 @@ function DeferredMarkdownBase(props) {
     return () => observer.disconnect()
   }, [visible])
 
+  // the webview leaves late-mounted code blocks without a working
+  // scroll state until a geometry change: the 1px width cycle replays
+  // the relayout a window resize forces
+  React.useEffect(() => {
+    if (!visible || ref.current === null) return
+    if (!ref.current.querySelector('pre')) return
+    ref.current.style.width = 'calc(100% + 1px)'
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        ref.current.style.width = ''
+      })
+    )
+  }, [visible])
+
   return (
     <Box ref={ref} sx={{ minWidth: 0 }}>
       {visible ? (
