@@ -204,7 +204,7 @@ export function ModelBubble(props) {
           color={'text.secondary'}
           sx={{ fontStyle: 'italic', fontSize: props.fontSize }}
         >
-          {`🤔 ${thinkingPreview}`}
+          {`${AppUtils.thinkingIcon()} ${thinkingPreview}`}
         </Typography>
       ) : (
         <Typography variant={'body2'} color={'text.primary'}>

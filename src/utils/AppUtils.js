@@ -2,8 +2,12 @@
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
  * TAGS: ['misc']
- * INFO: Shared UI helpers: locales, backend messages, form submit, validators, clamp.
+ * INFO: Shared UI helpers: locales, backend messages, form submit, validators, clamp, holiday icon.
  */
+
+// the holiday icon cache: resolved once per app run
+let thinkingIconCache = null
+
 export const AppUtils = {
   // the chat page locales for the Intl date-time formatting
   locales: { ru: 'ru', en: 'en', cn: 'zh-CN' },
@@ -69,6 +73,25 @@ export const AppUtils = {
       hour: '2-digit',
       minute: '2-digit',
     }).format(new Date(createdAt))
+  },
+
+  // the thinking icon: the holiday dates swap the default thinker —
+  // rows are [start, end, icon], inclusive 'MM-DD' of the local date
+  thinkingIcon: function () {
+    if (thinkingIconCache) return thinkingIconCache
+    const now = new Date()
+    const day = `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+    const rows = [
+      ['01-01', '01-03', '🎄'],
+      ['02-23', '02-23', '🎖️'],
+      ['03-08', '03-08', '🌷'],
+      ['04-12', '04-12', '🚀'],
+      ['05-09', '05-09', '🪖'],
+      ['10-31', '10-31', '🎃'],
+    ]
+    const hit = rows.find(([start, end]) => day >= start && day <= end)
+    thinkingIconCache = hit ? hit[2] : '🤔'
+    return thinkingIconCache
   },
 
   // the number in a human form: 817 → "817", 49200 → "49.2K",

@@ -97,7 +97,7 @@ export function CompressBubble(props) {
           color={'text.secondary'}
           sx={{ fontStyle: 'italic', fontSize: props.fontSize }}
         >
-          {`🤔 ${thinkingPreview}`}
+          {`${AppUtils.thinkingIcon()} ${thinkingPreview}`}
         </Typography>
       ) : isProgress && !message.text ? (
         <Typography variant={'body2'} color={'text.secondary'}>
