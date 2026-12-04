@@ -30,6 +30,10 @@ pub struct SettingsData {
     pub chat_streaming: Option<bool>,
     /// Context limit of a chat, thousands of tokens; `None` = not touched.
     pub chat_context_limit: Option<i32>,
+    /// Per-file attachment limit, MB.
+    pub chat_attachment_limit: i32,
+    /// Total attachments limit of one send, MB.
+    pub chat_attachments_total_limit: i32,
     /// Model for chat translation, id from `models`.
     pub translation_model: Option<i32>,
     /// Locale the composer text is translated into.
@@ -55,6 +59,8 @@ impl Default for SettingsData {
             tasks_model_heavy: None,
             chat_streaming: None,
             chat_context_limit: None,
+            chat_attachment_limit: 1,
+            chat_attachments_total_limit: 10,
             translation_model: None,
             translation_mine: None,
             translation_answers: None,
@@ -76,6 +82,8 @@ impl From<studio_core::SettingsData> for SettingsData {
             tasks_model_heavy: data.tasks_model_heavy,
             chat_streaming: data.chat_streaming,
             chat_context_limit: data.chat_context_limit,
+            chat_attachment_limit: data.chat_attachment_limit,
+            chat_attachments_total_limit: data.chat_attachments_total_limit,
             translation_model: data.translation_model,
             translation_mine: data.translation_mine,
             translation_answers: data.translation_answers,
@@ -97,6 +105,8 @@ impl From<&SettingsData> for studio_core::SettingsData {
             tasks_model_heavy: data.tasks_model_heavy,
             chat_streaming: data.chat_streaming,
             chat_context_limit: data.chat_context_limit,
+            chat_attachment_limit: data.chat_attachment_limit,
+            chat_attachments_total_limit: data.chat_attachments_total_limit,
             translation_model: data.translation_model,
             translation_mine: data.translation_mine.clone(),
             translation_answers: data.translation_answers.clone(),

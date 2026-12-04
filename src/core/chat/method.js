@@ -7,7 +7,8 @@
 import store from '../store'
 import {
   chatAttachmentsAdd,
-  chatAttachmentsClear,
+  chatAttachmentsClearAll,
+  chatAttachmentsClearChat,
   chatAttachmentsRemove,
   chatDraftSet,
   chatHistorySet,
@@ -147,14 +148,17 @@ export const ChatMethod = {
   setDraft: function (value) {
     store.dispatch(chatDraftSet(value))
   },
-  addAttachments: function (items) {
-    store.dispatch(chatAttachmentsAdd(items))
+  addAttachments: function (chatId, items) {
+    store.dispatch(chatAttachmentsAdd({ chatId, items }))
   },
-  removeAttachment: function (index) {
-    store.dispatch(chatAttachmentsRemove(index))
+  removeAttachment: function (chatId, item) {
+    store.dispatch(chatAttachmentsRemove({ chatId, item }))
   },
-  clearAttachments: function () {
-    store.dispatch(chatAttachmentsClear())
+  clearAttachments: function (chatId) {
+    store.dispatch(chatAttachmentsClearChat({ chatId }))
+  },
+  clearAllAttachments: function () {
+    store.dispatch(chatAttachmentsClearAll())
   },
   clearHistory: function () {
     store.dispatch(chatHistorySet({ chatId: null, history: null }))
@@ -163,7 +167,7 @@ export const ChatMethod = {
     // the composer copy clears at the send gesture — instant UI; the
     // block event confirms the stored message
     store.dispatch(chatDraftSet(''))
-    store.dispatch(chatAttachmentsClear())
+    store.dispatch(chatAttachmentsClearChat({ chatId }))
     await runStream(chatId, onDelta =>
       ChatTauri.sendMessage(chatId, text, translate, attachments, onDelta)
     )

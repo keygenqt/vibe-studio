@@ -23,10 +23,6 @@ use studio_states::ChatAttachmentNewData;
 use studio_states::ChatHistoryData;
 use studio_states::Store;
 
-/// Hard cap per one attachment; a bigger file is rejected at once.
-const SIZE_MAX: usize = 10 * 1024 * 1024;
-/// Hard cap on the attachments of one send together.
-const TOTAL_MAX: usize = 20 * 1024 * 1024;
 /// The binary sniff window: a NUL byte here marks a binary file.
 const SNIFF_WINDOW: usize = 8 * 1024;
 
@@ -48,7 +44,7 @@ pub enum ChatAttachmentInput {
 }
 
 /// The draft facts of one file: the path as sent, the image MIME by
-/// the header sniff, the byte size.
+/// the header sniff, the byte size, the content verdict.
 #[derive(Debug)]
 pub struct AttachmentItemData {
     /// The absolute path as sent.
@@ -57,6 +53,20 @@ pub struct AttachmentItemData {
     pub mime: Option<String>,
     /// The size on disk, bytes.
     pub size: i64,
+    /// The content is sendable: an image by the magic bytes or a
+    /// text by the window sniff.
+    pub supported: bool,
+}
+
+/// The attachment caps of one send, resolved from the settings: a
+/// bigger file is rejected at once, the total is checked after
+/// every file.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct AttachmentLimits {
+    /// The cap per one attachment, bytes.
+    pub size_max: usize,
+    /// The cap on the attachments of one send together, bytes.
+    pub total_max: usize,
 }
 
 /// The prompt parts built from the validated attachments: the text
@@ -81,7 +91,7 @@ pub(crate) struct PreparedAttachments {
 /// of one send are capped together. The files are identified by
 /// their direct paths: a file already in the send is not
 /// duplicated, a file gone from disk is silently skipped.
-pub(crate) fn prepare(attachments: &[ChatAttachmentInput]) -> Result<PreparedAttachments> {
+pub(crate) fn prepare(attachments: &[ChatAttachmentInput], limits: AttachmentLimits) -> Result<PreparedAttachments> {
     let mut prepared = PreparedAttachments::default();
     let mut rejected: Vec<String> = Vec::new();
     let mut seen: HashSet<PathBuf> = HashSet::new();
@@ -98,10 +108,10 @@ pub(crate) fn prepare(attachments: &[ChatAttachmentInput]) -> Result<PreparedAtt
                     let mut files = Vec::new();
                     expand_dir(path, &mut files).map_err(|_| anyhow!("File cannot be read: {name}."))?;
                     for file in files {
-                        prepare_file(&file, &mut seen, &mut prepared, &mut rejected)?;
+                        prepare_file(&file, limits, &mut seen, &mut prepared, &mut rejected)?;
                     }
                 } else {
-                    prepare_file(path, &mut seen, &mut prepared, &mut rejected)?;
+                    prepare_file(path, limits, &mut seen, &mut prepared, &mut rejected)?;
                 }
             }
             ChatAttachmentInput::Image { png } => {
@@ -112,7 +122,7 @@ pub(crate) fn prepare(attachments: &[ChatAttachmentInput]) -> Result<PreparedAtt
                         .map(|d| d.as_millis())
                         .unwrap_or(0)
                 );
-                prepare_image(&name, png, &mut prepared, &mut rejected)?;
+                prepare_image(&name, png, limits, &mut prepared, &mut rejected)?;
             }
         }
     }
@@ -184,21 +194,39 @@ fn item(path: &Path, seen: &mut HashSet<PathBuf>, resolved: &mut Vec<AttachmentI
         return;
     };
     let full = path.to_string_lossy().into_owned();
-    let mime = sniff_header(&full);
+    let (mime, supported) = sniff_item(&full);
     resolved.push(AttachmentItemData {
         path: full,
         mime,
         size: meta.len() as i64,
+        supported,
     });
 }
 
-/// The image MIME of a file header: the four signatures need at
-/// most 12 bytes.
-fn sniff_header(path: &str) -> Option<String> {
-    let mut file = std::fs::File::open(path).ok()?;
-    let mut head = [0u8; 12];
-    let read = file.read(&mut head).ok()?;
-    sniff_mime(&head[..read]).map(String::from)
+/// The draft facts of the sniff window: the image MIME by the magic
+/// bytes, the text verdict over the window — one open serves both.
+/// A file that cannot be read arrives unsupported.
+fn sniff_item(path: &str) -> (Option<String>, bool) {
+    let Ok(mut file) = std::fs::File::open(path) else {
+        return (None, false);
+    };
+    let mut window = vec![0u8; SNIFF_WINDOW];
+    let Ok(read) = file.read(&mut window) else {
+        return (None, false);
+    };
+    window.truncate(read);
+    if let Some(mime) = sniff_mime(&window) {
+        return (Some(mime.to_string()), true);
+    }
+    // a multibyte character cut by the window end is an artifact of
+    // the sniff: an incomplete tail sequence stays text, an invalid
+    // byte anywhere fails the check
+    let end = match std::str::from_utf8(&window) {
+        Ok(_) => window.len(),
+        Err(error) if error.error_len().is_none() => error.valid_up_to(),
+        Err(_) => return (None, false),
+    };
+    (None, is_text(&window[..end]))
 }
 
 /// Reads and classifies one file from disk; the name comes from the
@@ -207,6 +235,7 @@ fn sniff_header(path: &str) -> Option<String> {
 /// unsupported content is the only rejection path left.
 fn prepare_file(
     path: &PathBuf,
+    limits: AttachmentLimits,
     seen: &mut HashSet<PathBuf>,
     prepared: &mut PreparedAttachments,
     rejected: &mut Vec<String>,
@@ -227,15 +256,21 @@ fn prepare_file(
         return Ok(());
     }
     let full = path.to_string_lossy().into_owned();
-    let bytes = read_capped(path, &name)?;
-    prepare_bytes(&name, Some(&full), &bytes, prepared, rejected)?;
+    let bytes = read_capped(path, &name, limits)?;
+    prepare_bytes(&name, Some(&full), &bytes, limits, prepared, rejected)?;
     Ok(())
 }
 
 /// Decodes the clipboard PNG and classifies the bytes.
-fn prepare_image(name: &str, png: &str, prepared: &mut PreparedAttachments, rejected: &mut Vec<String>) -> Result<()> {
+fn prepare_image(
+    name: &str,
+    png: &str,
+    limits: AttachmentLimits,
+    prepared: &mut PreparedAttachments,
+    rejected: &mut Vec<String>,
+) -> Result<()> {
     match BASE64.decode(png.as_bytes()) {
-        Ok(bytes) => prepare_bytes(name, None, &bytes, prepared, rejected),
+        Ok(bytes) => prepare_bytes(name, None, &bytes, limits, prepared, rejected),
         Err(_) => {
             rejected.push(name.to_string());
             Ok(())
@@ -249,10 +284,11 @@ fn prepare_bytes(
     name: &str,
     path: Option<&str>,
     bytes: &[u8],
+    limits: AttachmentLimits,
     prepared: &mut PreparedAttachments,
     rejected: &mut Vec<String>,
 ) -> Result<()> {
-    if bytes.len() > SIZE_MAX {
+    if bytes.len() > limits.size_max {
         rejected.push(name.to_string());
         return Ok(());
     }
@@ -290,7 +326,7 @@ fn prepare_bytes(
         None => rejected.push(name.to_string()),
     }
     // the whole send dies over the total cap — nothing is stored
-    if prepared.total > TOTAL_MAX {
+    if prepared.total > limits.total_max {
         anyhow::bail!("Attachments are too large.");
     }
     Ok(())
@@ -318,9 +354,9 @@ fn is_text(bytes: &[u8]) -> bool {
 
 /// Reads the file, refusing anything over the cap before touching
 /// the memory; the failures carry the file name.
-fn read_capped(path: &PathBuf, name: &str) -> Result<Vec<u8>> {
+fn read_capped(path: &PathBuf, name: &str, limits: AttachmentLimits) -> Result<Vec<u8>> {
     let metadata = std::fs::metadata(path).map_err(|_| anyhow!("File cannot be read: {name}."))?;
-    if metadata.len() as usize > SIZE_MAX {
+    if metadata.len() as usize > limits.size_max {
         anyhow::bail!("File is too large: {name}.");
     }
     Ok(std::fs::read(path).map_err(|_| anyhow!("File cannot be read: {name}."))?)

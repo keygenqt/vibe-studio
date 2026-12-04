@@ -15,6 +15,10 @@ const DEFAULT_APPEARANCE_THEME: &str = "system";
 const DEFAULT_APPEARANCE_LOCALE: &str = "ru";
 /// Context limit default, thousands of tokens.
 const DEFAULT_CHAT_CONTEXT_LIMIT: i32 = 100;
+/// Per-file attachment limit default, MB.
+const DEFAULT_CHAT_ATTACHMENT_LIMIT: i32 = 1;
+/// Total attachments limit of one send default, MB.
+const DEFAULT_CHAT_ATTACHMENTS_TOTAL_LIMIT: i32 = 10;
 
 /// User preferences: appearance, interface task models, chat and
 /// translation behavior, notifications. A single row (id = 1); a
@@ -45,6 +49,10 @@ pub struct SettingsData {
     /// Context limit of a chat, thousands of tokens; `None` = not
     /// set yet, resolves to 100 on read.
     pub chat_context_limit: Option<i32>,
+    /// Per-file attachment limit, MB.
+    pub chat_attachment_limit: i32,
+    /// Total attachments limit of one send, MB.
+    pub chat_attachments_total_limit: i32,
     /// Model for chat translation, id from `models`.
     pub translation_model: Option<i32>,
     /// Locale the composer text is translated into.
@@ -74,6 +82,8 @@ impl Default for SettingsData {
             translation_answers: None,
             chat_streaming: None,
             chat_context_limit: None,
+            chat_attachment_limit: DEFAULT_CHAT_ATTACHMENT_LIMIT,
+            chat_attachments_total_limit: DEFAULT_CHAT_ATTACHMENTS_TOTAL_LIMIT,
             notifications_ready: None,
             notifications_updates: None,
         }
@@ -96,6 +106,8 @@ struct SettingsNewData {
     translation_answers: Option<String>,
     chat_streaming: Option<bool>,
     chat_context_limit: Option<i32>,
+    chat_attachment_limit: i32,
+    chat_attachments_total_limit: i32,
     notifications_ready: Option<bool>,
     notifications_updates: Option<bool>,
 }
@@ -116,6 +128,8 @@ impl From<&SettingsData> for SettingsNewData {
             translation_answers: data.translation_answers.clone(),
             chat_streaming: data.chat_streaming,
             chat_context_limit: data.chat_context_limit,
+            chat_attachment_limit: data.chat_attachment_limit,
+            chat_attachments_total_limit: data.chat_attachments_total_limit,
             notifications_ready: data.notifications_ready,
             notifications_updates: data.notifications_updates,
         }
@@ -134,6 +148,8 @@ diesel::table! {
         tasks_model_heavy -> Nullable<Integer>,
         chat_streaming -> Nullable<Bool>,
         chat_context_limit -> Nullable<Integer>,
+        chat_attachment_limit -> Integer,
+        chat_attachments_total_limit -> Integer,
         translation_model -> Nullable<Integer>,
         translation_mine -> Nullable<Text>,
         translation_answers -> Nullable<Text>,

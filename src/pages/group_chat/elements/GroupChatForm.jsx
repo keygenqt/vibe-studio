@@ -21,7 +21,7 @@ import { ACCENT_COLORS } from '../../../theme'
 import { ACCENTS } from '../../../constants'
 import { GROUP_ICONS } from '../../components'
 import { AppRoutes } from '../../../constants'
-import { GroupsChatMethod, UiMethod, useFormState } from '../../../core'
+import { ChatMethod, GroupsChatMethod, UiMethod, useFormState } from '../../../core'
 
 export function GroupChatForm(props) {
   const { t } = useTranslation()
@@ -68,6 +68,11 @@ export function GroupChatForm(props) {
             iconColor: values.iconColor === 'accent' ? null : values.iconColor,
           })
         )
+        // the gate facts ride the group's model: the save clears
+        // the drafts of all chats
+        if (isEdit && saved) {
+          ChatMethod.clearAllAttachments()
+        }
         // the fresh insert opens its edit page; the plate meets it there
         if (!isEdit && saved) {
           UiMethod.setFormState(saved)

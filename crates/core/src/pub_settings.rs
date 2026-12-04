@@ -19,8 +19,9 @@ pub fn get_settings(store: &Store) -> SettingsData {
 }
 
 /// Persists the user preferences as the single row. The UI is not
-/// trusted: a set model id must exist, the context limit stays in
-/// bounds; theme, locale, accent and font are stored as sent.
+/// trusted: a set model id must exist, the context and attachment
+/// limits stay in bounds; theme, locale, accent and font are stored
+/// as sent.
 pub fn save_settings(store: &Store, settings: &SettingsData) -> Result<SettingsData> {
     for id in [
         settings.tasks_model_light,
@@ -38,6 +39,14 @@ pub fn save_settings(store: &Store, settings: &SettingsData) -> Result<SettingsD
         .is_some_and(|value| !(1..=2000).contains(&value))
     {
         anyhow::bail!("Context limit must be between 1 and 2000.");
+    }
+    if !(1..=2000).contains(&settings.chat_attachment_limit)
+        || !(1..=2000).contains(&settings.chat_attachments_total_limit)
+    {
+        anyhow::bail!("Attachment limit must be between 1 and 2000.");
+    }
+    if settings.chat_attachments_total_limit < settings.chat_attachment_limit {
+        anyhow::bail!("Attachments total limit must not be below the attachment limit.");
     }
     studio_states::save_settings(store, settings)
 }

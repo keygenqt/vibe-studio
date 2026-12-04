@@ -12,6 +12,8 @@ CREATE TABLE settings (
     translation_answers TEXT,
     chat_streaming INTEGER,
     chat_context_limit INTEGER,
+    chat_attachment_limit INTEGER NOT NULL DEFAULT 1,
+    chat_attachments_total_limit INTEGER NOT NULL DEFAULT 10,
     notifications_ready INTEGER,
     notifications_updates INTEGER
 );

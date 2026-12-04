@@ -50,7 +50,7 @@ export function ChatPage() {
   const { models } = useModels()
   const { settings } = useSettings()
   const { chat, stats, history, ready: chatReady, error: chatError } = useChat({ chatId: cid })
-  const { draft, chatAttachments } = useComposer()
+  const { draft, chatAttachments } = useComposer({ chatId: cid })
   const { stream, streaming } = useStream(cid)
   const { translateStream } = useTranslate()
   const [sending, setSending] = React.useState(false)
@@ -58,11 +58,58 @@ export function ChatPage() {
   const [confirm, setConfirm] = React.useState(null)
   // the clear-all confirmation: the wipe touches the whole draft set
   const [confirmClear, setConfirmClear] = React.useState(false)
+  // the group's model: the capability badges near the quick actions
+  // and the vision gate of the attachments
+  const group = (groupsChat ?? []).find(item => item.id === chat?.groupChatId) ?? null
+  const groupModel = (models ?? []).find(item => item.id === group?.modelId) ?? null
+  // the model accepts images: the image attachments pass the gate
+  const vision = groupModel?.capabilities?.input_vision === true
   // the composer writes live in the block; the send is a page gesture
   const setDraft = value => ChatMethod.setDraft(value)
-  const addAttachments = items => ChatMethod.addAttachments(items)
-  const removeAttachment = index => ChatMethod.removeAttachment(index)
-  const clearAttachments = () => ChatMethod.clearAttachments()
+  // the per-file attachment limit in bytes: the gate and the chip tint
+  const attachmentLimitBytes = settings.chatAttachmentLimit * 1024 * 1024
+  // the draft item size: the file size from Rust, the clipboard
+  // image from its base64 length
+  const attachmentSize = item =>
+    item.kind === 'file' ? (item.size ?? 0) : Math.round((item.png.length * 3) / 4)
+  const attachmentName = item => (item.kind === 'file' ? item.path.split('/').pop() : 'image.png')
+  // the rejection reason of one draft item: over the limit, content
+  // the send cannot carry, an image for a non-vision model
+  const attachmentReason = item => {
+    const isImage = item.kind === 'image' || item.mime?.startsWith('image/')
+    if (attachmentSize(item) > attachmentLimitBytes) return 'too_large'
+    if (item.kind === 'file' && !item.supported) return 'unsupported'
+    if (isImage && !vision) return 'no_vision'
+    return null
+  }
+  // the attachment gate: rejected items never enter the draft — the
+  // rest is added, the toast names the rejected by their reasons
+  const addAttachments = items => {
+    const rejected = { too_large: [], unsupported: [], no_vision: [] }
+    const passed = []
+    items.forEach(item => {
+      const reason = attachmentReason(item)
+      if (reason == null) {
+        passed.push(item)
+      } else {
+        rejected[reason].push(attachmentName(item))
+      }
+    })
+    const groups = [
+      ['chat.t_attachments_too_large', rejected.too_large],
+      ['chat.t_attachments_unsupported', rejected.unsupported],
+      ['chat.t_attachments_no_vision', rejected.no_vision],
+    ].filter(([, files]) => files.length > 0)
+    // the snackbar holds one message: the reason groups share it
+    if (groups.length > 0) {
+      UiMethod.showError(
+        groups.map(([key, files]) => t(key, { files: files.join(', ') })).join(' ')
+      )
+    }
+    if (passed.length > 0) ChatMethod.addAttachments(cid, passed)
+  }
+  const removeAttachment = item => ChatMethod.removeAttachment(cid, item)
+  const clearAttachments = () => ChatMethod.clearAttachments(cid)
   const send = translate => {
     setSending(true)
     // clear input data
@@ -96,9 +143,6 @@ export function ChatPage() {
     AppMethod.dialogOpenFiles()
       .then(paths => paths && AppMethod.attachmentItems(paths).then(addAttachments))
       .catch(console.error)
-  // the group's model: the capability badges paint near the quick actions
-  const group = (groupsChat ?? []).find(item => item.id === chat?.groupChatId) ?? null
-  const groupModel = (models ?? []).find(item => item.id === group?.modelId) ?? null
   // the message text size: the store resolves the untouched value
   const fontSize = settings.appearanceChatFontSize
   // the translate actions live only with the translation model set
@@ -335,9 +379,11 @@ export function ChatPage() {
               <Stack direction={'row'} spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
                 <Chip
                   size={'small'}
-                  icon={<DeleteSweep sx={{ fontSize: 14 }} />}
+                  variant={'outlined'}
+                  icon={<DeleteSweep sx={{ fontSize: 12 }} />}
                   label={t('chat.t_attachments_clear')}
                   onClick={() => setConfirmClear(true)}
+                  sx={{ p: 1 }}
                 />
                 {chatAttachments.map((attachment, index) => (
                   <AttachmentChip
@@ -356,7 +402,8 @@ export function ChatPage() {
                             size: Math.round((attachment.png.length * 3) / 4),
                           }
                     }
-                    onDelete={() => removeAttachment(index)}
+                    limitBytes={attachmentLimitBytes}
+                    onDelete={() => removeAttachment(attachment)}
                   />
                 ))}
               </Stack>

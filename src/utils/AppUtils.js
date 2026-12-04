@@ -80,11 +80,22 @@ export const AppUtils = {
   },
 
   // the byte size: 817 → "817 B", 49152 → "48 KB", 2_400_000 → "2.3 MB"
-  // — binary units, the attachment cap keeps it under 10 MB
+  // — binary units
   humanBytes: function (value) {
     if (value >= 1024 * 1024) return `${(value / (1024 * 1024)).toFixed(1).replace(/\.0$/, '')} MB`
     if (value >= 1024) return `${Math.round(value / 1024)} KB`
     return `${value} B`
+  },
+
+  // the attachment size share of the limit names the chip border color;
+  // the fractions hold at a 1 MB limit: 1 KB, 10 KB, 100 KB, 500 KB
+  attachmentBand: function (size, limitBytes) {
+    const share = size / limitBytes
+    if (share > 500 / 1024) return 'error'
+    if (share > 100 / 1024) return 'warning'
+    if (share > 10 / 1024) return 'info'
+    if (share > 1 / 1024) return 'success'
+    return 'neutral'
   },
 
   // the relative luminance of a hex color: the WCAG formula, dark below the midpoint

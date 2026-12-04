@@ -11,7 +11,14 @@ import { Stack } from '@mui/material'
 
 import { PageHeader } from '../components/views'
 import { OutletLayout } from '../../layouts'
-import { SettingsMethod, UiMethod, useModels, useProviders, useSettings } from '../../core'
+import {
+  ChatMethod,
+  SettingsMethod,
+  UiMethod,
+  useModels,
+  useProviders,
+  useSettings,
+} from '../../core'
 import { AppUtils } from '../../utils'
 
 import { AppearanceSection } from './elements/AppearanceSection'
@@ -44,12 +51,16 @@ function Autosave(props) {
         tasksModelHeavy: props.values.taskModelHeavy,
         chatStreaming: props.values.streaming,
         chatContextLimit: props.values.contextLimit,
+        chatAttachmentLimit: props.values.attachmentLimit,
+        chatAttachmentsTotalLimit: props.values.attachmentsTotalLimit,
         translationModel: props.values.translateModel,
         translationMine: props.values.translateMine,
         translationAnswers: props.values.translateAnswers,
         notificationsReady: props.values.notifyReady,
         notificationsUpdates: props.values.notifyUpdates,
-      }).catch(err => UiMethod.showError(AppUtils.backendMessage(t, err)))
+      })
+        .then(() => ChatMethod.clearAllAttachments())
+        .catch(err => UiMethod.showError(AppUtils.backendMessage(t, err)))
     }, 500)
     return () => clearTimeout(timer)
   }, [props.values, t])
@@ -85,6 +96,8 @@ export function GeneralPage() {
           translateAnswers: settings.settings.translationAnswers,
           streaming: settings.settings.chatStreaming,
           contextLimit: settings.settings.chatContextLimit,
+          attachmentLimit: settings.settings.chatAttachmentLimit,
+          attachmentsTotalLimit: settings.settings.chatAttachmentsTotalLimit,
           notifyReady: settings.settings.notificationsReady,
           notifyUpdates: settings.settings.notificationsUpdates,
         }}

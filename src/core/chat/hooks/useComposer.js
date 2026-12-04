@@ -6,9 +6,13 @@
  */
 import { useSelector } from 'react-redux'
 
-export function useComposer() {
+// the stable empty list: the `??` fallback inside the selector must
+// not hand out a fresh reference on every dispatch
+const EMPTY = []
+
+export function useComposer({ chatId } = {}) {
   const draft = useSelector(s => s.chat.draft)
-  const chatAttachments = useSelector(s => s.chat.chatAttachments)
+  const chatAttachments = useSelector(s => s.chat.chatAttachments[chatId] ?? EMPTY)
 
   return {
     draft,

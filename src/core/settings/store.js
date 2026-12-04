@@ -29,6 +29,8 @@ const settingsSlice = createSlice({
     tasksModelHeavy: null,
     chatStreaming: CHAT_STREAMING_DEFAULT,
     chatContextLimit: null,
+    chatAttachmentLimit: null,
+    chatAttachmentsTotalLimit: null,
     translationModel: null,
     translationMine: TRANSLATE_LOCALE_DEFAULT,
     translationAnswers: TRANSLATE_LOCALE_DEFAULT,

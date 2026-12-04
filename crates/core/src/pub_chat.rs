@@ -219,8 +219,14 @@ pub async fn chat_send_message(
     };
     let text = translated.as_deref().unwrap_or(text);
     // everything is validated before anything is stored: a rejected
-    // attachment never leaves a half-sent message behind
-    let prepared = attachment::prepare(&attachments)?;
+    // attachment never leaves a half-sent message behind; the caps
+    // resolve from the settings, MB to bytes
+    let settings = studio_states::get_settings(store).unwrap_or_default();
+    let limits = attachment::AttachmentLimits {
+        size_max: settings.chat_attachment_limit as usize * 1024 * 1024,
+        total_max: settings.chat_attachments_total_limit as usize * 1024 * 1024,
+    };
+    let prepared = attachment::prepare(&attachments, limits)?;
     // the images ride the vision models only — resolved before the
     // insert so the rejection stores nothing
     let images = if prepared.images.is_empty() {

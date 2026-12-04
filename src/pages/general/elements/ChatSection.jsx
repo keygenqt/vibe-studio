@@ -40,6 +40,36 @@ export function ChatSection(props) {
           slotProps={{ htmlInput: { min: 1, step: 1 } }}
         />
       </GroupRow>
+      <GroupRow
+        title={t('general.t_attachment_limit')}
+        description={t('general.t_attachment_limit_description')}
+      >
+        <TextField
+          type={'number'}
+          size="small"
+          hiddenLabel
+          variant={'filled'}
+          value={values.attachmentLimit}
+          onChange={e => onChange('attachmentLimit', Number(e.target.value))}
+          sx={{ width: 250 }}
+          slotProps={{ htmlInput: { min: 1, step: 1 } }}
+        />
+      </GroupRow>
+      <GroupRow
+        title={t('general.t_attachments_total_limit')}
+        description={t('general.t_attachments_total_limit_description')}
+      >
+        <TextField
+          type={'number'}
+          size="small"
+          hiddenLabel
+          variant={'filled'}
+          value={values.attachmentsTotalLimit}
+          onChange={e => onChange('attachmentsTotalLimit', Number(e.target.value))}
+          sx={{ width: 250 }}
+          slotProps={{ htmlInput: { min: 1, step: 1 } }}
+        />
+      </GroupRow>
     </GroupView>
   )
 }

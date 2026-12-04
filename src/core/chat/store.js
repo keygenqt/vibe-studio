@@ -6,11 +6,15 @@
  */
 import { createSlice } from '@reduxjs/toolkit'
 
+// the identity of one draft attachment: the direct file path or the
+// clipboard image bytes
+const attachmentKey = item => (item.kind === 'file' ? `file:${item.path}` : `image:${item.png}`)
+
 const chatSlice = createSlice({
   name: 'chat',
   initialState: {
     draft: '',
-    chatAttachments: [],
+    chatAttachments: {},
     chat: null,
     history: null,
     historyChatId: null,
@@ -23,24 +27,29 @@ const chatSlice = createSlice({
       state.draft = action.payload
     },
     chatAttachmentsAdd: (state, action) => {
-      const known = new Set(
-        state.chatAttachments.map(item =>
-          item.kind === 'file' ? `file:${item.path}` : `image:${item.png}`
-        )
-      )
-      const fresh = action.payload.filter(item => {
-        const key = item.kind === 'file' ? `file:${item.path}` : `image:${item.png}`
+      const { chatId, items } = action.payload
+      const known = new Set((state.chatAttachments[chatId] ?? []).map(attachmentKey))
+      const fresh = items.filter(item => {
+        const key = attachmentKey(item)
         if (known.has(key)) return false
         known.add(key)
         return true
       })
-      state.chatAttachments = [...state.chatAttachments, ...fresh]
+      if (fresh.length > 0) {
+        state.chatAttachments[chatId] = [...(state.chatAttachments[chatId] ?? []), ...fresh]
+      }
     },
     chatAttachmentsRemove: (state, action) => {
-      state.chatAttachments = state.chatAttachments.filter((_, index) => index !== action.payload)
+      const { chatId, item } = action.payload
+      state.chatAttachments[chatId] = (state.chatAttachments[chatId] ?? []).filter(
+        current => attachmentKey(current) !== attachmentKey(item)
+      )
     },
-    chatAttachmentsClear: state => {
-      state.chatAttachments = []
+    chatAttachmentsClearChat: (state, action) => {
+      state.chatAttachments[action.payload.chatId] = []
+    },
+    chatAttachmentsClearAll: state => {
+      state.chatAttachments = {}
     },
     chatStateSet: (state, action) => {
       state.chat = action.payload.chat
@@ -122,7 +131,8 @@ export const {
   chatDraftSet,
   chatAttachmentsAdd,
   chatAttachmentsRemove,
-  chatAttachmentsClear,
+  chatAttachmentsClearChat,
+  chatAttachmentsClearAll,
   chatStateSet,
   chatHistorySet,
   chatStreamStart,

@@ -18,6 +18,8 @@ pub enum AttachmentItemData {
         mime: Option<String>,
         /// The size on disk, bytes.
         size: i64,
+        /// The content is sendable: an image or a text by the sniff.
+        supported: bool,
     },
 }
 
@@ -27,6 +29,7 @@ impl From<studio_core::AttachmentItemData> for AttachmentItemData {
             path: data.path,
             mime: data.mime,
             size: data.size,
+            supported: data.supported,
         }
     }
 }

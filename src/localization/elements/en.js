@@ -42,6 +42,9 @@ export const enLocalization = {
       t_attachments_clear_title: 'Clear all attachments?',
       t_attachments_clear_text:
         'All attachments will be dropped from the draft. The message is not sent yet.',
+      t_attachments_too_large: 'Not all files passed the attachment limit: {{files}}',
+      t_attachments_unsupported: 'Files of an unsupported type are skipped: {{files}}',
+      t_attachments_no_vision: 'The model does not accept images, skipped: {{files}}',
       t_translate: 'Translate',
       t_scroll_down: 'Scroll to bottom',
       t_scroll_step_up: 'Previous message',
@@ -130,6 +133,10 @@ export const enLocalization = {
         'On: the answer types as it is generated. Off: the answer arrives at once in full',
       t_context_limit: 'Context limit',
       t_context_limit_description: 'In thousands of tokens, 100 = 100k',
+      t_attachment_limit: 'Attachment limit',
+      t_attachment_limit_description: 'Per one file, in MB',
+      t_attachments_total_limit: 'Attachments total limit',
+      t_attachments_total_limit_description: 'All attachments of one send, in MB',
       t_notifications: 'Notifications',
       t_notify_ready: 'Answer ready',
       t_notify_ready_description:

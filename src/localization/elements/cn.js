@@ -41,6 +41,9 @@ export const cnLocalization = {
       t_attachments_clear: '清空全部',
       t_attachments_clear_title: '清空全部附件？',
       t_attachments_clear_text: '全部附件将从消息草稿中移除。消息尚未发送。',
+      t_attachments_too_large: '部分文件未通过附件限制：{{files}}',
+      t_attachments_unsupported: '不支持的文件类型已跳过：{{files}}',
+      t_attachments_no_vision: '模型不支持图像，已跳过：{{files}}',
       t_translate: '翻译',
       t_scroll_down: '滚动到底部',
       t_scroll_step_up: '上一条消息',
@@ -127,6 +130,10 @@ export const cnLocalization = {
       t_streaming_description: '开启：回答随生成逐步显示。关闭：回答一次性完整返回',
       t_context_limit: '上下文限制',
       t_context_limit_description: '以千 token 计，100 = 100k',
+      t_attachment_limit: '附件限制',
+      t_attachment_limit_description: '单个文件，单位 MB',
+      t_attachments_total_limit: '附件总限制',
+      t_attachments_total_limit_description: '单条消息全部附件，单位 MB',
       t_notifications: '通知',
       t_notify_ready: '回答就绪',
       t_notify_ready_description: '当应用窗口在后台时，收到回答即通知',
@@ -259,6 +266,9 @@ export const cnLocalization = {
     'Invalid image data.': '图像数据无效。',
     'Model does not support images.': '模型不支持图像。',
     'Attachments are too large.': '附件总体积过大。',
+    'Attachment limit must be between 1 and 2000.': '附件限制必须在 1 到 2000 之间。',
+    'Attachments total limit must not be below the attachment limit.':
+      '附件总限制不能低于单个文件的限制。',
 
     // -- chats
     // fabrics
