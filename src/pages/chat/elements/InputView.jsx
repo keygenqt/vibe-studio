@@ -20,7 +20,7 @@ import { getCurrentWebview } from '@tauri-apps/api/webview'
 import { HandleView } from '../../../layouts'
 import { ModelCapability } from '../../components/model'
 import { StatsView, Timer } from '../components'
-import { AppMethod, useWorkspace, WorkspaceMethod } from '../../../core'
+import { AppMethod, UiMethod, useQuick, useWorkspace, WorkspaceMethod } from '../../../core'
 import { useDragResize, useElementHeight } from '../../../hooks'
 import {
   CHAT_INPUT_SIZE_MIN,
@@ -128,8 +128,10 @@ export function InputView(props) {
     }
   }, [draft, blockHeight, chatInputSize, sending])
 
-  // the mode toggles of the composer: the translate flag rides the send
-  const [quick, setQuick] = React.useState([])
+  // the mode toggles of the composer: the copy lives in the ui store,
+  // the toggles survive the chat and page switches
+  const { quick } = useQuick()
+  const setQuick = value => UiMethod.setQuick(value)
   // the webview drag hover over the composer: paints the overlay
   const [dragOver, setDragOver] = React.useState(false)
 
@@ -162,8 +164,9 @@ export function InputView(props) {
       .catch(console.error)
   }
 
-  // the send carries the quick toggles: the translate flag of the draft
-  const doSend = () => send(quick.includes('translate'))
+  // the send carries the quick toggles: the flag passes only while its
+  // toggle renders — the persisted state does not leak into the send
+  const doSend = () => send(canTranslate && quick.includes('translate'))
 
   // the callback rides the ref — the re-renders must not rebind
   // the webview listener

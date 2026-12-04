@@ -5,7 +5,7 @@
  * INFO: UI writes: pure front-end flags without a Rust round trip.
  */
 import store from '../store'
-import { errorClear, errorSet, formStateClear, formStateSet } from './store'
+import { errorClear, errorSet, formStateClear, formStateSet, quickSet } from './store'
 
 export const UiMethod = {
   setFormState: function (value) {
@@ -19,5 +19,8 @@ export const UiMethod = {
   },
   clearError: function () {
     store.dispatch(errorClear())
+  },
+  setQuick: function (value) {
+    store.dispatch(quickSet(value))
   },
 }

@@ -11,6 +11,7 @@ const uiSlice = createSlice({
   initialState: {
     formState: null,
     error: null,
+    quick: [],
   },
   reducers: {
     formStateSet: (state, action) => {
@@ -25,8 +26,11 @@ const uiSlice = createSlice({
     errorClear: state => {
       state.error = null
     },
+    quickSet: (state, action) => {
+      state.quick = action.payload
+    },
   },
 })
 
-export const { formStateSet, formStateClear, errorSet, errorClear } = uiSlice.actions
+export const { formStateSet, formStateClear, errorSet, errorClear, quickSet } = uiSlice.actions
 export default uiSlice.reducer
