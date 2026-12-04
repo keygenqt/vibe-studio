@@ -44,7 +44,6 @@ export const FONT_DEFAULT = FONTS[0]
 // noise floor keeps small chats out.
 export const CACHE_RESET_MIN_CONTEXT = 1000
 export const CACHE_RESET_FACTOR = 0.5
-export const CACHE_RESET_FLASH_MS = 3000
 
 // Settings UI defaults: applied to the untouched (null) stored values.
 export const THEME_DEFAULT = 'system'

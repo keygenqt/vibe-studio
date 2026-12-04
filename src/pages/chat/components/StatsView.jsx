@@ -225,6 +225,6 @@ StatsView.propTypes = {
   }),
   // the context limit in thousands of tokens, from the settings
   contextLimit: PropTypes.number,
-  // the cache reset flash: the line paints red and bold for a moment
+  // the cache reset flag: the line paints red while the collapse stands
   cacheReset: PropTypes.bool,
 }

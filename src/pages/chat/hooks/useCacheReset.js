@@ -2,24 +2,20 @@
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
  * TAGS: ['hooks', 'states']
- * INFO: Cache reset read: the fresh answer's cache collapse as a flash flag.
+ * INFO: Cache reset read: the cache collapse of the latest answer pair as a flag.
  */
 import * as React from 'react'
 
-import {
-  CACHE_RESET_FACTOR,
-  CACHE_RESET_FLASH_MS,
-  CACHE_RESET_MIN_CONTEXT,
-} from '../../../constants'
+import { CACHE_RESET_FACTOR, CACHE_RESET_MIN_CONTEXT } from '../../../constants'
 
 export function useCacheReset(chatId, history) {
   const [cacheReset, setCacheReset] = React.useState(false)
-  const flashTimer = React.useRef(null)
   const lastMeasuredId = React.useRef(null)
 
-  // the fresh chat: the tracker restarts, the past is not replayed
+  // the fresh chat: the tracker restarts, the flag goes with it
   React.useEffect(() => {
     lastMeasuredId.current = null
+    setCacheReset(false)
   }, [chatId])
 
   React.useEffect(() => {
@@ -49,13 +45,9 @@ export function useCacheReset(chatId, history) {
       fresh.model === prev.model &&
       contextB >= CACHE_RESET_MIN_CONTEXT &&
       fresh.tokensCached < CACHE_RESET_FACTOR * Math.min(contextA, contextB)
-    if (reset) {
-      setCacheReset(true)
-      if (flashTimer.current) clearTimeout(flashTimer.current)
-      flashTimer.current = setTimeout(() => setCacheReset(false), CACHE_RESET_FLASH_MS)
-    }
+    // the flag rides the latest pair: the next answer re-derives it
+    setCacheReset(reset)
   }, [history])
-  React.useEffect(() => () => flashTimer.current && clearTimeout(flashTimer.current), [])
 
   return cacheReset
 }

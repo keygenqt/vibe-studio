@@ -177,7 +177,7 @@ export function ChatPage() {
   // markdown at once — the rest upgrade lazily on the scroll up
   const VISIBLE_TAIL = 4
 
-  // the cache reset flash: the stats line flashes red when the fresh
+  // the cache reset flag: the stats line paints red when the fresh
   // answer's cache share collapsed
   const cacheReset = useCacheReset(cid, history)
 

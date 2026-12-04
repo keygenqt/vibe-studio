@@ -424,6 +424,6 @@ InputView.propTypes = {
   stats: PropTypes.object,
   // the context limit in thousands of tokens
   contextLimit: PropTypes.number,
-  // the cache reset flash: the stats line paints red for a moment
+  // the cache reset flag: the stats line paints red while the collapse stands
   cacheReset: PropTypes.bool,
 }
