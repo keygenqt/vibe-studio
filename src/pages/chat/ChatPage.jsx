@@ -7,7 +7,7 @@
 import * as React from 'react'
 import { useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Box, Chip, Stack } from '@mui/material'
+import { Chip, Stack } from '@mui/material'
 import DeleteSweep from '@mui/icons-material/DeleteSweep'
 
 import { AttachmentChip } from './components'
@@ -366,14 +366,14 @@ export function ChatPage() {
           />
 
           {chatAttachments.length > 0 && (
-            // the attachments bar under the composer: the shape of the title bar
-            <Box
+            // the attachments bar: a scroll zone — long lists scroll inside the cap
+            <ScrollLayout
+              scrollKey={`chat.attachments:${cid}`}
               sx={{
-                flexShrink: 0,
-                borderRadius: 2,
-                backgroundColor: 'background.paper',
-                boxSizing: 'border-box',
-                padding: 1.5,
+                flexGrow: 0,
+                flexShrink: 1,
+                minHeight: 48,
+                maxHeight: '30%',
               }}
             >
               <Stack direction={'row'} spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
@@ -407,7 +407,7 @@ export function ChatPage() {
                   />
                 ))}
               </Stack>
-            </Box>
+            </ScrollLayout>
           )}
           <DeleteDialog
             open={confirm !== null}
