@@ -107,8 +107,7 @@ export function InputView(props) {
   // box, so its scroll delta adds straight to the height
   React.useEffect(() => {
     const el = inputRef.current
-    // the send reset owns the size: the stale draft must not regrow it
-    if (!el || blockHeight === null || drag.dragging || sending) return
+    if (!el || blockHeight === null || drag.dragging) return
     // the confirmed growth frees the hand: the cap is no longer held
     if (lastGrow.current !== null && blockHeight >= lastGrow.current) {
       lastGrow.current = null
@@ -126,7 +125,7 @@ export function InputView(props) {
       lastGrow.current = next
       WorkspaceMethod.save({ chatInputSize: next })
     }
-  }, [draft, blockHeight, chatInputSize, sending])
+  }, [draft, blockHeight, chatInputSize])
 
   // the mode toggles of the composer: the copy lives in the ui store,
   // the toggles survive the chat and page switches

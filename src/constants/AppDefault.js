@@ -39,11 +39,9 @@ export const ACCENT_DEFAULT = ACCENTS[0]
 export const FONTS = ['default', 'arimo', 'montserrat', 'nunito', 'rubik']
 export const FONT_DEFAULT = FONTS[0]
 
-// Cache reset flash: a fresh answer counts as a reset when its cache
-// share collapsed below the factor of the expected hit, the context
-// noise floor keeps small chats out.
-export const CACHE_RESET_MIN_CONTEXT = 1000
-export const CACHE_RESET_FACTOR = 0.5
+// Cache reset flash: the old cache stands and the drop against it
+// crosses the jump; a zeroed cache after a warm one is the reset too.
+export const CACHE_RESET_JUMP = 10000
 
 // Settings UI defaults: applied to the untouched (null) stored values.
 export const THEME_DEFAULT = 'system'

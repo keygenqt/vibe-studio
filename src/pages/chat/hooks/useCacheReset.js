@@ -6,7 +6,7 @@
  */
 import * as React from 'react'
 
-import { CACHE_RESET_FACTOR, CACHE_RESET_MIN_CONTEXT } from '../../../constants'
+import { CACHE_RESET_JUMP } from '../../../constants'
 
 export function useCacheReset(chatId, history) {
   const [cacheReset, setCacheReset] = React.useState(false)
@@ -19,13 +19,10 @@ export function useCacheReset(chatId, history) {
   }, [chatId])
 
   React.useEffect(() => {
-    // the last two measured answers: both cache figures reported —
-    // hosts without a cache report stay silent by construction
+    // the last two measured answers: a reported cache figure only —
+    // hosts without the report stay silent by construction
     const measured = (history ?? []).filter(
-      message =>
-        message.messageType === 'assistant' &&
-        message.tokensInput != null &&
-        message.tokensCached != null
+      message => message.messageType === 'assistant' && message.tokensCached != null
     )
     const fresh = measured[measured.length - 1] ?? null
     const prev = measured[measured.length - 2] ?? null
@@ -37,14 +34,12 @@ export function useCacheReset(chatId, history) {
     }
     if (fresh.id === lastMeasuredId.current) return
     lastMeasuredId.current = fresh.id
-    const contextA = prev ? prev.tokensInput + prev.tokensCached : 0
-    const contextB = fresh.tokensInput + fresh.tokensCached
+    // the reset is the hard event: the warm old cache against the
+    // cold new one, or the drop crossing the jump
     const reset =
       prev != null &&
-      fresh.provider === prev.provider &&
-      fresh.model === prev.model &&
-      contextB >= CACHE_RESET_MIN_CONTEXT &&
-      fresh.tokensCached < CACHE_RESET_FACTOR * Math.min(contextA, contextB)
+      prev.tokensCached > 0 &&
+      (fresh.tokensCached === 0 || prev.tokensCached - fresh.tokensCached >= CACHE_RESET_JUMP)
     // the flag rides the latest pair: the next answer re-derives it
     setCacheReset(reset)
   }, [history])
