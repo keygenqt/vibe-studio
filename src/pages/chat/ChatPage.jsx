@@ -230,7 +230,6 @@ export function ChatPage() {
         onRefresh={() => setConfirm({ action: 'resend', messageId: message.id })}
         onDelete={() => setConfirm({ action: 'delete', messageId: message.id })}
         onShowType={setShowType}
-        canSummarize={canSummarize}
         onSetCollapsed={setCollapsed}
         onOpen={openAttachment}
       />
