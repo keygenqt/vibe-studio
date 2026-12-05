@@ -7,15 +7,7 @@
 import * as React from 'react'
 import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  DialogTitle,
-  TextField,
-} from '@mui/material'
+import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from '@mui/material'
 
 export function RenameDialog(props) {
   const { t } = useTranslation()
@@ -39,7 +31,6 @@ export function RenameDialog(props) {
     <Dialog open={props.open} onClose={props.onCancel}>
       <DialogTitle>{t('chat.t_chat_rename_title')}</DialogTitle>
       <DialogContent>
-        <DialogContentText>{props.name}</DialogContentText>
         <TextField
           autoFocus
           fullWidth
@@ -52,7 +43,7 @@ export function RenameDialog(props) {
               onConfirm()
             }
           }}
-          sx={{ mt: 2 }}
+          sx={{ mt: 1 }}
         />
       </DialogContent>
       <DialogActions>
