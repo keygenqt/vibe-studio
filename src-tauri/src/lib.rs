@@ -43,6 +43,7 @@ pub fn run() {
                 config.transparent = true;
             }
             let window = tauri::WebviewWindowBuilder::from_config(app.handle(), &config)?
+                .accept_first_mouse(true)
                 .on_page_load(|window, payload| {
                     if matches!(payload.event(), tauri::webview::PageLoadEvent::Finished) {
                         let _ = window.show();
