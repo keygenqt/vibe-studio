@@ -46,6 +46,7 @@ export const enLocalization = {
       t_attachments_unsupported: 'Files of an unsupported type are skipped: {{files}}',
       t_attachments_no_vision: 'The model does not accept images, skipped: {{files}}',
       t_translate: 'Translate',
+      t_attach_link: 'Expand links',
       t_scroll_down: 'Scroll to bottom',
       t_scroll_step_up: 'Previous message',
       t_scroll_step_down: 'Next message',

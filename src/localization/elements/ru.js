@@ -46,6 +46,7 @@ export const ruLocalization = {
       t_attachments_unsupported: 'Файлы неподдерживаемого типа пропущены: {{files}}',
       t_attachments_no_vision: 'Модель не принимает изображения, пропущены: {{files}}',
       t_translate: 'Перевод',
+      t_attach_link: 'Разворачивать ссылки',
       t_scroll_down: 'Прокрутить вниз',
       t_scroll_step_up: 'Предыдущее сообщение',
       t_scroll_step_down: 'Следующее сообщение',

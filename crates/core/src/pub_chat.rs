@@ -12,6 +12,7 @@ use std::sync::Arc;
 use anyhow::Result;
 use studio_cluster::CancelToken;
 use studio_cluster::StreamEventData;
+use studio_states::ChatAttachmentKind;
 use studio_states::ChatData;
 use studio_states::ChatHistoryData;
 use studio_states::ChatMessageType;
@@ -27,6 +28,7 @@ use crate::services::clipboard;
 use crate::services::opener;
 use crate::services::stream;
 use crate::services::tokens;
+use crate::services::url;
 use crate::utils;
 
 /// All chats; a store error yields an empty list — loading never
@@ -175,17 +177,22 @@ fn translate_target(store: &Store, locale: Option<&str>) -> Result<TranslateTarg
 /// stored — the row and the prompt carry the translation. The
 /// attachments are validated and stored with the user message; the
 /// prompt carries their content under the full paths — the stored
-/// text stays clean, the stats reflect the files. The model
-/// prompt comes first, the
-/// group prompt completes it; empty prompts drop out. The answer is
-/// born as a `Progress` row and grows in the store as the deltas
-/// arrive; a failed request is finalized as an `Error` message, a
-/// cancelled one — as `Cancelled` with the partial text.
+/// text stays clean, the stats reflect the attachments. With
+/// `expand_links` the http(s) links of the stored text are fetched
+/// first — each becomes a text_url or image_url attachment and
+/// expands in place in the prompt; a failed fetch or a page without
+/// text expands to nothing.
+/// The model prompt comes first, the group prompt completes it; empty
+/// prompts drop out. The answer is born as a `Progress` row and grows
+/// in the store as the deltas arrive; a failed request is finalized
+/// as an `Error` message, a cancelled one — as `Cancelled` with the
+/// partial text.
 pub async fn chat_send_message(
     store: &Store,
     chat_id: i32,
     text: &str,
     translate: bool,
+    expand_links: bool,
     attachments: Vec<attachment::ChatAttachmentInput>,
     on_event: impl Fn(ChatStreamEvent) + Send + Sync + 'static,
 ) -> Result<()> {
@@ -227,9 +234,43 @@ pub async fn chat_send_message(
         total_max: settings.chat_attachments_total_limit as usize * 1024 * 1024,
     };
     let prepared = attachment::prepare(&attachments, limits)?;
+    // the link expansion runs on the stored text: what is extracted
+    // here is exactly what the render-time replacement finds later
+    let links = if expand_links {
+        url::expand(text, limits.size_max).await?
+    } else {
+        url::PreparedLinks::default()
+    };
+    if prepared.total + links.total > limits.total_max {
+        anyhow::bail!("Attachments are too large.");
+    }
+    // both url kinds expand in place: the text page carries its
+    // text block, the image — its fact block binding the vision
+    // bytes to the spot; the file blocks append after
+    let link_pairs: Vec<(String, String)> = links
+        .rows
+        .iter()
+        .filter_map(|row| {
+            let url = row.source.clone()?;
+            let block = match row.kind {
+                ChatAttachmentKind::TextUrl => Some(attachment::render_inline(
+                    &url,
+                    "text/plain",
+                    row.size as usize,
+                    &String::from_utf8_lossy(&row.data),
+                )),
+                ChatAttachmentKind::ImageUrl => Some(attachment::render_image(&url, &row.mime, row.size as usize)),
+                _ => None,
+            };
+            block.map(|block| (url, block))
+        })
+        .collect();
     // the images ride the vision models only — resolved before the
-    // insert so the rejection stores nothing
-    let images = if prepared.images.is_empty() {
+    // insert so the rejection stores nothing; the link image pages
+    // join the file images under the same gate
+    let mut images = prepared.images.clone();
+    images.extend(links.images.iter().cloned());
+    let images = if images.is_empty() {
         None
     } else {
         let chat = studio_states::get_chat(store, chat_id)?;
@@ -244,13 +285,16 @@ pub async fn chat_send_message(
         {
             anyhow::bail!("Model does not support images.");
         }
-        Some(prepared.images.clone())
+        Some(images)
     };
-    let prompt = format!("{text}{}", prepared.inline);
+    // the links expand in place, the file blocks append after — the
+    // same render the copies and resends read later
+    let prompt = format!("{}{}", attachment::expand_urls(text, &link_pairs), prepared.inline);
     // the message and its attachments land in one transaction: a
     // failed insert never leaves a half-sent message behind; the
     // token facts land only with the final write of the answer
-    let user = studio_states::add_chat_message_attachments(store, chat_id, text, &prepared.rows)?;
+    let rows = prepared.rows.into_iter().chain(links.rows).collect::<Vec<_>>();
+    let user = studio_states::add_chat_message_attachments(store, chat_id, text, &rows)?;
     chat_send_stream(
         store,
         chat_id,

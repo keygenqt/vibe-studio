@@ -75,7 +75,19 @@ impl From<studio_core::ChatHistoryData> for ChatHistoryData {
             thinking: data.thinking,
             translate: data.translate,
             summary: data.summary,
-            attachments: data.attachments.into_iter().map(ChatAttachmentData::from).collect(),
+            attachments: data
+                .attachments
+                .into_iter()
+                // the url-source rows stay prompt-internal: the shell
+                // sees their expansion in the message copy only
+                .filter(|attachment| {
+                    !matches!(
+                        attachment.kind,
+                        studio_core::ChatAttachmentKind::TextUrl | studio_core::ChatAttachmentKind::ImageUrl
+                    )
+                })
+                .map(ChatAttachmentData::from)
+                .collect(),
             tokens_output: data.tokens_output,
             tokens_thinking: data.tokens_thinking,
             tokens_translate: data.tokens_translate,

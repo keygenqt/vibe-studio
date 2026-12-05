@@ -14,10 +14,12 @@ pub struct ChatAttachmentData {
     pub id: Option<i32>,
     /// Id of the message the attachment belongs to.
     pub message_id: i32,
-    /// The original file name.
+    /// The original file name; a url attachment carries the domain.
     pub name: String,
-    /// The full path of the source file; `None` = clipboard image.
-    pub path: Option<String>,
+    /// The content origin: the file path or the fetched URL; `None`
+    /// = clipboard image. The url-source rows stay prompt-internal —
+    /// the shell never receives one.
+    pub source: Option<String>,
     /// The MIME type resolved by the content sniff.
     pub mime: String,
     /// Size of the stored content, bytes.
@@ -30,7 +32,7 @@ impl From<studio_core::ChatAttachmentData> for ChatAttachmentData {
             id: data.id,
             message_id: data.message_id,
             name: data.name,
-            path: data.path,
+            source: data.source,
             mime: data.mime,
             size: data.size,
         }

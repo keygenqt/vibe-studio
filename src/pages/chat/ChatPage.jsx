@@ -110,14 +110,14 @@ export function ChatPage() {
   }
   const removeAttachment = item => ChatMethod.removeAttachment(cid, item)
   const clearAttachments = () => ChatMethod.clearAttachments(cid)
-  const send = translate => {
+  const send = (translate, expandLinks) => {
     setSending(true)
     // clear input data
     WorkspaceMethod.save({ chatInputSize: CHAT_INPUT_SIZE_MIN })
     // scroll to bottom chat
     scrollToBottom(scrollKey)
     // send data
-    ChatMethod.sendMessage(cid, draft, translate, chatAttachments)
+    ChatMethod.sendMessage(cid, draft, translate, expandLinks, chatAttachments)
       .catch(err => UiMethod.showError(String(err)))
       .finally(() => setSending(false))
   }
@@ -348,9 +348,9 @@ export function ChatPage() {
           <InputView
             draft={draft}
             setDraft={setDraft}
-            send={translate => {
+            send={(translate, expandLinks) => {
               // the running compress owns the chat: the send waits
-              if (!compressAttempt) send(translate)
+              if (!compressAttempt) send(translate, expandLinks)
             }}
             sending={sending}
             streaming={streaming}
@@ -392,7 +392,7 @@ export function ChatPage() {
                       attachment.kind === 'file'
                         ? {
                             name: attachment.path.split('/').pop(),
-                            path: attachment.path,
+                            source: attachment.path,
                             mime: attachment.mime ?? null,
                             size: attachment.size ?? null,
                           }

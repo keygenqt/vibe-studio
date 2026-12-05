@@ -18,6 +18,7 @@ mod pub_providers;
 
 pub use data::chat_attachments::ChatAttachmentBlob;
 pub use data::chat_attachments::ChatAttachmentData;
+pub use data::chat_attachments::ChatAttachmentKind;
 pub use data::chat_attachments::ChatAttachmentNewData;
 pub use data::chat_history::ChatHistoryData;
 pub use data::chat_history::ChatMessageType;

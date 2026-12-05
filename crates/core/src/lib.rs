@@ -82,6 +82,7 @@ pub use studio_cluster::ModelInfoData;
 pub use studio_cluster::ProviderInfoData;
 pub use studio_cluster::StreamEventData;
 pub use studio_states::ChatAttachmentData;
+pub use studio_states::ChatAttachmentKind;
 pub use studio_states::ChatData;
 pub use studio_states::ChatHistoryData;
 pub use studio_states::ChatMessageType;

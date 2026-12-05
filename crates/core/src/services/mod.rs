@@ -10,6 +10,7 @@
 //! # Submodules
 //!
 //! - `attachment` — the attachment validation and preparation.
+//! - `url` — the link expansion: the URLs of a send fetched into prompt parts.
 //! - `opener` — the OS opener: the temp copy of an attachment and the desktop open.
 //! - `stream` — the streaming pump: the rate gate and the event loop.
 //! - `tokens` — the cancel token registries of the running generations.
@@ -22,3 +23,4 @@ pub(crate) mod opener;
 pub(crate) mod stream;
 pub(crate) mod theme;
 pub(crate) mod tokens;
+pub(crate) mod url;

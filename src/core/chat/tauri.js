@@ -20,11 +20,12 @@ export const ChatTauri = {
   getHistory: async function (chatId) {
     return invoke('chat_get_history', { chatId })
   },
-  sendMessage: async function (chatId, text, translate, attachments, onDelta) {
+  sendMessage: async function (chatId, text, translate, expandLinks, attachments, onDelta) {
     return invoke('chat_send_message', {
       chatId,
       text,
       translate,
+      expandLinks,
       attachments,
       onDelta: streamChannel(onDelta),
     })

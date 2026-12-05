@@ -96,10 +96,32 @@ impl ChatStatsData {
             .filter_map(|message| message.tokens_compress)
             .map(i64::from)
             .sum();
-        let attachments: usize = history.iter().map(|message| message.attachments.len()).sum();
+        // the url-source rows stay prompt-internal: the shell never
+        // sees them, the figures count what the bubbles show
+        let attachments: usize = history
+            .iter()
+            .map(|message| {
+                message
+                    .attachments
+                    .iter()
+                    .filter(|attachment| {
+                        !matches!(
+                            attachment.kind,
+                            studio_core::ChatAttachmentKind::TextUrl | studio_core::ChatAttachmentKind::ImageUrl
+                        )
+                    })
+                    .count()
+            })
+            .sum();
         let attachments_bytes: i64 = history
             .iter()
             .flat_map(|message| &message.attachments)
+            .filter(|attachment| {
+                !matches!(
+                    attachment.kind,
+                    studio_core::ChatAttachmentKind::TextUrl | studio_core::ChatAttachmentKind::ImageUrl
+                )
+            })
             .map(|attachment| i64::from(attachment.size))
             .sum();
         Self {

@@ -64,7 +64,9 @@ fn chat_stream_forwarder(
 /// Sends the user's message to the chat's model and records the
 /// exchange; the stream snapshots go to `on_delta`, every stored
 /// state ends with the event. `translate` swaps the text for its
-/// translation before anything is stored. Returns the fresh state of
+/// translation before anything is stored. With `expand_links` the
+/// http(s) links of the text are fetched and expand in the prompt.
+/// Returns the fresh state of
 /// the chat block.
 #[tauri::command]
 pub async fn chat_send_message(
@@ -73,6 +75,7 @@ pub async fn chat_send_message(
     chat_id: i32,
     text: String,
     translate: bool,
+    expand_links: bool,
     attachments: Vec<ChatAttachmentInput>,
     on_delta: Channel<StreamChunk>,
 ) -> Result<ChatStateData, String> {
@@ -85,6 +88,7 @@ pub async fn chat_send_message(
         chat_id,
         &text,
         translate,
+        expand_links,
         attachments,
         chat_stream_forwarder(window.clone(), on_delta),
     )

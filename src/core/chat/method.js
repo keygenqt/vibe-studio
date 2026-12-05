@@ -163,13 +163,13 @@ export const ChatMethod = {
   clearHistory: function () {
     store.dispatch(chatHistorySet({ chatId: null, history: null }))
   },
-  sendMessage: async function (chatId, text, translate, attachments) {
+  sendMessage: async function (chatId, text, translate, expandLinks, attachments) {
     // the composer copy clears at the send gesture — instant UI; the
     // block event confirms the stored message
     store.dispatch(chatDraftSet(''))
     store.dispatch(chatAttachmentsClearChat({ chatId }))
     await runStream(chatId, onDelta =>
-      ChatTauri.sendMessage(chatId, text, translate, attachments, onDelta)
+      ChatTauri.sendMessage(chatId, text, translate, expandLinks, attachments, onDelta)
     )
   },
   cancelSend: function (chatId) {

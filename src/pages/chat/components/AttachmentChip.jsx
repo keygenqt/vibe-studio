@@ -56,15 +56,16 @@ export function AttachmentChip(props) {
       onDelete={onDelete}
     />
   )
-  // the full path rides the tooltip: names repeat across directories
-  return attachment.path != null ? <Tooltip title={attachment.path}>{chip}</Tooltip> : chip
+  // the full source rides the tooltip: the path or the fetched URL
+  return attachment.source != null ? <Tooltip title={attachment.source}>{chip}</Tooltip> : chip
 }
 
 AttachmentChip.propTypes = {
   // the attachment metadata: the kind comes from the content sniff
   attachment: PropTypes.shape({
     name: PropTypes.string.isRequired,
-    path: PropTypes.string,
+    // the file path or the fetched URL; undefined = clipboard image
+    source: PropTypes.string,
     mime: PropTypes.string,
     size: PropTypes.number,
   }).isRequired,

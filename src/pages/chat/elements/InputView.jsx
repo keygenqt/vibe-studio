@@ -163,9 +163,10 @@ export function InputView(props) {
       .catch(console.error)
   }
 
-  // the send carries the quick toggles: the flag passes only while its
-  // toggle renders — the persisted state does not leak into the send
-  const doSend = () => send(canTranslate && quick.includes('translate'))
+  // the send carries the quick toggles: the translate flag passes
+  // only while its toggle renders — the persisted state does not
+  // leak into the send; the links toggle renders always
+  const doSend = () => send(canTranslate && quick.includes('translate'), quick.includes('links'))
 
   // the callback rides the ref — the re-renders must not rebind
   // the webview listener
@@ -410,7 +411,7 @@ export function InputView(props) {
 InputView.propTypes = {
   draft: PropTypes.string.isRequired,
   setDraft: PropTypes.func.isRequired,
-  // receives the translate flag of the quick toggles
+  // receives the quick toggle flags: translate, links
   send: PropTypes.func.isRequired,
   sending: PropTypes.bool.isRequired,
   streaming: PropTypes.bool.isRequired,

@@ -19,6 +19,7 @@ use base64::engine::general_purpose::STANDARD as BASE64;
 use std::io::Read as _;
 
 use studio_states::ChatAttachmentBlob;
+use studio_states::ChatAttachmentKind;
 use studio_states::ChatAttachmentNewData;
 use studio_states::ChatHistoryData;
 use studio_states::Store;
@@ -82,7 +83,7 @@ pub(crate) struct PreparedAttachments {
     /// The base64 images for a vision model.
     pub images: Vec<String>,
     /// The stored bytes together — checked against the total cap.
-    total: usize,
+    pub total: usize,
 }
 
 /// Reads, classifies and validates every attachment. All-or-nothing:
@@ -294,13 +295,15 @@ fn prepare_bytes(
     }
     match sniff_mime(bytes) {
         Some(mime) => {
+            let source = path.map(String::from);
             prepared
                 .inline
-                .push_str(&render_image(path.unwrap_or(name), mime, bytes.len()));
+                .push_str(&render_image(source.as_deref().unwrap_or(name), mime, bytes.len()));
             prepared.images.push(BASE64.encode(bytes));
             prepared.rows.push(ChatAttachmentNewData {
                 name: name.to_string(),
-                path: path.map(String::from),
+                source,
+                kind: ChatAttachmentKind::Image,
                 mime: mime.to_string(),
                 size: bytes.len() as i32,
                 data: bytes.to_vec(),
@@ -308,15 +311,17 @@ fn prepare_bytes(
             prepared.total += bytes.len();
         }
         None if is_text(bytes) => {
+            let source = path.map(String::from);
             prepared.inline.push_str(&render_inline(
-                path.expect("file text carries its path"),
+                source.as_deref().expect("file text carries its path"),
                 "text/plain",
                 bytes.len(),
                 std::str::from_utf8(bytes).expect("utf-8 checked"),
             ));
             prepared.rows.push(ChatAttachmentNewData {
                 name: name.to_string(),
-                path: path.map(String::from),
+                source,
+                kind: ChatAttachmentKind::Text,
                 mime: "text/plain".to_string(),
                 size: bytes.len() as i32,
                 data: bytes.to_vec(),
@@ -333,7 +338,7 @@ fn prepare_bytes(
 }
 
 /// The MIME type of the four image formats the providers accept.
-fn sniff_mime(bytes: &[u8]) -> Option<&'static str> {
+pub(crate) fn sniff_mime(bytes: &[u8]) -> Option<&'static str> {
     if bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
         Some("image/png")
     } else if bytes.starts_with(b"\xFF\xD8\xFF") {
@@ -375,6 +380,37 @@ pub(crate) fn render_image(path: &str, mime: &str, size: usize) -> String {
     format!("\n\n[{path}, {mime}, {size} bytes]")
 }
 
+/// Replaces every occurrence of the given links in the text with its
+/// ready block — the model prompt and the message copy read the same
+/// expansion. The text without links passes as is.
+pub(crate) fn expand_urls(text: &str, links: &[(String, String)]) -> String {
+    // the marks come from the original text: a page citing another
+    // link stays text — the expansion never runs over its own output
+    let mut marks: Vec<(usize, usize, &str, &str)> = Vec::new();
+    for (url, block) in links {
+        let mut from = 0;
+        while let Some(idx) = text[from..].find(url.as_str()) {
+            marks.push((from + idx, from + idx + url.len(), url, block));
+            from += idx + url.len();
+        }
+    }
+    // at one position the longer link wins: a prefix must not eat
+    // its own longer match
+    marks.sort_by(|a, b| a.0.cmp(&b.0).then((b.1 - b.0).cmp(&(a.1 - a.0))));
+    let mut content = String::with_capacity(text.len());
+    let mut cursor = 0;
+    for (start, end, _url, block) in marks {
+        if start < cursor {
+            continue;
+        }
+        content.push_str(&text[cursor..start]);
+        content.push_str(block);
+        cursor = end;
+    }
+    content.push_str(&text[cursor..]);
+    content
+}
+
 /// The prompt parts of a stored message, rebuilt from the database
 /// bytes: the resend context matches the original send even when the
 /// original file is gone.
@@ -387,17 +423,28 @@ pub(crate) struct StoredPrompt {
 
 /// Rebuilds one stored message's prompt from the stored bytes.
 pub(crate) fn prepare_stored(store: &Store, message: &ChatHistoryData) -> Result<StoredPrompt> {
-    let mut prompt = message.text.clone();
-    let mut images: Vec<String> = Vec::new();
     let blobs = studio_states::get_chat_attachment_blobs(store, message.id.expect("stored message id"))?;
+    // the links expand in place: the resend context matches the original send
+    let links = url_blobs(&blobs)?;
+    let mut prompt = expand_urls(&message.text, &links);
+    let mut images: Vec<String> = Vec::new();
     for blob in &blobs {
-        if blob.mime.starts_with("image/") {
-            let path = blob.path.as_deref().unwrap_or(&blob.name);
-            prompt.push_str(&render_image(path, &blob.mime, blob.data.len()));
-            images.push(BASE64.encode(&blob.data));
-        } else {
-            let path = blob.path.as_deref().unwrap_or(&blob.name);
-            prompt.push_str(&render_inline(path, &blob.mime, blob.data.len(), stored_text(blob)?));
+        let source = blob.source.as_deref().unwrap_or(&blob.name);
+        match blob.kind {
+            ChatAttachmentKind::Image => {
+                prompt.push_str(&render_image(source, &blob.mime, blob.data.len()));
+                images.push(BASE64.encode(&blob.data));
+            }
+            // the image_url block expanded in place above: the bytes
+            // ride the vision path only
+            ChatAttachmentKind::ImageUrl => {
+                images.push(BASE64.encode(&blob.data));
+            }
+            ChatAttachmentKind::Text => {
+                prompt.push_str(&render_inline(source, &blob.mime, blob.data.len(), stored_text(blob)?));
+            }
+            // the text_url block expanded in place above
+            ChatAttachmentKind::TextUrl => {}
         }
     }
     let images = if images.is_empty() { None } else { Some(images) };
@@ -415,16 +462,28 @@ pub(crate) fn render_message_parts(
     if message.attachments.is_empty() {
         return Ok((message.text.clone(), Vec::new()));
     }
-    let mut content = message.text.clone();
-    let mut images: Vec<(String, String)> = Vec::new();
     let blobs = studio_states::get_chat_attachment_blobs(store, message.id.expect("stored message id"))?;
+    // the links expand in place first: the copy mirrors the model prompt
+    let links = url_blobs(&blobs)?;
+    let mut content = expand_urls(&message.text, &links);
+    let mut images: Vec<(String, String)> = Vec::new();
     for blob in &blobs {
-        let path = blob.path.as_deref().unwrap_or(&blob.name);
-        if blob.mime.starts_with("image/") {
-            content.push_str(&render_image(path, &blob.mime, blob.data.len()));
-            images.push((path.to_string(), BASE64.encode(&blob.data)));
-        } else {
-            content.push_str(&render_inline(path, &blob.mime, blob.data.len(), stored_text(blob)?));
+        let source = blob.source.as_deref().unwrap_or(&blob.name);
+        match blob.kind {
+            ChatAttachmentKind::Image => {
+                content.push_str(&render_image(source, &blob.mime, blob.data.len()));
+                images.push((source.to_string(), BASE64.encode(&blob.data)));
+            }
+            // the image_url block expanded in place above: the bytes
+            // ride the vision path only
+            ChatAttachmentKind::ImageUrl => {
+                images.push((source.to_string(), BASE64.encode(&blob.data)));
+            }
+            ChatAttachmentKind::Text => {
+                content.push_str(&render_inline(source, &blob.mime, blob.data.len(), stored_text(blob)?));
+            }
+            // the text_url block expanded in place above
+            ChatAttachmentKind::TextUrl => {}
         }
     }
     Ok((content, images))
@@ -440,4 +499,22 @@ pub(crate) fn render_message(store: &Store, message: &ChatHistoryData) -> Result
 /// text, a broken blob is a data bug.
 fn stored_text(blob: &ChatAttachmentBlob) -> Result<&str> {
     std::str::from_utf8(&blob.data).map_err(|_| anyhow!("Unsupported file type: {}.", blob.name))
+}
+
+/// The url-source attachments as (url, ready block) pairs for the
+/// expansion: the text page renders its text block, the image — its
+/// fact block; the image base64 rides the vision path separately.
+fn url_blobs(blobs: &[ChatAttachmentBlob]) -> Result<Vec<(String, String)>> {
+    blobs
+        .iter()
+        .filter(|blob| matches!(blob.kind, ChatAttachmentKind::TextUrl | ChatAttachmentKind::ImageUrl))
+        .map(|blob| {
+            let url = blob.source.clone().unwrap_or_else(|| blob.name.clone());
+            let block = match blob.kind {
+                ChatAttachmentKind::TextUrl => render_inline(&url, "text/plain", blob.data.len(), stored_text(blob)?),
+                _ => render_image(&url, &blob.mime, blob.data.len()),
+            };
+            Ok((url, block))
+        })
+        .collect()
 }

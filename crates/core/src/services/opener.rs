@@ -15,6 +15,7 @@ use anyhow::Result;
 use anyhow::anyhow;
 
 use studio_states::ChatAttachmentBlob;
+use studio_states::ChatAttachmentKind;
 
 /// The temp root of the app's copies; the OS clears it on reboot.
 const TEMP_DIR: &str = "vibe-studio/attachments";
@@ -32,7 +33,8 @@ fn mime_extension(mime: &str) -> &'static str {
 }
 
 /// The extension of the temp copy: the original name first, the
-/// source path second, the mime fallback last.
+/// source path second, the mime fallback last; a url attachment
+/// opens as text — the domain name parses as an extension.
 fn extension(blob: &ChatAttachmentBlob) -> String {
     let of = |value: &str| {
         Path::new(value)
@@ -40,8 +42,11 @@ fn extension(blob: &ChatAttachmentBlob) -> String {
             .map(|ext| ext.to_string_lossy().into_owned())
             .filter(|ext| !ext.is_empty())
     };
+    if blob.kind == ChatAttachmentKind::TextUrl {
+        return "txt".to_string();
+    }
     of(&blob.name)
-        .or_else(|| blob.path.as_deref().and_then(of))
+        .or_else(|| blob.source.as_deref().and_then(of))
         .unwrap_or_else(|| mime_extension(&blob.mime).to_string())
 }
 

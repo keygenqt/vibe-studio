@@ -8,6 +8,7 @@ import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'
 import { Badge, Stack, ToggleButton, ToggleButtonGroup, Tooltip } from '@mui/material'
 import AttachFile from '@mui/icons-material/AttachFile'
+import Link from '@mui/icons-material/Link'
 import Translate from '@mui/icons-material/Translate'
 
 export function QuickActions(props) {
@@ -38,6 +39,16 @@ export function QuickActions(props) {
             </ToggleButton>
           </Tooltip>
         )}
+        <Tooltip title={t('chat.t_attach_link')}>
+          <ToggleButton value={'links'} sx={{ px: '8px' }}>
+            <Link
+              sx={{
+                fontSize: 18,
+                color: props.quick.includes('links') ? 'primary.main' : 'text.primary',
+              }}
+            />
+          </ToggleButton>
+        </Tooltip>
       </ToggleButtonGroup>
     </Stack>
   )
