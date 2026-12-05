@@ -120,7 +120,7 @@ export function UserBubble(props) {
           {props.message.text}
         </Typography>
       )}
-      {props.message.attachments?.length > 0 && (
+      {props.message.showType !== 'prompt' && props.message.attachments?.length > 0 && (
         <Stack
           direction={'row'}
           spacing={1}
