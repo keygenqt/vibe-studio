@@ -51,6 +51,9 @@ export const GroupsChatTauri = {
   chatRegenerateName: async function (chatId) {
     return invoke('chat_regenerate_name', { chatId })
   },
+  chatRename: async function (chatId, name) {
+    return invoke('chat_rename', { chatId, name })
+  },
   onState: async function () {
     return listen('event-groups-chat', event => {
       // the fresh block state assembled by Rust: groups, chats, history

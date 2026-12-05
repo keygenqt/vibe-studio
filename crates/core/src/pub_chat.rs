@@ -60,9 +60,9 @@ pub fn save_chat(store: &Store, chat: &ChatData) -> Result<ChatData> {
 }
 
 /// Renames the chat with a model-generated name: the light task
-/// model names the chat by the compress base, or by the last four
-/// messages — the previous name goes into the prompt so the fresh
-/// one differs. The UI is not trusted: the chat must exist, the
+/// model names the chat by the first two and the last two messages
+/// — the previous name goes into the prompt so the fresh one
+/// differs. The UI is not trusted: the chat must exist, the
 /// light model must be set, the chat must have messages; a blank
 /// answer is an error.
 pub async fn chat_regenerate_name(store: &Store, chat_id: i32) -> Result<ChatData> {
@@ -80,20 +80,21 @@ pub async fn chat_regenerate_name(store: &Store, chat_id: i32) -> Result<ChatDat
     if messages.is_empty() {
         anyhow::bail!("Chat has no messages.");
     }
-    // the name source: the compress base is the conversation's
-    // summary — it wins; otherwise the last four messages speak
-    let history: Vec<(String, String)> = match messages
-        .iter()
-        .find(|message| message.message_type == ChatMessageType::Compress)
-    {
-        Some(base) => vec![(utils::history_role(base), base.text.clone())],
-        None => {
-            let start = messages.len().saturating_sub(4);
-            messages[start..]
-                .iter()
-                .map(|message| (utils::history_role(message), message.text.clone()))
-                .collect()
-        }
+    // the name source: the first two and the last two messages — the
+    // compress base rides the head after the swap; the short history takes all
+    let history: Vec<(String, String)> = if messages.len() <= 4 {
+        messages
+            .iter()
+            .map(|message| (utils::history_role(message), message.text.clone()))
+            .collect()
+    } else {
+        let last = messages.len() - 2;
+        messages
+            .iter()
+            .enumerate()
+            .filter(|(index, _)| *index < 2 || *index >= last)
+            .map(|(_, message)| (utils::history_role(message), message.text.clone()))
+            .collect()
     };
     let language = utils::locale_language(&settings.appearance_locale);
     let kind =
@@ -116,7 +117,24 @@ pub async fn chat_regenerate_name(store: &Store, chat_id: i32) -> Result<ChatDat
     studio_states::save_chat(store, &ChatData { name, ..chat })
 }
 
-/// Deletes the chat; a missing row is a no-op. If the deleted chat
+/// Renames the chat with the user's name. The UI is not trusted:
+/// the chat must exist; a blank name is an error — the states
+/// layer would fill it with a random pool name.
+pub fn chat_rename(store: &Store, chat_id: i32, name: &str) -> Result<ChatData> {
+    let chat = studio_states::get_chat(store, chat_id)?;
+    if name.trim().is_empty() {
+        anyhow::bail!("Name must not be blank.");
+    }
+    studio_states::save_chat(
+        store,
+        &ChatData {
+            name: name.to_string(),
+            ..chat
+        },
+    )
+}
+
+/// Deletes the chat; a missing row is a no-op.
 /// was the selected one, the group falls back to its newest remaining
 /// chat — the same as a group click; a chatless group keeps no chat.
 pub fn delete_chat(store: &Store, id: i32) -> Result<()> {

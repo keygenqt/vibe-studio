@@ -36,6 +36,7 @@ export const ruLocalization = {
       t_you: 'Вы',
       t_placeholder: 'Введите сообщение...',
       t_chat_rename: 'Обновить название чата',
+      t_chat_rename_title: 'Переименовать чат?',
       t_chat_compress: 'Сжать',
       t_attach_file: 'Прикрепить файл',
       t_attachments_clear: 'Очистить всё',

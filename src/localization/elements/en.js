@@ -36,6 +36,7 @@ export const enLocalization = {
       t_you: 'You',
       t_placeholder: 'Type a message...',
       t_chat_rename: 'Update chat name',
+      t_chat_rename_title: 'Rename the chat?',
       t_chat_compress: 'Compress',
       t_attach_file: 'Attach file',
       t_attachments_clear: 'Clear all',

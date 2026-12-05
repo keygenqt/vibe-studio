@@ -117,6 +117,7 @@ pub fn run() {
             groups_chat::commands::set_group_chat_view,
             groups_chat::commands::select_group_chat,
             groups_chat::commands::chat_regenerate_name,
+            groups_chat::commands::chat_rename,
             // chat: history, streams and message mutations
             chat::commands::chat_get_history,
             chat::commands::chat_send_message,

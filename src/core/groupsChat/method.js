@@ -31,4 +31,7 @@ export const GroupsChatMethod = {
   chatRegenerateName: function (chatId) {
     return GroupsChatTauri.chatRegenerateName(chatId)
   },
+  chatRename: function (chatId, name) {
+    return GroupsChatTauri.chatRename(chatId, name)
+  },
 }

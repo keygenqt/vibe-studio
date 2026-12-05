@@ -40,6 +40,7 @@ pub use pub_chat::chat_delete_message;
 pub use pub_chat::chat_get_history;
 pub use pub_chat::chat_open_attachment;
 pub use pub_chat::chat_regenerate_name;
+pub use pub_chat::chat_rename;
 pub use pub_chat::chat_resend_message;
 pub use pub_chat::chat_send_message;
 pub use pub_chat::chat_set_message_collapsed;

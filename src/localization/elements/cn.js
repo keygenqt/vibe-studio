@@ -36,6 +36,7 @@ export const cnLocalization = {
       t_you: '你',
       t_placeholder: '输入消息...',
       t_chat_rename: '更新聊天名称',
+      t_chat_rename_title: '重命名聊天？',
       t_chat_compress: '压缩',
       t_attach_file: '附加文件',
       t_attachments_clear: '清空全部',

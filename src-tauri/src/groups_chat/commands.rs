@@ -146,3 +146,18 @@ pub async fn chat_regenerate_name(
     OkEmit(&window, ChatStateData::new(&store, chat_id))?;
     OkEmit(&window, GroupsChatData::new(&store))
 }
+
+/// Renames the chat with the user's name; the chat row feeds two
+/// blocks — the groups chat copy and the chat page header — both get
+/// the fresh state. Returns the groups chat block state.
+#[tauri::command]
+pub fn chat_rename(
+    window: WebviewWindow,
+    store: State<Store>,
+    chat_id: i32,
+    name: String,
+) -> Result<GroupsChatData, String> {
+    studio_core::chat_rename(&store, chat_id, &name).map_err(|e| e.to_string())?;
+    OkEmit(&window, ChatStateData::new(&store, chat_id))?;
+    OkEmit(&window, GroupsChatData::new(&store))
+}

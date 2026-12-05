@@ -280,7 +280,8 @@ export function ChatPage() {
             canScrollDown={!atBottom}
             onScrollDown={() => scrollToBottom(scrollKey)}
             canRename={(history ?? []).length > 0 && settings.tasksModelLight !== null}
-            onRename={() => GroupsChatMethod.chatRegenerateName(cid)}
+            onRegenerate={() => GroupsChatMethod.chatRegenerateName(cid)}
+            onRename={name => GroupsChatMethod.chatRename(cid, name)}
             canCompress={(history ?? []).length > 0}
             hasTaskModel={settings.tasksModelHeavy !== null}
             onCompress={useTaskModel => ChatMethod.compressMessage(cid, useTaskModel)}

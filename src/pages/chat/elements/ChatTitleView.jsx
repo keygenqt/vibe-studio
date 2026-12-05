@@ -18,17 +18,30 @@ import { TooltipIconButton } from '../../components/buttons'
 import { UiMethod } from '../../../core'
 
 import { CompressDialog } from './CompressDialog'
+import { RenameDialog } from './RenameDialog'
 
 export function ChatTitleView(props) {
   const { t } = useTranslation()
   const [renaming, setRenaming] = React.useState(false)
+  const [renameOpen, setRenameOpen] = React.useState(false)
   const [compressOpen, setCompressOpen] = React.useState(false)
   const [compressing, setCompressing] = React.useState(false)
 
-  const onRename = () => {
+  // the auto-generation: the button waits, the failure lands in the snackbar
+  const onRegenerate = () => {
     if (renaming) return
     setRenaming(true)
-    Promise.resolve(props.onRename())
+    Promise.resolve(props.onRegenerate())
+      .catch(err => UiMethod.showError(t(String(err))))
+      .finally(() => setRenaming(false))
+  }
+
+  // the manual rename: the dialog confirms first, the failure lands in the snackbar
+  const onRename = name => {
+    if (renaming) return
+    setRenameOpen(false)
+    setRenaming(true)
+    Promise.resolve(props.onRename(name))
       .catch(err => UiMethod.showError(t(String(err))))
       .finally(() => setRenaming(false))
   }
@@ -61,11 +74,17 @@ export function ChatTitleView(props) {
         }}
       >
         <Stack direction={'row'} spacing={1} alignItems={'center'} sx={{ minWidth: 0, mr: 1 }}>
-          <Typography variant={'h5'} color={'text.primary'} noWrap sx={{ minWidth: 0 }}>
+          <Typography
+            variant={'h5'}
+            color={'text.primary'}
+            noWrap
+            onClick={() => setRenameOpen(true)}
+            sx={{ minWidth: 0, cursor: 'pointer', '&:hover': { color: 'primary.main' } }}
+          >
             {props.name}
           </Typography>
           {props.canRename && (
-            <TooltipIconButton size={'mini'} title={t('chat.t_chat_rename')} onClick={onRename}>
+            <TooltipIconButton size={'mini'} title={t('chat.t_chat_rename')} onClick={onRegenerate}>
               {renaming ? <CircularProgress size={18} color={'inherit'} /> : <Refresh />}
             </TooltipIconButton>
           )}
@@ -128,6 +147,13 @@ export function ChatTitleView(props) {
         onCancel={() => setCompressOpen(false)}
         onConfirm={onCompress}
       />
+      <RenameDialog
+        open={renameOpen}
+        name={props.name}
+        busy={renaming}
+        onCancel={() => setRenameOpen(false)}
+        onConfirm={onRename}
+      />
     </>
   )
 }
@@ -135,6 +161,9 @@ export function ChatTitleView(props) {
 ChatTitleView.propTypes = {
   name: PropTypes.string.isRequired,
   canRename: PropTypes.bool,
+  // the auto-generation of the name; gated by canRename
+  onRegenerate: PropTypes.func.isRequired,
+  // the manual rename through the dialog; receives the fresh name
   onRename: PropTypes.func.isRequired,
   // the history has messages to compress
   canCompress: PropTypes.bool,
