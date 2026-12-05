@@ -39,6 +39,10 @@ pub struct ChatHistoryData {
     pub summary: Option<String>,
     /// The file attachments of a user message; the metadata only.
     pub attachments: Vec<ChatAttachmentData>,
+    /// The expanded prompt of a user message — the text with the
+    /// inlined file and url blocks; filled by Rust only where the
+    /// bubble shows it.
+    pub prompt: Option<String>,
     /// Provider-reported output tokens of the answer.
     pub tokens_output: Option<i32>,
     /// Provider-reported reasoning tokens.
@@ -88,6 +92,7 @@ impl From<studio_core::ChatHistoryData> for ChatHistoryData {
                 })
                 .map(ChatAttachmentData::from)
                 .collect(),
+            prompt: data.prompt,
             tokens_output: data.tokens_output,
             tokens_thinking: data.tokens_thinking,
             tokens_translate: data.tokens_translate,

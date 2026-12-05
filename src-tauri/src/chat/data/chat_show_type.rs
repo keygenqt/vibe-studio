@@ -13,6 +13,9 @@ use serde::Serialize;
 pub enum ChatShowType {
     /// The message text itself.
     Text,
+    /// The expanded prompt of a user message: the text with the
+    /// inlined file and url blocks.
+    Prompt,
     /// The translation of the text.
     Translate,
     /// The brief summary of the text.
@@ -25,6 +28,7 @@ impl From<studio_core::ChatShowType> for ChatShowType {
     fn from(kind: studio_core::ChatShowType) -> Self {
         match kind {
             studio_core::ChatShowType::Text => Self::Text,
+            studio_core::ChatShowType::Prompt => Self::Prompt,
             studio_core::ChatShowType::Translate => Self::Translate,
             studio_core::ChatShowType::Summary => Self::Summary,
             studio_core::ChatShowType::Thinking => Self::Thinking,
@@ -36,6 +40,7 @@ impl From<ChatShowType> for studio_core::ChatShowType {
     fn from(kind: ChatShowType) -> Self {
         match kind {
             ChatShowType::Text => Self::Text,
+            ChatShowType::Prompt => Self::Prompt,
             ChatShowType::Translate => Self::Translate,
             ChatShowType::Summary => Self::Summary,
             ChatShowType::Thinking => Self::Thinking,

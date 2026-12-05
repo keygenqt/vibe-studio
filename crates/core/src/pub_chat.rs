@@ -141,7 +141,24 @@ pub fn delete_chat(store: &Store, id: i32) -> Result<()> {
 /// the chat must exist.
 pub fn chat_get_history(store: &Store, chat_id: i32) -> Result<Vec<ChatHistoryData>> {
     studio_states::get_chat(store, chat_id)?;
-    Ok(studio_states::get_chat_histories(store, chat_id)?)
+    let mut histories = studio_states::get_chat_histories(store, chat_id)?;
+    fill_prompts(store, &mut histories);
+    Ok(histories)
+}
+
+/// Fills the prompt of the user messages whose bubble shows it: the
+/// text with the inlined file and url blocks. The other views keep
+/// `None` — the wire carries the field only where the shell renders
+/// it; a failed rebuild falls back to the text on the shell side.
+fn fill_prompts(store: &Store, histories: &mut [ChatHistoryData]) {
+    for message in histories {
+        if message.message_type == ChatMessageType::User
+            && message.show_type == ChatShowType::Prompt
+            && !message.attachments.is_empty()
+        {
+            message.prompt = attachment::render_message(store, message).ok();
+        }
+    }
 }
 
 /// Resolves the translation task target from the settings: the
@@ -287,9 +304,9 @@ pub async fn chat_send_message(
         }
         Some(images)
     };
-    // the links expand in place, the file blocks append after — the
-    // same render the copies and resends read later
-    let prompt = format!("{}{}", attachment::expand_urls(text, &link_pairs), prepared.inline);
+    // the assembly point: the links expand in place, the blocks
+    // append after — the same render the copies and resends read
+    let prompt = attachment::assemble_prompt(text, &link_pairs, &prepared.blocks);
     // the message and its attachments land in one transaction: a
     // failed insert never leaves a half-sent message behind; the
     // token facts land only with the final write of the answer
@@ -356,10 +373,10 @@ pub fn chat_delete_message(store: &Store, chat_id: i32, message_id: i32) -> Resu
 /// Copies one message of the chat to the clipboard: the artifact of
 /// the shown view — the translate, the summary or the thinking, with
 /// the fallback to the text while the artifact is not there yet. The
-/// text view of a user message copies the prompt (the text with the
-/// inlined files and the image facts), of an answer or a compress
-/// base — the stored text. The UI is not trusted: the chat must
-/// exist and the message must belong to it.
+/// prompt view of a user message copies the prompt (the text with
+/// the inlined files and the image facts), the text view — the
+/// stored text. The UI is not trusted: the chat must exist and the
+/// message must belong to it.
 pub fn chat_copy_message(store: &Store, chat_id: i32, message_id: i32) -> Result<()> {
     studio_states::get_chat(store, chat_id)?;
     let histories = studio_states::get_chat_histories(store, chat_id)?;
@@ -380,12 +397,12 @@ pub fn chat_copy_message(store: &Store, chat_id: i32, message_id: i32) -> Result
         ChatShowType::Translate => message.translate.clone().unwrap_or_else(|| message.text.clone()),
         ChatShowType::Summary => message.summary.clone().unwrap_or_else(|| message.text.clone()),
         ChatShowType::Thinking => message.thinking.clone().unwrap_or_else(|| message.text.clone()),
-        // the user turn in the text view copies the prompt: the text
-        // with the inlined files and the image facts
-        ChatShowType::Text if message.message_type == ChatMessageType::User => {
-            attachment::render_message_parts(store, message)?.0
+        // the user turn in the prompt view copies the prompt: the
+        // text with the inlined files and the image facts
+        ChatShowType::Prompt if message.message_type == ChatMessageType::User => {
+            attachment::render_message(store, message)?
         }
-        ChatShowType::Text => message.text.clone(),
+        ChatShowType::Prompt | ChatShowType::Text => message.text.clone(),
     };
     clipboard::write_text(&text)
 }
@@ -487,9 +504,11 @@ async fn chat_send_stream(
         .expect("stream tokens poisoned")
         .insert(key.clone(), cancel.clone());
 
+    let mut snapshot = studio_states::get_chat_histories(store, chat_id).unwrap_or_default();
+    fill_prompts(store, &mut snapshot);
     on_event(ChatStreamEvent::UserStored {
         chat: Some(chat),
-        history: studio_states::get_chat_histories(store, chat_id).unwrap_or_default(),
+        history: snapshot,
     });
 
     // the deltas ride a channel: the callback runs inside the cluster
@@ -955,9 +974,11 @@ pub async fn chat_compress_message(
         cancel.clone(),
     );
 
+    let mut snapshot = studio_states::get_chat_histories(store, chat_id).unwrap_or_default();
+    fill_prompts(store, &mut snapshot);
     on_event(ChatStreamEvent::UserStored {
         chat: Some(chat.clone()),
-        history: studio_states::get_chat_histories(store, chat_id).unwrap_or_default(),
+        history: snapshot,
     });
 
     // the deltas ride a channel: the callback runs inside the cluster

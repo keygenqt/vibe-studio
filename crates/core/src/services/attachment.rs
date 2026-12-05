@@ -77,9 +77,9 @@ pub(crate) struct AttachmentLimits {
 pub(crate) struct PreparedAttachments {
     /// The rows ready to store with the user message.
     pub rows: Vec<ChatAttachmentNewData>,
-    /// The inlined prompt blocks: the text files and the image
-    /// facts, appended after the user text.
-    pub inline: String,
+    /// The ready prompt blocks: the text files and the image facts,
+    /// appended after the user text.
+    pub blocks: Vec<String>,
     /// The base64 images for a vision model.
     pub images: Vec<String>,
     /// The stored bytes together — checked against the total cap.
@@ -297,8 +297,8 @@ fn prepare_bytes(
         Some(mime) => {
             let source = path.map(String::from);
             prepared
-                .inline
-                .push_str(&render_image(source.as_deref().unwrap_or(name), mime, bytes.len()));
+                .blocks
+                .push(render_image(source.as_deref().unwrap_or(name), mime, bytes.len()));
             prepared.images.push(BASE64.encode(bytes));
             prepared.rows.push(ChatAttachmentNewData {
                 name: name.to_string(),
@@ -312,7 +312,7 @@ fn prepare_bytes(
         }
         None if is_text(bytes) => {
             let source = path.map(String::from);
-            prepared.inline.push_str(&render_inline(
+            prepared.blocks.push(render_inline(
                 source.as_deref().expect("file text carries its path"),
                 "text/plain",
                 bytes.len(),
@@ -382,7 +382,8 @@ pub(crate) fn render_image(path: &str, mime: &str, size: usize) -> String {
 
 /// Replaces every occurrence of the given links in the text with its
 /// ready block — the model prompt and the message copy read the same
-/// expansion. The text without links passes as is.
+/// expansion. Each splice lands under the seam rule of the assembly.
+/// The text without links passes as is.
 pub(crate) fn expand_urls(text: &str, links: &[(String, String)]) -> String {
     // the marks come from the original text: a page citing another
     // link stays text — the expansion never runs over its own output
@@ -404,11 +405,40 @@ pub(crate) fn expand_urls(text: &str, links: &[(String, String)]) -> String {
             continue;
         }
         content.push_str(&text[cursor..start]);
+        seam(&mut content);
         content.push_str(block);
         cursor = end;
     }
     content.push_str(&text[cursor..]);
     content
+}
+
+/// The prompt assembly point of the crate: the base text with its
+/// url blocks expanded in place, the ready blocks appended after.
+/// The seams live here: every join trims the newline run of the
+/// accumulated tail, the part opens with its own separator — a seam
+/// lands on one blank line, never a stack. The interiors pass
+/// untouched: the user text and the file and page contents keep
+/// their newlines byte for byte. The prompt carries no trailing
+/// newline.
+pub(crate) fn assemble_prompt(text: &str, links: &[(String, String)], blocks: &[String]) -> String {
+    let mut prompt = expand_urls(text, links);
+    for block in blocks {
+        seam(&mut prompt);
+        prompt.push_str(block);
+    }
+    while prompt.ends_with('\n') {
+        prompt.pop();
+    }
+    prompt
+}
+
+/// The seam rule of the assembly: the accumulated tail drops its
+/// newline run, the joined part opens with its own separator.
+fn seam(prompt: &mut String) {
+    while prompt.ends_with('\n') {
+        prompt.pop();
+    }
 }
 
 /// The prompt parts of a stored message, rebuilt from the database
@@ -421,33 +451,15 @@ pub(crate) struct StoredPrompt {
     pub images: Option<Vec<String>>,
 }
 
-/// Rebuilds one stored message's prompt from the stored bytes.
+/// Rebuilds one stored message's prompt from the stored bytes: the
+/// assembly runs through the single point.
 pub(crate) fn prepare_stored(store: &Store, message: &ChatHistoryData) -> Result<StoredPrompt> {
-    let blobs = studio_states::get_chat_attachment_blobs(store, message.id.expect("stored message id"))?;
-    // the links expand in place: the resend context matches the original send
-    let links = url_blobs(&blobs)?;
-    let mut prompt = expand_urls(&message.text, &links);
-    let mut images: Vec<String> = Vec::new();
-    for blob in &blobs {
-        let source = blob.source.as_deref().unwrap_or(&blob.name);
-        match blob.kind {
-            ChatAttachmentKind::Image => {
-                prompt.push_str(&render_image(source, &blob.mime, blob.data.len()));
-                images.push(BASE64.encode(&blob.data));
-            }
-            // the image_url block expanded in place above: the bytes
-            // ride the vision path only
-            ChatAttachmentKind::ImageUrl => {
-                images.push(BASE64.encode(&blob.data));
-            }
-            ChatAttachmentKind::Text => {
-                prompt.push_str(&render_inline(source, &blob.mime, blob.data.len(), stored_text(blob)?));
-            }
-            // the text_url block expanded in place above
-            ChatAttachmentKind::TextUrl => {}
-        }
-    }
-    let images = if images.is_empty() { None } else { Some(images) };
+    let (prompt, images) = render_message_parts(store, message)?;
+    let images = if images.is_empty() {
+        None
+    } else {
+        Some(images.into_iter().map(|(_, data)| data).collect())
+    };
     Ok(StoredPrompt { prompt, images })
 }
 
@@ -465,13 +477,13 @@ pub(crate) fn render_message_parts(
     let blobs = studio_states::get_chat_attachment_blobs(store, message.id.expect("stored message id"))?;
     // the links expand in place first: the copy mirrors the model prompt
     let links = url_blobs(&blobs)?;
-    let mut content = expand_urls(&message.text, &links);
+    let mut blocks: Vec<String> = Vec::new();
     let mut images: Vec<(String, String)> = Vec::new();
     for blob in &blobs {
         let source = blob.source.as_deref().unwrap_or(&blob.name);
         match blob.kind {
             ChatAttachmentKind::Image => {
-                content.push_str(&render_image(source, &blob.mime, blob.data.len()));
+                blocks.push(render_image(source, &blob.mime, blob.data.len()));
                 images.push((source.to_string(), BASE64.encode(&blob.data)));
             }
             // the image_url block expanded in place above: the bytes
@@ -480,13 +492,13 @@ pub(crate) fn render_message_parts(
                 images.push((source.to_string(), BASE64.encode(&blob.data)));
             }
             ChatAttachmentKind::Text => {
-                content.push_str(&render_inline(source, &blob.mime, blob.data.len(), stored_text(blob)?));
+                blocks.push(render_inline(source, &blob.mime, blob.data.len(), stored_text(blob)?));
             }
             // the text_url block expanded in place above
             ChatAttachmentKind::TextUrl => {}
         }
     }
-    Ok((content, images))
+    Ok((assemble_prompt(&message.text, &links, &blocks), images))
 }
 
 /// Renders a stored message as text only — the compress base cannot

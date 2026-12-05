@@ -90,6 +90,9 @@ impl ChatMessageType {
 pub enum ChatShowType {
     /// The message text itself.
     Text,
+    /// The expanded prompt of a user message: the text with the
+    /// inlined file and url blocks.
+    Prompt,
     /// The translation of the text.
     Translate,
     /// The brief summary of the text.
@@ -103,6 +106,7 @@ impl ChatShowType {
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::Text => "text",
+            Self::Prompt => "prompt",
             Self::Translate => "translate",
             Self::Summary => "summary",
             Self::Thinking => "thinking",
@@ -112,6 +116,7 @@ impl ChatShowType {
     /// Parses the stored string; an unknown value falls back to `Text`.
     pub fn from_value(value: &str) -> Self {
         match value {
+            "prompt" => Self::Prompt,
             "translate" => Self::Translate,
             "summary" => Self::Summary,
             "thinking" => Self::Thinking,
@@ -154,6 +159,9 @@ pub struct ChatHistoryData {
     /// The file attachments of a user message; the metadata only —
     /// the bytes never leave the store.
     pub attachments: Vec<ChatAttachmentData>,
+    /// The expanded prompt of a user message — the text with the
+    /// inlined file and url blocks; not stored, the caller fills it.
+    pub prompt: Option<String>,
     /// Provider-reported output tokens of the answer (thinking
     /// included for Ollama); `None` = not reported or the call did
     /// not complete.
@@ -254,6 +262,7 @@ impl From<ChatHistoryRow> for ChatHistoryData {
             translate: row.translate,
             summary: row.summary,
             attachments: Vec::new(),
+            prompt: None,
             tokens_output: row.tokens_output,
             tokens_thinking: row.tokens_thinking,
             tokens_translate: row.tokens_translate,

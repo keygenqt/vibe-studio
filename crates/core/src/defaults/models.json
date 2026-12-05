@@ -8,7 +8,7 @@
       "min_p": { "default": 0.05, "min": 0.0, "max": 1.0 },
       "stop": true,
       "num_ctx": { "default": 32768, "min": 1 },
-      "num_predict": { "default": 16384, "min": 1 }
+      "num_predict": { "default": 32768, "min": 1 }
     },
     "models": []
   },
@@ -20,7 +20,7 @@
       "top_k": { "default": 40, "min": 1 },
       "min_p": { "default": 0.05, "min": 0.0, "max": 1.0 },
       "stop": true,
-      "num_predict": { "default": 16384, "min": 1 },
+      "num_predict": { "default": 32768, "min": 1 },
       "effort": { "default": "medium", "values": ["low", "medium", "high"] }
     },
     "models": [
@@ -59,7 +59,7 @@
       "temperature": { "default": 0.7, "min": 0.0, "max": 2.0 },
       "seed": { "default": 42, "min": 0 },
       "top_p": { "default": 0.95, "min": 0.0, "max": 1.0 },
-      "num_predict": { "default": 16384, "min": 1 },
+      "num_predict": { "default": 32768, "min": 1 },
       "reasoning_max_tokens": { "default": 1024, "min": 1 },
       "effort": { "default": "medium", "values": ["low", "medium", "high"] }
     },

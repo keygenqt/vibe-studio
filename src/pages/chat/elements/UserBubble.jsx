@@ -10,6 +10,7 @@ import { Stack, Typography } from '@mui/material'
 import Refresh from '@mui/icons-material/Refresh'
 import DeleteOutline from '@mui/icons-material/DeleteOutline'
 import AutoAwesome from '@mui/icons-material/AutoAwesome'
+import DataObject from '@mui/icons-material/DataObject'
 
 import { AttachmentChip, MessageBubble } from '../components'
 import { UiMethod } from '../../../core'
@@ -42,6 +43,19 @@ export function UserBubble(props) {
     }
   }
 
+  // the view switch persists the show type: the prompt view shows
+  // the message the model received
+  const onClickPrompt = async () => {
+    try {
+      await props.onShowType(
+        props.message.id,
+        props.message.showType === 'prompt' ? 'text' : 'prompt'
+      )
+    } catch (err) {
+      UiMethod.showError(t(String(err)))
+    }
+  }
+
   // the collapse persists the flag; the clamped content unfolds on click
   const onClickCollapse = async () => {
     try {
@@ -62,19 +76,24 @@ export function UserBubble(props) {
         { key: 'refresh', Icon: Refresh, onClick: props.onRefresh },
         { key: 'delete', Icon: DeleteOutline, onClick: props.onDelete },
       ]}
-      toggles={
-        props.canSummarize && !props.message.collapsed
-          ? [
-              {
-                key: 'summary',
-                Icon: AutoAwesome,
-                size: 16,
-                onClick: onClickSummary,
-                active: props.message.showType === 'summary',
-              },
-            ]
-          : []
-      }
+      toggles={[
+        !props.message.collapsed &&
+          props.onShowType && {
+            key: 'prompt',
+            Icon: DataObject,
+            size: 16,
+            onClick: onClickPrompt,
+            active: props.message.showType === 'prompt',
+          },
+        props.canSummarize &&
+          !props.message.collapsed && {
+            key: 'summary',
+            Icon: AutoAwesome,
+            size: 16,
+            onClick: onClickSummary,
+            active: props.message.showType === 'summary',
+          },
+      ].filter(Boolean)}
     >
       {props.message.showType === 'summary' ? (
         <Typography
@@ -83,6 +102,14 @@ export function UserBubble(props) {
           sx={{ whiteSpace: 'pre-line', fontSize: props.fontSize }}
         >
           {props.message.summary ?? t('chat.t_summarizing')}
+        </Typography>
+      ) : props.message.showType === 'prompt' ? (
+        <Typography
+          variant={'body2'}
+          color={'text.primary'}
+          sx={{ whiteSpace: 'pre-wrap', fontSize: props.fontSize }}
+        >
+          {props.message.prompt ?? props.message.text}
         </Typography>
       ) : (
         <Typography
@@ -118,8 +145,10 @@ UserBubble.propTypes = {
     author: PropTypes.string.isRequired,
     time: PropTypes.string.isRequired,
     // which artifact the bubble shows
-    showType: PropTypes.oneOf(['text', 'translate', 'summary', 'thinking']).isRequired,
+    showType: PropTypes.oneOf(['text', 'prompt', 'translate', 'summary', 'thinking']).isRequired,
     text: PropTypes.string.isRequired,
+    // the expanded prompt; filled by Rust only where the bubble shows it
+    prompt: PropTypes.string,
     summary: PropTypes.string,
     collapsed: PropTypes.bool,
     // the file attachments: the metadata from the store
