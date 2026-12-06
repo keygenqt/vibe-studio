@@ -90,6 +90,30 @@ export const enLocalization = {
     chat_empty: {
       t_create_chat: 'Create a chat',
     },
+    onboarding: {
+      t_hello_title: 'Welcome',
+      t_hello_text:
+        'Vibe Studio is a client for working with language models. Connect a cloud API or a local runtime — and talk to models in one window: chats, groups and settings stay on your machine. First, a short tour for a general understanding of how it works.',
+      t_start: 'Start',
+      t_step_provider: 'Provider',
+      t_step_settings: 'Settings',
+      t_step_groups: 'Groups',
+      t_step_chat: 'Chat',
+      t_provider_title: 'Start with a provider',
+      t_provider_text:
+        'Everything starts with a provider: it connects the app to models — cloud ones via API or local ones running on your machine. A name, a host, a key — and the model sync is in place. You can set up several providers, each with its own list of models.',
+      t_settings_title: 'Tune it to your taste',
+      t_settings_text:
+        'The app is easy to tune to your taste: the theme, the accent color, the font and the interface language. The same place holds the models for background tasks and translation, the context and attachment limits, and the notifications. The gear on the left rail opens the settings; changes are saved automatically.',
+      t_groups_title: 'Groups for chats',
+      t_groups_text:
+        'Groups are folders for chats: collect chats by topic so the sidebar does not turn into a mess. A group shares one model and a system prompt — every chat inside answers in the same style. A distinct icon and color help you find what you need at a glance.',
+      t_chat_title: 'Time to talk',
+      t_chat_text:
+        'The chat is your workspace: type messages, attach files, ask to translate an answer. The history is saved, and when the context approaches the limit — compress it into a compact base and keep going. Pick a chat on the left or create a new one.',
+      t_skip: 'Skip',
+      t_next: 'Next',
+    },
     settings: {
       t_providers: 'Providers',
       t_providers_description: 'API providers and models',

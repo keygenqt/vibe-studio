@@ -12,6 +12,7 @@ const WORKSPACE_ID: i32 = 1;
 
 /// Defaults for a missing row.
 const DEFAULT_SIDE_BAR_COLLAPSED: bool = false;
+const DEFAULT_ONBOARDED: bool = false;
 
 /// Shell environment: window and panel sizes.
 /// A single row (id = 1); a missing row falls back to `Default`.
@@ -30,6 +31,8 @@ pub struct WorkspaceData {
     pub side_bar_size: Option<i32>,
     /// Sidebar starts collapsed.
     pub side_bar_collapsed: bool,
+    /// Onboarding completed.
+    pub onboarded: bool,
 }
 
 impl Default for WorkspaceData {
@@ -42,6 +45,7 @@ impl Default for WorkspaceData {
             chat_input_size: None,
             side_bar_size: None,
             side_bar_collapsed: DEFAULT_SIDE_BAR_COLLAPSED,
+            onboarded: DEFAULT_ONBOARDED,
         }
     }
 }
@@ -55,6 +59,7 @@ struct WorkspaceNewData {
     chat_input_size: Option<i32>,
     side_bar_size: Option<i32>,
     side_bar_collapsed: bool,
+    onboarded: bool,
 }
 
 /// Drops the id: insert and update values never carry it.
@@ -66,6 +71,7 @@ impl From<&WorkspaceData> for WorkspaceNewData {
             chat_input_size: data.chat_input_size,
             side_bar_size: data.side_bar_size,
             side_bar_collapsed: data.side_bar_collapsed,
+            onboarded: data.onboarded,
         }
     }
 }
@@ -78,6 +84,7 @@ diesel::table! {
         chat_input_size -> Nullable<Integer>,
         side_bar_size -> Nullable<Integer>,
         side_bar_collapsed -> Bool,
+        onboarded -> Bool,
     }
 }
 

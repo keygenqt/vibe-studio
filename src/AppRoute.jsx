@@ -9,6 +9,7 @@ import { createBrowserRouter, Navigate, Outlet, RouterProvider, useLocation } fr
 import { Box } from '@mui/material'
 
 import { AppRoutes } from './constants'
+import { useWorkspace } from './core'
 import {
   ChatEmptyPage,
   ChatPage,
@@ -20,6 +21,7 @@ import {
   MainPage,
   ModelPage,
   ModelsPage,
+  OnboardingPage,
   ProviderPage,
   ProvidersPage,
   SettingsPage,
@@ -27,11 +29,7 @@ import {
 
 const router = createBrowserRouter([
   {
-    element: (
-      <PageFade>
-        <Outlet />
-      </PageFade>
-    ),
+    element: <ShellGate />,
     errorElement: <ErrorRoutePage />,
     children: [
       {
@@ -68,6 +66,19 @@ const router = createBrowserRouter([
 
 export function AppRoute() {
   return <RouterProvider router={router} />
+}
+
+// the onboarding gate: the first-run walkthrough stands in for the
+// shell until the workspace flag lands; the URL stays untouched
+function ShellGate() {
+  const workspace = useWorkspace()
+  return workspace.onboarded ? (
+    <PageFade>
+      <Outlet />
+    </PageFade>
+  ) : (
+    <OnboardingPage />
+  )
 }
 
 // remounts on section change; the fade-in is the fallback for

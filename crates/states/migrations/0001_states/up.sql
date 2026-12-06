@@ -4,5 +4,6 @@ CREATE TABLE workspace (
     window_height INTEGER,
     chat_input_size INTEGER,
     side_bar_size INTEGER,
-    side_bar_collapsed INTEGER NOT NULL DEFAULT 0
+    side_bar_collapsed INTEGER NOT NULL DEFAULT 0,
+    onboarded INTEGER NOT NULL DEFAULT 0
 );

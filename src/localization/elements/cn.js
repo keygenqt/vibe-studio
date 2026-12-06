@@ -89,6 +89,30 @@ export const cnLocalization = {
     chat_empty: {
       t_create_chat: '创建聊天',
     },
+    onboarding: {
+      t_hello_title: '欢迎',
+      t_hello_text:
+        'Vibe Studio 是一个语言模型客户端。连接云端 API 或本地运行环境——在一个窗口中与模型对话：聊天、分组和设置都保存在你的电脑上。首先是一个简短的导览，帮助你整体了解它的工作方式。',
+      t_start: '开始',
+      t_step_provider: '提供商',
+      t_step_settings: '设置',
+      t_step_groups: '分组',
+      t_step_chat: '聊天',
+      t_provider_title: '从提供商开始',
+      t_provider_text:
+        '一切从提供商开始：它将应用与模型连接起来——云端通过 API，本地则运行在你的电脑上。名称、地址、密钥——同步模型即可就绪。可以添加多个提供商，每个都有自己的模型列表。',
+      t_settings_title: '按自己的喜好调整',
+      t_settings_text:
+        '应用很容易按你的喜好调整：主题、强调色、字体和界面语言。这里还可以选择后台任务和翻译的模型、设置上下文和附件的限制、开启通知。左侧栏的齿轮图标打开设置，更改会自动保存。',
+      t_groups_title: '聊天分组',
+      t_groups_text:
+        '分组是聊天的文件夹：按主题整理聊天，侧边栏就不会变成杂物堆。每个分组共享一个模型和系统提示词——里面的所有聊天都以同样的风格回答。醒目的图标和颜色帮助你一眼找到所需。',
+      t_chat_title: '开始对话',
+      t_chat_text:
+        '聊天是你的工作台：输入消息、附加文件、请求翻译回答。历史记录会保存，当上下文接近限制时——可以将其压缩为紧凑的基础并继续对话。在左侧选择一个聊天或创建新的。',
+      t_skip: '跳过',
+      t_next: '下一步',
+    },
     settings: {
       t_providers: '提供商',
       t_providers_description: 'API 提供商与模型',

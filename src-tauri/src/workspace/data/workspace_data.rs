@@ -22,6 +22,8 @@ pub struct WorkspaceData {
     pub side_bar_size: Option<i32>,
     /// Sidebar starts collapsed.
     pub side_bar_collapsed: bool,
+    /// Onboarding completed.
+    pub onboarded: bool,
 }
 
 impl Default for WorkspaceData {
@@ -33,6 +35,7 @@ impl Default for WorkspaceData {
             chat_input_size: None,
             side_bar_size: None,
             side_bar_collapsed: false,
+            onboarded: false,
         }
     }
 }
@@ -45,6 +48,7 @@ impl From<studio_core::WorkspaceData> for WorkspaceData {
             chat_input_size: data.chat_input_size,
             side_bar_size: data.side_bar_size,
             side_bar_collapsed: data.side_bar_collapsed,
+            onboarded: data.onboarded,
         }
     }
 }
@@ -57,6 +61,7 @@ impl From<&WorkspaceData> for studio_core::WorkspaceData {
             chat_input_size: data.chat_input_size,
             side_bar_size: data.side_bar_size,
             side_bar_collapsed: data.side_bar_collapsed,
+            onboarded: data.onboarded,
             // the single row id stays store-owned
             ..studio_core::WorkspaceData::default()
         }
