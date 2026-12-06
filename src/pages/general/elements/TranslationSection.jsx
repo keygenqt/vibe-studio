@@ -9,15 +9,9 @@ import { useTranslation } from 'react-i18next'
 import { MenuItem, TextField } from '@mui/material'
 
 import { GroupRow, GroupView } from '../components'
+import { LANGUAGES } from '../../../constants'
 
 import { ModelSelect } from './ModelSelect'
-
-// native titles: language names are not translated
-const LANGUAGES = [
-  { value: 'ru', title: 'Русский' },
-  { value: 'en', title: 'English' },
-  { value: 'cn', title: '中文' },
-]
 
 export function TranslationSection(props) {
   const { t } = useTranslation()

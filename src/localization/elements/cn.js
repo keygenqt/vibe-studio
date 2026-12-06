@@ -16,6 +16,7 @@ export const cnLocalization = {
     },
     main: {
       t_theme: '切换主题',
+      t_language: '语言',
       t_sidebar: '切换侧边栏',
       t_settings: '设置',
       t_chats: '聊天',
@@ -87,6 +88,7 @@ export const cnLocalization = {
       t_disabled: '关闭',
     },
     chat_empty: {
+      t_empty_chat: '暂无聊天',
       t_create_chat: '创建聊天',
     },
     onboarding: {

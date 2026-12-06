@@ -124,7 +124,8 @@ export function GeneralPage() {
                 providers={providers ?? []}
                 models={models ?? []}
               />
-              <NotificationsSection values={values} onChange={setFieldValue} />
+              {/* @todo - right before the very release */}
+              {/* <NotificationsSection values={values} onChange={setFieldValue} /> */}
             </Stack>
           </Stack>
         )}

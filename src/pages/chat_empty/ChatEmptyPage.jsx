@@ -38,13 +38,19 @@ export function ChatEmptyPage() {
     <Box height={1} sx={{ backgroundColor: 'background.paper', borderRadius: 2 }}>
       <Stack height={1} spacing={2} sx={{ justifyContent: 'center', alignItems: 'center' }}>
         <ChatBubbleOutline sx={{ fontSize: 48, color: 'text.secondary' }} />
-        <Typography variant={'h6'} color={'text.primary'}>
-          {t('chat_empty.t_create_chat')}
-        </Typography>
-        {activeId !== null && (
-          <Button variant={'outlined'} startIcon={<Add color="primary.main" />} onClick={onAdd}>
-            {t('main.t_add_chat')}
-          </Button>
+        {activeId !== null ? (
+          <>
+            <Typography variant={'h6'} color={'text.primary'}>
+              {t('chat_empty.t_create_chat')}
+            </Typography>
+            <Button variant={'outlined'} startIcon={<Add color="primary.main" />} onClick={onAdd}>
+              {t('main.t_add_chat')}
+            </Button>
+          </>
+        ) : (
+          <Typography variant={'h6'} color={'text.primary'}>
+            {t('chat_empty.t_empty_chat')}
+          </Typography>
         )}
       </Stack>
     </Box>

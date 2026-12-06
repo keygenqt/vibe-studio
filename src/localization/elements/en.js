@@ -16,6 +16,7 @@ export const enLocalization = {
     },
     main: {
       t_theme: 'Theme',
+      t_language: 'Language',
       t_sidebar: 'Toggle sidebar',
       t_settings: 'Settings',
       t_chats: 'Chats',
@@ -88,6 +89,7 @@ export const enLocalization = {
       t_disabled: 'Disabled',
     },
     chat_empty: {
+      t_empty_chat: 'No chats found',
       t_create_chat: 'Create a chat',
     },
     onboarding: {

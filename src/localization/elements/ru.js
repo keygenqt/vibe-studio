@@ -16,6 +16,7 @@ export const ruLocalization = {
     },
     main: {
       t_theme: 'Тема',
+      t_language: 'Язык',
       t_sidebar: 'Свернуть панель',
       t_settings: 'Настройки',
       t_chats: 'Чаты',
@@ -88,6 +89,7 @@ export const ruLocalization = {
       t_disabled: 'Выключено',
     },
     chat_empty: {
+      t_empty_chat: 'Чаты не найдены',
       t_create_chat: 'Создайте чат',
     },
     onboarding: {

@@ -39,14 +39,24 @@ export const ACCENT_DEFAULT = ACCENTS[0]
 export const FONTS = ['default', 'arimo', 'montserrat', 'nunito', 'rubik']
 export const FONT_DEFAULT = FONTS[0]
 
+// UI locales: native titles, the names are not translated.
+export const LANGUAGES = [
+  { value: 'ru', title: 'Русский' },
+  { value: 'en', title: 'English' },
+  { value: 'cn', title: '中文' },
+]
+
+// UI locales: the cycle order of the bar language switch.
+export const LOCALES = LANGUAGES.map(language => language.value)
+
 // Cache reset flash: the old cache stands and the drop against it
 // crosses the jump; a zeroed cache after a warm one is the reset too.
 export const CACHE_RESET_JUMP = 10000
 
 // Settings UI defaults: applied to the untouched (null) stored values.
 export const THEME_DEFAULT = 'system'
-export const LOCALE_DEFAULT = 'ru'
+export const LOCALE_DEFAULT = LOCALES[0]
 export const CHAT_STREAMING_DEFAULT = true
 export const NOTIFICATIONS_DEFAULT = true
 export const CHAT_FONT_SIZE_DEFAULT = 15
-export const TRANSLATE_LOCALE_DEFAULT = 'ru'
+export const TRANSLATE_LOCALE_DEFAULT = LOCALES[0]

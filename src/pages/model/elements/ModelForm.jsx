@@ -266,22 +266,6 @@ export function ModelForm(props) {
                   slotProps={{ htmlInput: { step: 1 } }}
                 />
               )}
-              {shown(props.defaults?.stop) && (
-                <TextField
-                  multiline
-                  minRows={2}
-                  label={t('model.t_stop')}
-                  name={'stop'}
-                  variant={'filled'}
-                  value={values.stop}
-                  helperText={touched.stop && errors.stop ? errors.stop : ''}
-                  error={Boolean(touched.stop && errors.stop)}
-                  disabled={isSubmitting}
-                  onBlur={handleBlur}
-                  onChange={handleChange}
-                  sx={{ gridColumn: '1 / -1' }}
-                />
-              )}
               {/* the reasoning knobs paint for the models whose capability
                   matrix carries effort; the select waits for its steps */}
               {props.model.capabilities?.effort === true &&
@@ -336,6 +320,22 @@ export function ModelForm(props) {
                   onBlur={handleBlur}
                   onChange={handleChange}
                   slotProps={{ htmlInput: { step: 1 } }}
+                />
+              )}
+              {shown(props.defaults?.stop) && (
+                <TextField
+                  multiline
+                  minRows={2}
+                  label={t('model.t_stop')}
+                  name={'stop'}
+                  variant={'filled'}
+                  value={values.stop}
+                  helperText={touched.stop && errors.stop ? errors.stop : ''}
+                  error={Boolean(touched.stop && errors.stop)}
+                  disabled={isSubmitting}
+                  onBlur={handleBlur}
+                  onChange={handleChange}
+                  sx={{ gridColumn: '1 / -1' }}
                 />
               )}
             </Box>

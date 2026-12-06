@@ -18,15 +18,8 @@ import {
 } from '@mui/material'
 
 import { GroupRow, GroupView } from '../components'
-import { ACCENTS, FONTS } from '../../../constants'
+import { ACCENTS, FONTS, LANGUAGES } from '../../../constants'
 import { ACCENT_COLORS, FONT_STACKS } from '../../../theme'
-
-// native titles: language names are not translated
-const LANGUAGES = [
-  { value: 'ru', title: 'Русский' },
-  { value: 'en', title: 'English' },
-  { value: 'cn', title: '中文' },
-]
 
 export function AppearanceSection(props) {
   const { t } = useTranslation()
