@@ -420,7 +420,7 @@ pub fn chat_copy_message(store: &Store, chat_id: i32, message_id: i32) -> Result
         ChatShowType::Prompt if message.message_type == ChatMessageType::User => {
             attachment::render_message(store, message)?
         }
-        ChatShowType::Prompt | ChatShowType::Text => message.text.clone(),
+        ChatShowType::Prompt | ChatShowType::Text | ChatShowType::Source => message.text.clone(),
     };
     clipboard::write_text(&text)
 }

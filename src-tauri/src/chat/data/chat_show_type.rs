@@ -22,6 +22,8 @@ pub enum ChatShowType {
     Summary,
     /// The model reasoning behind the answer.
     Thinking,
+    /// The raw markdown source of the text.
+    Source,
 }
 
 impl From<studio_core::ChatShowType> for ChatShowType {
@@ -32,6 +34,7 @@ impl From<studio_core::ChatShowType> for ChatShowType {
             studio_core::ChatShowType::Translate => Self::Translate,
             studio_core::ChatShowType::Summary => Self::Summary,
             studio_core::ChatShowType::Thinking => Self::Thinking,
+            studio_core::ChatShowType::Source => Self::Source,
         }
     }
 }
@@ -44,6 +47,7 @@ impl From<ChatShowType> for studio_core::ChatShowType {
             ChatShowType::Translate => Self::Translate,
             ChatShowType::Summary => Self::Summary,
             ChatShowType::Thinking => Self::Thinking,
+            ChatShowType::Source => Self::Source,
         }
     }
 }

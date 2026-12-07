@@ -13,6 +13,7 @@ import DeleteOutline from '@mui/icons-material/DeleteOutline'
 import Psychology from '@mui/icons-material/Psychology'
 import AutoAwesome from '@mui/icons-material/AutoAwesome'
 import Translate from '@mui/icons-material/Translate'
+import Code from '@mui/icons-material/Code'
 
 import { DeferredMarkdown } from './DeferredMarkdown'
 import { MessageBubble } from '../components'
@@ -82,6 +83,15 @@ export function ModelBubble(props) {
     }
   }
 
+  // the view switch persists the show type
+  const onClickSource = async () => {
+    try {
+      await props.onShowType(message.id, showType === 'source' ? 'text' : 'source')
+    } catch (err) {
+      UiMethod.showError(t(String(err)))
+    }
+  }
+
   // the collapse persists the flag; the clamped content unfolds on click
   const onClickCollapse = async () => {
     try {
@@ -93,6 +103,16 @@ export function ModelBubble(props) {
 
   // the toggle row: each entry carries its own availability gate
   const toggles = [
+    !message.collapsed &&
+      isFinal &&
+      props.onShowType && {
+        key: 'source',
+        Icon: Code,
+        size: 16,
+        onClick: onClickSource,
+        active: showType === 'source',
+        divider: true,
+      },
     !message.collapsed &&
       message.thinking &&
       props.onShowType && {
@@ -146,6 +166,14 @@ export function ModelBubble(props) {
     >
       {isError ? (
         <Typography variant={'body2'} color={'text.primary'}>
+          {message.text}
+        </Typography>
+      ) : showType === 'source' ? (
+        <Typography
+          variant={'body2'}
+          color={'text.primary'}
+          sx={{ whiteSpace: 'pre-wrap', fontSize: props.fontSize }}
+        >
           {message.text}
         </Typography>
       ) : showType === 'summary' ? (
@@ -222,7 +250,7 @@ ModelBubble.propTypes = {
     time: PropTypes.string.isRequired,
     status: PropTypes.oneOf(['complete', 'progress', 'cancelled', 'error']).isRequired,
     // which artifact the bubble shows
-    showType: PropTypes.oneOf(['text', 'translate', 'summary', 'thinking']).isRequired,
+    showType: PropTypes.oneOf(['text', 'translate', 'summary', 'source', 'thinking']).isRequired,
     text: PropTypes.string.isRequired,
     thinking: PropTypes.string,
     summary: PropTypes.string,

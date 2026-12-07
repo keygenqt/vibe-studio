@@ -20,16 +20,21 @@ export function MessageActions(props) {
   const primary = props.primary ?? []
   const toggles = props.toggles ?? []
   const renderItem = item => (
-    <IconButton
-      key={item.key}
-      size={'small'}
-      onClick={item.onClick}
-      sx={{ minWidth: '26px', ...item.sx }}
-    >
-      <item.Icon
-        sx={{ fontSize: item.size ?? 17, color: item.active ? 'primary.main' : 'text.secondary' }}
-      />
-    </IconButton>
+    <Stack direction={'row'} spacing={0.5}>
+      <IconButton
+        key={item.key}
+        size={'small'}
+        onClick={item.onClick}
+        sx={{ minWidth: '26px', ...item.sx }}
+      >
+        <item.Icon
+          sx={{ fontSize: item.size ?? 17, color: item.active ? 'primary.main' : 'text.secondary' }}
+        />
+      </IconButton>
+      {item.divider && (
+        <Divider orientation={'vertical'} flexItem sx={{ alignSelf: 'center', height: 16 }} />
+      )}
+    </Stack>
   )
   return (
     <Stack direction={'row'} spacing={0.5}>

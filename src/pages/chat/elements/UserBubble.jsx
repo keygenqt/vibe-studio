@@ -85,7 +85,7 @@ export function UserBubble(props) {
         <Typography
           variant={'body2'}
           color={'text.primary'}
-          sx={{ whiteSpace: 'pre-line', fontSize: props.fontSize }}
+          sx={{ whiteSpace: 'pre-wrap', fontSize: props.fontSize }}
         >
           {props.message.text}
         </Typography>

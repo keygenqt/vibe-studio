@@ -99,6 +99,8 @@ pub enum ChatShowType {
     Summary,
     /// The model reasoning behind the answer.
     Thinking,
+    /// The raw markdown source of the text.
+    Source,
 }
 
 impl ChatShowType {
@@ -110,6 +112,7 @@ impl ChatShowType {
             Self::Translate => "translate",
             Self::Summary => "summary",
             Self::Thinking => "thinking",
+            Self::Source => "source",
         }
     }
 
@@ -120,6 +123,7 @@ impl ChatShowType {
             "translate" => Self::Translate,
             "summary" => Self::Summary,
             "thinking" => Self::Thinking,
+            "source" => Self::Source,
             _ => Self::Text,
         }
     }
