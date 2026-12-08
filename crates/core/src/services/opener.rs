@@ -8,6 +8,9 @@
 //! macOS, `xdg-open` on Linux. Every open rewrites the copy: the
 //! file shown is the one stored, never an edited leftover.
 
+use std::collections::hash_map::DefaultHasher;
+use std::hash::Hash as _;
+use std::hash::Hasher as _;
 use std::io::Write as _;
 use std::path::Path;
 
@@ -57,6 +60,20 @@ pub(crate) fn open_attachment(id: i32, blob: &ChatAttachmentBlob) -> Result<()> 
     std::fs::create_dir_all(&dir)?;
     let path = dir.join(format!("att-{id}.{}", extension(blob)));
     std::fs::File::create(&path)?.write_all(&blob.data)?;
+    spawn_opener(&path)
+}
+
+/// Writes the html text as a fresh temp page and opens it with the
+/// desktop's default application — the default handler of `.html`.
+pub(crate) fn open_html(text: &str) -> Result<()> {
+    let dir = std::env::temp_dir().join(TEMP_DIR);
+    std::fs::create_dir_all(&dir)?;
+    // the content hash names the page: the same text rewrites its
+    // file, two opened pages never overwrite each other
+    let mut hasher = DefaultHasher::new();
+    text.hash(&mut hasher);
+    let path = dir.join(format!("page-{:016x}.html", hasher.finish()));
+    std::fs::File::create(&path)?.write_all(text.as_bytes())?;
     spawn_opener(&path)
 }
 

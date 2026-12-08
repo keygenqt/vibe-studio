@@ -14,6 +14,7 @@ const ITEM_SHAPE = {
   onClick: PropTypes.func,
   active: PropTypes.bool,
   sx: PropTypes.object,
+  divider: PropTypes.bool,
 }
 
 export function MessageActions(props) {

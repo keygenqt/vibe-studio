@@ -7,6 +7,7 @@
 //! the stream orchestration — send, resend, translate, summary,
 //! compress.
 
+use std::path::Path;
 use std::sync::Arc;
 
 use anyhow::Result;
@@ -25,6 +26,7 @@ use crate::data::TranslateTargetData;
 use crate::defaults::models;
 use crate::services::attachment;
 use crate::services::clipboard;
+use crate::services::download;
 use crate::services::opener;
 use crate::services::stream;
 use crate::services::tokens;
@@ -388,6 +390,28 @@ pub fn chat_delete_message(store: &Store, chat_id: i32, message_id: i32) -> Resu
     Ok(())
 }
 
+/// The text of the shown view: the artifact of the persisted show
+/// type — a missing one falls back to the text; the cut and failed
+/// answers always render as text.
+fn message_view_text(store: &Store, message: &ChatHistoryData) -> Result<String> {
+    let show_type = if message.status == ChatStatus::Complete {
+        message.show_type
+    } else {
+        ChatShowType::Text
+    };
+    Ok(match show_type {
+        ChatShowType::Translate => message.translate.clone().unwrap_or_else(|| message.text.clone()),
+        ChatShowType::Summary => message.summary.clone().unwrap_or_else(|| message.text.clone()),
+        ChatShowType::Thinking => message.thinking.clone().unwrap_or_else(|| message.text.clone()),
+        // the user turn in the prompt view shows the prompt: the
+        // text with the inlined files and the image facts
+        ChatShowType::Prompt if message.message_type == ChatMessageType::User => {
+            attachment::render_message(store, message)?
+        }
+        ChatShowType::Prompt | ChatShowType::Text | ChatShowType::Source => message.text.clone(),
+    })
+}
+
 /// Copies one message of the chat to the clipboard: the artifact of
 /// the shown view — the translate, the summary or the thinking, with
 /// the fallback to the text while the artifact is not there yet. The
@@ -402,27 +426,22 @@ pub fn chat_copy_message(store: &Store, chat_id: i32, message_id: i32) -> Result
         .iter()
         .find(|message| message.id == Some(message_id))
         .ok_or_else(|| anyhow::anyhow!("Unknown message."))?;
-    // the shown view the toggle persisted — the copy follows it; the
-    // cut and failed answers always render as text
-    let show_type = if message.status == ChatStatus::Complete {
-        message.show_type
-    } else {
-        ChatShowType::Text
-    };
-    let text = match show_type {
-        // the artifact of the shown view; a missing one falls back to
-        // the text — the generation may not have landed yet
-        ChatShowType::Translate => message.translate.clone().unwrap_or_else(|| message.text.clone()),
-        ChatShowType::Summary => message.summary.clone().unwrap_or_else(|| message.text.clone()),
-        ChatShowType::Thinking => message.thinking.clone().unwrap_or_else(|| message.text.clone()),
-        // the user turn in the prompt view copies the prompt: the
-        // text with the inlined files and the image facts
-        ChatShowType::Prompt if message.message_type == ChatMessageType::User => {
-            attachment::render_message(store, message)?
-        }
-        ChatShowType::Prompt | ChatShowType::Text | ChatShowType::Source => message.text.clone(),
-    };
+    let text = message_view_text(store, message)?;
     clipboard::write_text(&text)
+}
+
+/// Saves the shown view of the message in the user's Downloads as a
+/// markdown file — the same resolution as the copy. The UI is not
+/// trusted: the chat must exist and the message must belong to it.
+pub fn chat_download_message(store: &Store, chat_id: i32, message_id: i32, dir: &Path) -> Result<()> {
+    studio_states::get_chat(store, chat_id)?;
+    let histories = studio_states::get_chat_histories(store, chat_id)?;
+    let message = histories
+        .iter()
+        .find(|message| message.id == Some(message_id))
+        .ok_or_else(|| anyhow::anyhow!("Unknown message."))?;
+    let text = message_view_text(store, message)?;
+    download::text(dir, "md", &text)
 }
 
 /// Opens a stored attachment with the desktop's default

@@ -124,6 +124,7 @@ export function ChatPage() {
   const stop = () => ChatMethod.cancelSend(cid)
   const remove = messageId => ChatMethod.deleteMessage(cid, messageId)
   const copyMessage = messageId => ChatMethod.copyMessage(cid, messageId)
+  const downloadMessage = messageId => ChatMethod.downloadMessage(cid, messageId)
   const resend = messageId => ChatMethod.resendMessage(cid, messageId)
   // one open per gesture: the command resolves in ms — an in-flight
   // guard never overlaps, the time window is the only lockout
@@ -217,6 +218,7 @@ export function ChatPage() {
         fontSize={fontSize}
         immediate={immediate}
         onCopy={copyMessage}
+        onDownload={downloadMessage}
         onDelete={() => setConfirm({ action: 'delete', messageId: message.id })}
         onShowType={setShowType}
         onSetCollapsed={setCollapsed}
@@ -227,6 +229,7 @@ export function ChatPage() {
         message={view}
         fontSize={fontSize}
         onCopy={copyMessage}
+        onDownload={downloadMessage}
         onRefresh={() => setConfirm({ action: 'resend', messageId: message.id })}
         onDelete={() => setConfirm({ action: 'delete', messageId: message.id })}
         onShowType={setShowType}
@@ -247,6 +250,7 @@ export function ChatPage() {
         translating={translateStream?.messageId === message.id}
         onTranslate={canTranslate ? translate : undefined}
         onCopy={copyMessage}
+        onDownload={downloadMessage}
         onDelete={() => setConfirm({ action: 'delete', messageId: message.id })}
         onShowType={setShowType}
         canSummarize={canSummarize}

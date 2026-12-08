@@ -28,7 +28,13 @@ export const AppMethod = {
   attachmentItems: function (paths) {
     return AppTauri.attachmentItems(paths)
   },
-  openInBrowser: function (url) {
-    return AppTauri.openInBrowser(url)
+  openUrl: function (url) {
+    return AppTauri.openUrl(url)
+  },
+  openHtml: function (text) {
+    return AppTauri.openHtml(text)
+  },
+  downloadText: function (language, text) {
+    return AppTauri.downloadText(language, text)
   },
 }

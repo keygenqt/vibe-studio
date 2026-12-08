@@ -52,6 +52,16 @@ export function ModelBubble(props) {
     }
   }
 
+  const onClickDownload = async () => {
+    try {
+      await props.onDownload(message.id)
+      return true
+    } catch (err) {
+      UiMethod.showError(t(String(err)))
+      return false
+    }
+  }
+
   // the view switch persists the show type; switching to translate
   // generates an empty column — the cache lives on the Rust side
   const onClickTranslate = async () => {
@@ -161,6 +171,7 @@ export function ModelBubble(props) {
       collapsed={message.collapsed}
       onToggleCollapse={isFinal && props.onSetCollapsed ? onClickCollapse : undefined}
       onCopy={!isProgress && message.text ? onClickCopy : undefined}
+      onDownload={!isProgress && message.text ? onClickDownload : undefined}
       primary={!isProgress ? [{ key: 'delete', Icon: DeleteOutline, onClick: props.onDelete }] : []}
       toggles={toggles}
     >
@@ -264,6 +275,9 @@ ModelBubble.propTypes = {
   translating: PropTypes.bool,
   // copies the message: the ids go to Rust, the text is built there
   onCopy: PropTypes.func,
+  // saves the shown view in Downloads as markdown: the ids go to
+  // Rust, the content is built there
+  onDownload: PropTypes.func,
   // switches to the translate view and generates an empty column;
   // undefined hides the action — the translation model is not set
   onTranslate: PropTypes.func,

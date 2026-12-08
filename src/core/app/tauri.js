@@ -35,7 +35,13 @@ export const AppTauri = {
   attachmentItems: async function (paths) {
     return invoke('attachment_items', { paths })
   },
-  openInBrowser: async function (url) {
-    return invoke('open_in_browser', { url })
+  openUrl: async function (url) {
+    return invoke('open_url', { url })
+  },
+  openHtml: async function (text) {
+    return invoke('open_html', { text })
+  },
+  downloadText: async function (language, text) {
+    return invoke('download_text', { language, text })
   },
 }

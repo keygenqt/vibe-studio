@@ -172,6 +172,15 @@ pub fn chat_copy_message(store: State<Store>, chat_id: i32, message_id: i32) -> 
     studio_core::chat_copy_message(&store, chat_id, message_id).map_err(|e| e.to_string())
 }
 
+/// Saves the shown view of the message in the user's Downloads as a
+/// markdown file — the same resolution as the copy. The state is
+/// untouched: no block event.
+#[tauri::command]
+pub fn chat_download_message(app: AppHandle, store: State<Store>, chat_id: i32, message_id: i32) -> Result<(), String> {
+    let dir = app.path().download_dir().map_err(|e| e.to_string())?;
+    studio_core::chat_download_message(&store, chat_id, message_id, &dir).map_err(|e| e.to_string())
+}
+
 /// Opens a stored attachment with the desktop's default application:
 /// core writes the stored bytes as a fresh temp copy and spawns the
 /// OS opener. The state is untouched: no block event.

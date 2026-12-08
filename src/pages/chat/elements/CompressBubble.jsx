@@ -35,6 +35,16 @@ export function CompressBubble(props) {
     }
   }
 
+  const onClickDownload = async () => {
+    try {
+      await props.onDownload(message.id)
+      return true
+    } catch (err) {
+      UiMethod.showError(t(String(err)))
+      return false
+    }
+  }
+
   // the view switch persists the show type — the thinking rides the
   // live stream as well
   const onClickThinking = async () => {
@@ -69,6 +79,7 @@ export function CompressBubble(props) {
       collapsed={message.collapsed}
       onToggleCollapse={!isProgress && props.onSetCollapsed ? onClickCollapse : undefined}
       onCopy={!isProgress && message.text ? onClickCopy : undefined}
+      onDownload={!isProgress && message.text ? onClickDownload : undefined}
       primary={!isProgress ? [{ key: 'delete', Icon: DeleteOutline, onClick: props.onDelete }] : []}
       toggles={
         !message.collapsed && message.thinking && props.onShowType
@@ -132,6 +143,9 @@ CompressBubble.propTypes = {
   immediate: PropTypes.bool,
   // copies the message: the ids go to Rust, the text is built there
   onCopy: PropTypes.func,
+  // saves the shown view in Downloads as markdown: the ids go to
+  // Rust, the content is built there
+  onDownload: PropTypes.func,
   // opens the delete confirmation
   onDelete: PropTypes.func.isRequired,
   // persists the show type — the thinking toggle

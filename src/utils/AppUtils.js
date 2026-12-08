@@ -55,6 +55,52 @@ export const AppUtils = {
     }
   },
 
+  // the csv rows per RFC 4180: quoted fields, escaped quotes, commas
+  // and newlines inside quotes; null when the data does not fit a table
+  csvRows: function (text) {
+    const rows = []
+    let row = []
+    let field = ''
+    let quoted = false
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i]
+      if (quoted) {
+        if (ch === '"') {
+          if (text[i + 1] === '"') {
+            field += '"'
+            i++
+          } else {
+            quoted = false
+          }
+        } else {
+          field += ch
+        }
+      } else if (ch === '"') {
+        quoted = true
+      } else if (ch === ',') {
+        row.push(field)
+        field = ''
+      } else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text[i + 1] === '\n') i++
+        row.push(field)
+        rows.push(row)
+        row = []
+        field = ''
+      } else {
+        field += ch
+      }
+    }
+    row.push(field)
+    rows.push(row)
+    // the blank lines are noise: the trailing newline drops with them
+    const kept = rows.filter(cells => !(cells.length === 1 && cells[0].trim() === ''))
+    // a single column is a mislabeled text, a ragged row is a broken
+    // quote or a mid-flight stream line — the caller keeps the plain view
+    if (kept.length === 0 || kept[0].length < 2) return null
+    const width = kept[0].length
+    return kept.every(cells => cells.length === width) ? kept : null
+  },
+
   // the last complete sentence: letterless debris (numbering,
   // dividers) is skipped, a long one is capped with an ellipsis
   lastSentence: function (thinking, maxLength = 100) {

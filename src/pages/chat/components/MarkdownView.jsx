@@ -41,13 +41,17 @@ import tsx from 'react-syntax-highlighter/dist/esm/languages/prism/tsx'
 import typescript from 'react-syntax-highlighter/dist/esm/languages/prism/typescript'
 import yaml from 'react-syntax-highlighter/dist/esm/languages/prism/yaml'
 import zig from 'react-syntax-highlighter/dist/esm/languages/prism/zig'
-import { Box, IconButton, Stack, Typography } from '@mui/material'
+import { Box, Divider, IconButton, Stack, Typography } from '@mui/material'
 import { useTheme, alpha } from '@mui/material/styles'
 import ContentCopy from '@mui/icons-material/ContentCopy'
+import SaveAlt from '@mui/icons-material/SaveAlt'
+import OpenInNew from '@mui/icons-material/OpenInNew'
 import VerticalAlignTop from '@mui/icons-material/VerticalAlignTop'
 
+import { UiMethod } from '../../../core'
 import { AppMethod } from '../../../core/app'
 import { glideTop } from '../../../init'
+import { AppUtils } from '../../../utils'
 
 // the highlight registry: a language outside it falls back to the
 // plain code — the fallback works for the stream with a partial
@@ -142,6 +146,41 @@ const REGISTERED = new Set([
   'zig',
 ])
 
+// the download button of the block headers: the snippet lands in
+// the user's Downloads — the green accent marks the fresh save
+function DownloadButtonBase(props) {
+  const [saved, setSaved] = React.useState(false)
+  const timer = React.useRef(null)
+  React.useEffect(() => () => timer.current && clearTimeout(timer.current), [])
+
+  // the failure lands in the toast: a missing Downloads is a real case
+  const onClickDownload = () => {
+    if (saved) return
+    AppMethod.downloadText(props.language, props.code)
+      .then(() => {
+        setSaved(true)
+        timer.current = setTimeout(() => setSaved(false), 2000)
+      })
+      .catch(err => UiMethod.showError(String(err)))
+  }
+
+  return (
+    <IconButton size={'small'} onClick={onClickDownload}>
+      <SaveAlt sx={{ fontSize: 14, color: saved ? 'success.main' : 'text.secondary' }} />
+    </IconButton>
+  )
+}
+
+DownloadButtonBase.propTypes = {
+  // the fence language: it becomes the file extension
+  language: PropTypes.string.isRequired,
+  code: PropTypes.string.isRequired,
+}
+
+// the memo: the finished blocks skip the stream ticks — only the
+// growing one re-renders
+const DownloadButton = React.memo(DownloadButtonBase)
+
 // the highlighted code block: the language caption and the copy in
 // the header, the prism colors over the theme mode
 function CodeBlockBase(props) {
@@ -197,6 +236,18 @@ function CodeBlockBase(props) {
           <IconButton size={'small'} onClick={onClickCopy}>
             <ContentCopy sx={{ fontSize: 14, color: copied ? 'primary.main' : 'text.secondary' }} />
           </IconButton>
+          <Divider orientation={'vertical'} flexItem sx={{ alignSelf: 'center', height: 16 }} />
+          <DownloadButton language={props.language} code={props.code} />
+          {props.language === 'html' && (
+            <IconButton
+              size={'small'}
+              onClick={() =>
+                AppMethod.openHtml(props.code).catch(err => UiMethod.showError(String(err)))
+              }
+            >
+              <OpenInNew sx={{ fontSize: 14, color: 'text.secondary' }} />
+            </IconButton>
+          )}
         </Stack>
       </Stack>
       <SyntaxHighlighter
@@ -285,6 +336,8 @@ function PlainCodeBlockBase(props) {
           <IconButton size={'small'} onClick={onClickCopy}>
             <ContentCopy sx={{ fontSize: 14, color: copied ? 'primary.main' : 'text.secondary' }} />
           </IconButton>
+          <Divider orientation={'vertical'} flexItem sx={{ alignSelf: 'center', height: 16 }} />
+          <DownloadButton language={props.language} code={props.code} />
         </Stack>
       </Stack>
       <Box
@@ -318,6 +371,100 @@ PlainCodeBlockBase.propTypes = {
 // growing one re-renders
 const PlainCodeBlock = React.memo(PlainCodeBlockBase)
 
+// the csv block: the same header as the code blocks, the rows as a
+// table — the first row paints as the header
+function CsvBlockBase(props) {
+  const ref = React.useRef(null)
+  const [copied, setCopied] = React.useState(false)
+  const timer = React.useRef(null)
+  React.useEffect(() => () => timer.current && clearTimeout(timer.current), [])
+
+  // resolves silently: a failed copy just skips the accent paint
+  const onClickCopy = () => {
+    if (copied) return
+    AppMethod.clipboardWriteText(props.code)
+      .then(() => {
+        setCopied(true)
+        timer.current = setTimeout(() => setCopied(false), 2000)
+      })
+      .catch(() => {})
+  }
+
+  return (
+    <Box
+      ref={ref}
+      component={'figure'}
+      sx={{
+        my: 2,
+        mx: 0,
+        overflow: 'hidden',
+        borderRadius: 2,
+        border: '2px solid',
+        borderColor: 'divider',
+      }}
+    >
+      <Stack
+        direction={'row'}
+        justifyContent={'space-between'}
+        alignItems={'center'}
+        sx={{
+          pl: 1.5,
+          pr: 0.5,
+          py: 0.25,
+          borderBottom: '1px solid',
+          borderColor: 'divider',
+        }}
+      >
+        <Typography variant={'caption'} color={'text.primary'}>
+          {props.language}
+        </Typography>
+        <Stack direction={'row'} spacing={0.5} alignItems={'center'}>
+          <IconButton size={'small'} onClick={() => glideTop(ref.current, 8)}>
+            <VerticalAlignTop sx={{ fontSize: 14, color: 'text.secondary' }} />
+          </IconButton>
+          <IconButton size={'small'} onClick={onClickCopy}>
+            <ContentCopy sx={{ fontSize: 14, color: copied ? 'primary.main' : 'text.secondary' }} />
+          </IconButton>
+          <Divider orientation={'vertical'} flexItem sx={{ alignSelf: 'center', height: 16 }} />
+          <DownloadButton language={props.language} code={props.code} />
+        </Stack>
+      </Stack>
+      {/* the wide table scrolls inside the frame, like the markdown one */}
+      <Box sx={{ overflowX: 'auto' }}>
+        <table>
+          <thead>
+            <tr>
+              {props.rows[0].map((cell, index) => (
+                <th key={index}>{cell}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {props.rows.slice(1).map((row, rowIndex) => (
+              <tr key={rowIndex}>
+                {row.map((cell, cellIndex) => (
+                  <td key={cellIndex}>{cell}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Box>
+    </Box>
+  )
+}
+
+CsvBlockBase.propTypes = {
+  language: PropTypes.string.isRequired,
+  // the raw csv: the copy button sends it as is
+  code: PropTypes.string.isRequired,
+  rows: PropTypes.arrayOf(PropTypes.arrayOf(PropTypes.string)).isRequired,
+}
+
+// the memo: the finished blocks skip the stream ticks — only the
+// growing one re-renders
+const CsvBlock = React.memo(CsvBlockBase)
+
 function MarkdownViewBase(props) {
   const theme = useTheme()
   const syntaxStyle = theme.palette.mode === 'dark' ? oneDark : oneLight
@@ -336,7 +483,7 @@ function MarkdownViewBase(props) {
             onClick={event => {
               event.preventDefault()
               if (href && /^https?:\/\//.test(href)) {
-                AppMethod.openInBrowser(href).catch(console.error)
+                AppMethod.openUrl(href).catch(console.error)
               }
             }}
             sx={{ color: 'primary.main' }}
@@ -382,6 +529,13 @@ function MarkdownViewBase(props) {
         const code = React.Children.toArray(React.isValidElement(child) ? child.props.children : [])
           .join('')
           .replace(/\n$/, '')
+        // the csv data paints as a table: the ragged or single-column
+        // data keeps the plain block
+        if (match && match[1] === 'csv') {
+          const rows = AppUtils.csvRows(code)
+          if (rows) return <CsvBlock language={match[1]} code={code} rows={rows} />
+          return <PlainCodeBlock language={match[1]} code={code} fontSize={props.fontSize} />
+        }
         if (match && REGISTERED.has(match[1])) {
           return (
             <CodeBlock
@@ -471,7 +625,7 @@ function MarkdownViewBase(props) {
             fontWeight: 600,
             borderBottom: '2px solid',
             borderColor: 'divider',
-            backgroundColor: theme => alpha(theme.palette.primary.main, 0.08),
+            backgroundColor: theme => alpha(theme.palette.warning.main, 0.08),
           },
           '& tr:last-child td': {
             borderBottom: 'none',

@@ -83,7 +83,9 @@ pub fn run() {
             app::commands::clipboard_write_files,
             app::commands::clipboard_clear,
             app::commands::clipboard_read,
-            app::commands::open_in_browser,
+            app::commands::open_url,
+            app::commands::open_html,
+            app::commands::download_text,
             app::commands::attachment_items,
             // workspace: the shell environment
             workspace::commands::get_workspace,
@@ -127,6 +129,7 @@ pub fn run() {
             chat::commands::chat_set_message_collapsed,
             chat::commands::chat_delete_message,
             chat::commands::chat_copy_message,
+            chat::commands::chat_download_message,
             chat::commands::chat_open_attachment,
             chat::commands::chat_resend_message,
             chat::commands::chat_translate_message,

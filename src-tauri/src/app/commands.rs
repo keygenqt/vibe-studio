@@ -4,6 +4,7 @@
 // INFO: The app block commands: shell actions and facts.
 
 use tauri::AppHandle;
+use tauri::Manager;
 use tauri::State;
 
 use studio_core::Store;
@@ -63,10 +64,23 @@ pub fn clipboard_read() -> Option<ClipboardRead> {
     studio_core::clipboard_read().map(ClipboardRead::from)
 }
 
-/// Opens the link in the default browser; only `http` and `https`.
+/// Opens the link in the browser; only `http` and `https`.
 #[tauri::command]
-pub fn open_in_browser(url: String) -> Result<(), String> {
-    studio_core::open_in_browser(&url).map_err(|e| e.to_string())
+pub fn open_url(url: String) -> Result<(), String> {
+    studio_core::open_url(&url).map_err(|e| e.to_string())
+}
+
+/// Opens the html text as a temp page with the desktop's default handler.
+#[tauri::command]
+pub fn open_html(text: String) -> Result<(), String> {
+    studio_core::open_html(&text).map_err(|e| e.to_string())
+}
+
+/// Saves the text in the user's Downloads directory.
+#[tauri::command]
+pub fn download_text(app: AppHandle, language: String, text: String) -> Result<(), String> {
+    let dir = app.path().download_dir().map_err(|e| e.to_string())?;
+    studio_core::download_text(&dir, &language, &text).map_err(|e| e.to_string())
 }
 
 /// The draft items of the dropped paths: the file list of the send

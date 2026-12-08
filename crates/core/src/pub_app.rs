@@ -15,6 +15,8 @@ use crate::ClipboardRead;
 use crate::services::attachment;
 use crate::services::attachment::AttachmentItemData;
 use crate::services::clipboard;
+use crate::services::download;
+use crate::services::opener;
 use crate::services::theme;
 use crate::services::theme::ThemeChoice;
 use crate::utils;
@@ -73,10 +75,21 @@ pub fn clipboard_read() -> Option<ClipboardRead> {
     clipboard::read_all()
 }
 
-/// Opens the link in the default browser; only `http` and `https`
-/// pass.
-pub fn open_in_browser(url: &str) -> Result<()> {
+/// Opens the link in the browser; only `http` and `https` pass.
+pub fn open_url(url: &str) -> Result<()> {
     utils::open_in_browser(url)
+}
+
+/// Opens the html text as a page: the text lands as a temp `.html`
+/// copy and opens with the desktop's default handler.
+pub fn open_html(text: &str) -> Result<()> {
+    opener::open_html(text)
+}
+
+/// Saves the text in the user's Downloads directory: the fence
+/// language becomes the extension, an existing name gets a suffix.
+pub fn download_text(dir: &Path, language: &str, text: &str) -> Result<()> {
+    download::text(dir, language, text)
 }
 
 /// The draft items of the dropped paths: the file list of the send

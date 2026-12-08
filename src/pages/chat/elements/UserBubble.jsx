@@ -29,6 +29,16 @@ export function UserBubble(props) {
     }
   }
 
+  const onClickDownload = async () => {
+    try {
+      await props.onDownload(props.message.id)
+      return true
+    } catch (err) {
+      UiMethod.showError(t(String(err)))
+      return false
+    }
+  }
+
   // the collapse persists the flag; the clamped content unfolds on click
   const onClickCollapse = async () => {
     try {
@@ -58,9 +68,10 @@ export function UserBubble(props) {
       collapsed={props.message.collapsed}
       onToggleCollapse={props.onSetCollapsed ? onClickCollapse : undefined}
       onCopy={onClickCopy}
+      onDownload={onClickDownload}
       primary={[
+        { key: 'delete', Icon: DeleteOutline, onClick: props.onDelete, divider: true },
         { key: 'refresh', Icon: Refresh, onClick: props.onRefresh },
-        { key: 'delete', Icon: DeleteOutline, onClick: props.onDelete },
       ]}
       toggles={[
         !props.message.collapsed &&
@@ -135,6 +146,9 @@ UserBubble.propTypes = {
   fontSize: PropTypes.number.isRequired,
   // copies the message: the ids go to Rust, the text is built there
   onCopy: PropTypes.func,
+  // saves the shown view in Downloads as markdown: the ids go to
+  // Rust, the content is built there
+  onDownload: PropTypes.func,
   // opens the resend confirmation: everything below goes away
   onRefresh: PropTypes.func.isRequired,
   // opens the delete confirmation: the message and everything below

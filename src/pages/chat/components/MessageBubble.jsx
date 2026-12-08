@@ -10,6 +10,7 @@ import { Box, IconButton, Stack, Typography } from '@mui/material'
 import UnfoldLess from '@mui/icons-material/UnfoldLess'
 import UnfoldMore from '@mui/icons-material/UnfoldMore'
 import ContentCopy from '@mui/icons-material/ContentCopy'
+import SaveAlt from '@mui/icons-material/SaveAlt'
 
 import { CHAT_COLLAPSE_HEIGHT } from '../../../constants'
 
@@ -17,8 +18,16 @@ import { MessageActions } from './MessageActions'
 
 export function MessageBubble(props) {
   const [copied, setCopied] = React.useState(false)
+  const [saved, setSaved] = React.useState(false)
   const timer = React.useRef(null)
-  React.useEffect(() => () => timer.current && clearTimeout(timer.current), [])
+  const savedTimer = React.useRef(null)
+  React.useEffect(
+    () => () => {
+      timer.current && clearTimeout(timer.current)
+      savedTimer.current && clearTimeout(savedTimer.current)
+    },
+    []
+  )
 
   // the copy handler resolves `true` on success — the button paints
   // accent for 2 s
@@ -28,6 +37,17 @@ export function MessageBubble(props) {
       if (result !== true) return
       setCopied(true)
       timer.current = setTimeout(() => setCopied(false), 2000)
+    })
+  }
+
+  // the download mirrors the copy: resolves `true` on success — the
+  // button paints accent for 2 s; the failure lands in the toast
+  const onClickDownload = () => {
+    if (saved) return
+    props.onDownload().then(result => {
+      if (result !== true) return
+      setSaved(true)
+      savedTimer.current = setTimeout(() => setSaved(false), 2000)
     })
   }
 
@@ -43,6 +63,16 @@ export function MessageBubble(props) {
       size: 14,
       onClick: onClickCopy,
       active: copied,
+    })
+  }
+  // the download sits right after the copy
+  if (props.onDownload) {
+    primary.splice(props.onCopy ? 1 : 0, 0, {
+      key: 'download',
+      Icon: SaveAlt,
+      size: 14,
+      onClick: onClickDownload,
+      active: saved,
     })
   }
 
@@ -129,6 +159,8 @@ MessageBubble.propTypes = {
   onToggleCollapse: PropTypes.func,
   // the copy logic of the view: resolves `true` on success
   onCopy: PropTypes.func,
+  // saves the shown view in Downloads; resolves `true` on success
+  onDownload: PropTypes.func,
   // the action rows: primary before the divider, toggles after
   primary: PropTypes.arrayOf(PropTypes.object),
   toggles: PropTypes.arrayOf(PropTypes.object),
