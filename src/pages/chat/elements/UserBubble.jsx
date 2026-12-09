@@ -24,17 +24,16 @@ export function UserBubble(props) {
       await props.onCopy(props.message.id)
       return true
     } catch (err) {
-      UiMethod.showError(t(String(err)))
+      UiMethod.showErrorMessage(t(String(err)))
       return false
     }
   }
 
   const onClickDownload = async () => {
     try {
-      await props.onDownload(props.message.id)
-      return true
+      return await props.onDownload(props.message.id)
     } catch (err) {
-      UiMethod.showError(t(String(err)))
+      UiMethod.showErrorMessage(t(String(err)))
       return false
     }
   }
@@ -44,7 +43,7 @@ export function UserBubble(props) {
     try {
       await props.onSetCollapsed(props.message.id, !props.message.collapsed)
     } catch (err) {
-      UiMethod.showError(t(String(err)))
+      UiMethod.showErrorMessage(t(String(err)))
     }
   }
 
@@ -57,7 +56,7 @@ export function UserBubble(props) {
         props.message.showType === 'prompt' ? 'text' : 'prompt'
       )
     } catch (err) {
-      UiMethod.showError(t(String(err)))
+      UiMethod.showErrorMessage(t(String(err)))
     }
   }
 

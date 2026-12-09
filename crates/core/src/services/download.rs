@@ -9,6 +9,7 @@
 
 use std::io::Write as _;
 use std::path::Path;
+use std::path::PathBuf;
 
 use anyhow::Result;
 
@@ -49,8 +50,8 @@ fn extension(language: &str) -> String {
 /// Writes the text into the user's Downloads directory: the
 /// date-time stamp keeps every download its own file —
 /// `vs-2026-12-08_09-31-15.rs`; a same-second repeat gets the
-/// browser suffix.
-pub(crate) fn text(dir: &Path, language: &str, text: &str) -> Result<()> {
+/// browser suffix. Returns the written path.
+pub(crate) fn text(dir: &Path, language: &str, text: &str) -> Result<PathBuf> {
     std::fs::create_dir_all(dir)?;
     let ext = extension(language);
     let stamp = chrono::Local::now().format("%Y-%m-%d_%H-%M-%S");
@@ -61,5 +62,5 @@ pub(crate) fn text(dir: &Path, language: &str, text: &str) -> Result<()> {
         n += 1;
     }
     std::fs::File::create(&path)?.write_all(text.as_bytes())?;
-    Ok(())
+    Ok(path)
 }

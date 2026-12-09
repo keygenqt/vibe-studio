@@ -110,7 +110,7 @@ export function MainPage() {
               .then(chat => {
                 if (chat?.id) AppNav.open(navigate, AppRoutes.chat(chat.id))
               })
-              .catch(err => UiMethod.showError(String(err)))
+              .catch(err => UiMethod.showErrorMessage(String(err)))
           }}
         />
       }
@@ -133,12 +133,12 @@ export function MainPage() {
                   AppNav.open(navigate, AppRoutes.main())
                 }
               })
-              .catch(err => UiMethod.showError(String(err)))
+              .catch(err => UiMethod.showErrorMessage(String(err)))
           }
           activeChatId={activeChatId}
           onActivateChat={(groupId, chatId) => {
             GroupsChatMethod.selectGroupChat(groupId, chatId).catch(err =>
-              UiMethod.showError(String(err))
+              UiMethod.showErrorMessage(String(err))
             )
             AppNav.open(navigate, AppRoutes.chat(chatId))
           }}

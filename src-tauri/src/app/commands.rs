@@ -76,11 +76,13 @@ pub fn open_html(text: String) -> Result<(), String> {
     studio_core::open_html(&text).map_err(|e| e.to_string())
 }
 
-/// Saves the text in the user's Downloads directory.
+/// Saves the text in the user's Downloads directory; the answer
+/// carries the written path.
 #[tauri::command]
-pub fn download_text(app: AppHandle, language: String, text: String) -> Result<(), String> {
+pub fn download_text(app: AppHandle, language: String, text: String) -> Result<String, String> {
     let dir = app.path().download_dir().map_err(|e| e.to_string())?;
-    studio_core::download_text(&dir, &language, &text).map_err(|e| e.to_string())
+    let path = studio_core::download_text(&dir, &language, &text).map_err(|e| e.to_string())?;
+    Ok(path.to_string_lossy().into_owned())
 }
 
 /// The draft items of the dropped paths: the file list of the send

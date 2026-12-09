@@ -50,6 +50,7 @@ export const enLocalization = {
       t_translate: 'Translate',
       t_attach_link: 'Expand links',
       t_scroll_down: 'Scroll to bottom',
+      t_scroll_up: 'Scroll to top',
       t_scroll_step_up: 'Previous message',
       t_scroll_step_down: 'Next message',
       t_generating: 'Thinking...',
@@ -87,6 +88,7 @@ export const enLocalization = {
       t_think: 'Reasoning',
       t_enabled: 'Enabled',
       t_disabled: 'Disabled',
+      t_saved_file: 'Saved to {{path}}',
     },
     chat_empty: {
       t_empty_chat: 'No chats found',

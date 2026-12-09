@@ -30,7 +30,7 @@ export function GroupsChatPage() {
     items: groupsChat,
     onCommit: ids =>
       GroupsChatMethod.setGroupChatPositions(ids).catch(err => {
-        UiMethod.showError(String(err))
+        UiMethod.showErrorMessage(String(err))
         throw err
       }),
   })

@@ -2,21 +2,21 @@
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
  * TAGS: ['components', 'theme']
- * INFO: The app page frame: the rail and the error toast.
+ * INFO: The app page frame: the rail and the toasts.
  */
 import PropTypes from 'prop-types'
 import { Box } from '@mui/material'
 
 import { RailView } from './elements/RailView'
-import { ErrorSnackbar } from '../components'
-import { UiMethod, useError } from '../../core'
+import { ToastStack } from '../components'
+import { UiMethod, useMessages } from '../../core'
 
 export function BaseLayout(props) {
-  // the shell owns the single error toast: the pages raise it through UiMethod
-  const { error } = useError()
+  // the shell owns the toasts: the pages raise them through UiMethod
+  const { messages } = useMessages()
   return (
     <>
-      <ErrorSnackbar text={error} onClose={() => UiMethod.clearError()} />
+      <ToastStack messages={messages} onClose={text => UiMethod.closeMessage(text)} />
       <Box
         height={1}
         boxSizing={'border-box'}

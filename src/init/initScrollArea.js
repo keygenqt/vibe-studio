@@ -65,6 +65,23 @@ export function scrollToBottom(key, smooth = true) {
   })
 }
 
+// forces the follow area with the key to its top: the follow releases
+// and the memory keeps the free-scroll position for the restore
+export function scrollToTop(key, smooth = true) {
+  watched.forEach(state => {
+    if (state.key !== key) return
+    state.stepEl = null
+    stopGlide(state)
+    setFlight(state, false)
+    setAtBottom(state, false)
+    if (smooth) {
+      state.el.scrollTo({ top: 0, behavior: 'smooth' })
+    } else {
+      state.el.scrollTop = 0
+    }
+  })
+}
+
 // resolves `true` while the key's area sits at the bottom; the
 // callback fires on the flips only
 export function watchBottom(key, cb) {

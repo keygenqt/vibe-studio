@@ -50,6 +50,7 @@ export const ruLocalization = {
       t_translate: 'Перевод',
       t_attach_link: 'Разворачивать ссылки',
       t_scroll_down: 'Прокрутить вниз',
+      t_scroll_up: 'Прокрутить вверх',
       t_scroll_step_up: 'Предыдущее сообщение',
       t_scroll_step_down: 'Следующее сообщение',
       t_generating: 'Думаю...',
@@ -87,6 +88,7 @@ export const ruLocalization = {
       t_think: 'Рассуждения',
       t_enabled: 'Включено',
       t_disabled: 'Выключено',
+      t_saved_file: 'Сохранено: {{path}}',
     },
     chat_empty: {
       t_empty_chat: 'Чаты не найдены',

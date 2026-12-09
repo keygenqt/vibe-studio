@@ -6,6 +6,7 @@
  */
 import * as React from 'react'
 import PropTypes from 'prop-types'
+import { useTranslation } from 'react-i18next'
 import { Box, IconButton, Stack, Typography } from '@mui/material'
 import UnfoldLess from '@mui/icons-material/UnfoldLess'
 import UnfoldMore from '@mui/icons-material/UnfoldMore'
@@ -13,10 +14,12 @@ import ContentCopy from '@mui/icons-material/ContentCopy'
 import SaveAlt from '@mui/icons-material/SaveAlt'
 
 import { CHAT_COLLAPSE_HEIGHT } from '../../../constants'
+import { UiMethod } from '../../../core'
 
 import { MessageActions } from './MessageActions'
 
 export function MessageBubble(props) {
+  const { t } = useTranslation()
   const [copied, setCopied] = React.useState(false)
   const [saved, setSaved] = React.useState(false)
   const timer = React.useRef(null)
@@ -40,13 +43,14 @@ export function MessageBubble(props) {
     })
   }
 
-  // the download mirrors the copy: resolves `true` on success — the
-  // button paints accent for 2 s; the failure lands in the toast
+  // the download mirrors the copy: resolves with the saved path —
+  // the button paints accent for 2 s; the failure lands in the toast
   const onClickDownload = () => {
     if (saved) return
-    props.onDownload().then(result => {
-      if (result !== true) return
+    props.onDownload().then(path => {
+      if (typeof path !== 'string') return
       setSaved(true)
+      UiMethod.showSuccessMessage(t('chat.t_saved_file', { path }))
       savedTimer.current = setTimeout(() => setSaved(false), 2000)
     })
   }
@@ -54,25 +58,25 @@ export function MessageBubble(props) {
   // the tone serves the border and the clamp gradient
   const colorOf = theme => (typeof props.tone === 'function' ? props.tone(theme) : props.tone)
 
-  // the copy button leads the primary row when the view gave a handler
+  // the download button leads the primary row when the view gave a handler
   const primary = [...(props.primary ?? [])]
-  if (props.onCopy) {
-    primary.unshift({
-      key: 'copy',
-      Icon: ContentCopy,
-      size: 14,
-      onClick: onClickCopy,
-      active: copied,
-    })
-  }
-  // the download sits right after the copy
   if (props.onDownload) {
-    primary.splice(props.onCopy ? 1 : 0, 0, {
+    primary.unshift({
       key: 'download',
       Icon: SaveAlt,
       size: 14,
       onClick: onClickDownload,
       active: saved,
+    })
+  }
+  // the copy sits right after the download
+  if (props.onCopy) {
+    primary.splice(props.onDownload ? 1 : 0, 0, {
+      key: 'copy',
+      Icon: ContentCopy,
+      size: 14,
+      onClick: onClickCopy,
+      active: copied,
     })
   }
 
@@ -159,7 +163,7 @@ MessageBubble.propTypes = {
   onToggleCollapse: PropTypes.func,
   // the copy logic of the view: resolves `true` on success
   onCopy: PropTypes.func,
-  // saves the shown view in Downloads; resolves `true` on success
+  // saves the shown view in Downloads; resolves with the written path
   onDownload: PropTypes.func,
   // the action rows: primary before the divider, toggles after
   primary: PropTypes.arrayOf(PropTypes.object),

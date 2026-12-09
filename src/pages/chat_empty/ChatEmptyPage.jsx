@@ -30,7 +30,7 @@ export function ChatEmptyPage() {
       .then(chat => {
         if (chat?.id) AppNav.open(navigate, AppRoutes.chat(chat.id))
       })
-      .catch(err => UiMethod.showError(String(err)))
+      .catch(err => UiMethod.showErrorMessage(String(err)))
   }
 
   return (

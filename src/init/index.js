@@ -4,4 +4,11 @@
  * TAGS: ['components']
  * INFO: The init zone barrel.
  */
-export { initScrollArea, scrollToBottom, watchBottom, glideTop, scrollStep } from './initScrollArea'
+export {
+  initScrollArea,
+  scrollToBottom,
+  scrollToTop,
+  watchBottom,
+  glideTop,
+  scrollStep,
+} from './initScrollArea'

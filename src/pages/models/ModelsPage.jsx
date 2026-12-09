@@ -50,7 +50,7 @@ export function ModelsPage() {
         setPicked(null)
         setSavedOpen(true)
       })
-      .catch(err => UiMethod.showError(String(err)))
+      .catch(err => UiMethod.showErrorMessage(String(err)))
       .finally(() => setIsSubmitting(false))
   }
 

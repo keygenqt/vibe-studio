@@ -39,11 +39,11 @@ export function MessageActions(props) {
   )
   return (
     <Stack direction={'row'} spacing={0.5}>
-      {primary.map(renderItem)}
+      {toggles.map(renderItem)}
       {primary.length > 0 && toggles.length > 0 && (
         <Divider orientation={'vertical'} flexItem sx={{ alignSelf: 'center', height: 16 }} />
       )}
-      {toggles.map(renderItem)}
+      {primary.map(renderItem)}
     </Stack>
   )
 }

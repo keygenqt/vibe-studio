@@ -49,6 +49,7 @@ export const cnLocalization = {
       t_translate: '翻译',
       t_attach_link: '展开链接',
       t_scroll_down: '滚动到底部',
+      t_scroll_up: '滚动到顶部',
       t_scroll_step_up: '上一条消息',
       t_scroll_step_down: '下一条消息',
       t_generating: '思考中...',
@@ -86,6 +87,7 @@ export const cnLocalization = {
       t_think: '推理',
       t_enabled: '开启',
       t_disabled: '关闭',
+      t_saved_file: '已保存到 {{path}}',
     },
     chat_empty: {
       t_empty_chat: '暂无聊天',

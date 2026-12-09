@@ -8,6 +8,7 @@
 //! compress.
 
 use std::path::Path;
+use std::path::PathBuf;
 use std::sync::Arc;
 
 use anyhow::Result;
@@ -433,7 +434,8 @@ pub fn chat_copy_message(store: &Store, chat_id: i32, message_id: i32) -> Result
 /// Saves the shown view of the message in the user's Downloads as a
 /// markdown file — the same resolution as the copy. The UI is not
 /// trusted: the chat must exist and the message must belong to it.
-pub fn chat_download_message(store: &Store, chat_id: i32, message_id: i32, dir: &Path) -> Result<()> {
+/// Returns the written path.
+pub fn chat_download_message(store: &Store, chat_id: i32, message_id: i32, dir: &Path) -> Result<PathBuf> {
     studio_states::get_chat(store, chat_id)?;
     let histories = studio_states::get_chat_histories(store, chat_id)?;
     let message = histories

@@ -60,7 +60,7 @@ function Autosave(props) {
         notificationsUpdates: props.values.notifyUpdates,
       })
         .then(() => ChatMethod.clearAllAttachments())
-        .catch(err => UiMethod.showError(AppUtils.backendMessage(t, err)))
+        .catch(err => UiMethod.showErrorMessage(AppUtils.backendMessage(t, err)))
     }, 500)
     return () => clearTimeout(timer)
   }, [props.values, t])

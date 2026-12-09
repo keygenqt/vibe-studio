@@ -78,7 +78,7 @@ export function SidebarView(props) {
                           group.id,
                           !isCollapsed,
                           Boolean(item?.currentCollapsedChats)
-                        ).catch(err => UiMethod.showError(String(err)))
+                        ).catch(err => UiMethod.showErrorMessage(String(err)))
                     : undefined
                 }
               />
@@ -110,7 +110,7 @@ export function SidebarView(props) {
                       sx={{ borderRadius: 2, px: '8px', py: '4px', minHeight: 40 }}
                       onClick={() =>
                         GroupsChatMethod.setGroupChatView(group.id, isCollapsed, isExpanded).catch(
-                          err => UiMethod.showError(String(err))
+                          err => UiMethod.showErrorMessage(String(err))
                         )
                       }
                     >
@@ -153,7 +153,7 @@ export function SidebarView(props) {
               }
             })
             .catch(err => {
-              UiMethod.showError(String(err))
+              UiMethod.showErrorMessage(String(err))
               setChatToDelete(null)
             })
         }}

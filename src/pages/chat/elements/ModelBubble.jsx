@@ -47,17 +47,16 @@ export function ModelBubble(props) {
       await props.onCopy(message.id)
       return true
     } catch (err) {
-      UiMethod.showError(t(String(err)))
+      UiMethod.showErrorMessage(t(String(err)))
       return false
     }
   }
 
   const onClickDownload = async () => {
     try {
-      await props.onDownload(message.id)
-      return true
+      return await props.onDownload(message.id)
     } catch (err) {
-      UiMethod.showError(t(String(err)))
+      UiMethod.showErrorMessage(t(String(err)))
       return false
     }
   }
@@ -70,7 +69,7 @@ export function ModelBubble(props) {
       await props.onShowType(message.id, next)
       if (next === 'translate') await props.onTranslate(message.id)
     } catch (err) {
-      UiMethod.showError(t(String(err)))
+      UiMethod.showErrorMessage(t(String(err)))
     }
   }
 
@@ -80,7 +79,7 @@ export function ModelBubble(props) {
     try {
       await props.onShowType(message.id, showType === 'summary' ? 'text' : 'summary')
     } catch (err) {
-      UiMethod.showError(t(String(err)))
+      UiMethod.showErrorMessage(t(String(err)))
     }
   }
 
@@ -89,7 +88,7 @@ export function ModelBubble(props) {
     try {
       await props.onShowType(message.id, showType === 'thinking' ? 'text' : 'thinking')
     } catch (err) {
-      UiMethod.showError(t(String(err)))
+      UiMethod.showErrorMessage(t(String(err)))
     }
   }
 
@@ -98,7 +97,7 @@ export function ModelBubble(props) {
     try {
       await props.onShowType(message.id, showType === 'source' ? 'text' : 'source')
     } catch (err) {
-      UiMethod.showError(t(String(err)))
+      UiMethod.showErrorMessage(t(String(err)))
     }
   }
 
@@ -107,7 +106,7 @@ export function ModelBubble(props) {
     try {
       await props.onSetCollapsed(message.id, !message.collapsed)
     } catch (err) {
-      UiMethod.showError(t(String(err)))
+      UiMethod.showErrorMessage(t(String(err)))
     }
   }
 
@@ -121,7 +120,6 @@ export function ModelBubble(props) {
         size: 16,
         onClick: onClickSource,
         active: showType === 'source',
-        divider: true,
       },
     !message.collapsed &&
       message.thinking &&

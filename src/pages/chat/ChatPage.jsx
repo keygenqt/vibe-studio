@@ -30,7 +30,7 @@ import {
 } from '../../core'
 import { CHAT_INPUT_SIZE_MIN } from '../../constants'
 import { AppUtils } from '../../utils'
-import { scrollToBottom, watchBottom } from '../../init'
+import { scrollToBottom, scrollToTop, watchBottom } from '../../init'
 import { useBubbleSteps } from './hooks/useBubbleSteps'
 import { useCacheReset } from './hooks/useCacheReset'
 
@@ -102,7 +102,7 @@ export function ChatPage() {
     ].filter(([, files]) => files.length > 0)
     // the snackbar holds one message: the reason groups share it
     if (groups.length > 0) {
-      UiMethod.showError(
+      UiMethod.showErrorMessage(
         groups.map(([key, files]) => t(key, { files: files.join(', ') })).join(' ')
       )
     }
@@ -118,7 +118,7 @@ export function ChatPage() {
     scrollToBottom(scrollKey)
     // send data
     ChatMethod.sendMessage(cid, draft, translate, expandLinks, chatAttachments)
-      .catch(err => UiMethod.showError(String(err)))
+      .catch(err => UiMethod.showErrorMessage(String(err)))
       .finally(() => setSending(false))
   }
   const stop = () => ChatMethod.cancelSend(cid)
@@ -134,7 +134,7 @@ export function ChatPage() {
     const now = Date.now()
     if (now - (openAt.current.get(attachmentId) ?? 0) < 750) return
     openAt.current.set(attachmentId, now)
-    ChatMethod.openAttachment(attachmentId).catch(err => UiMethod.showError(String(err)))
+    ChatMethod.openAttachment(attachmentId).catch(err => UiMethod.showErrorMessage(String(err)))
   }
   // the translation view shows the stored one, an empty column
   // generates once — the errors surface in the view
@@ -282,6 +282,8 @@ export function ChatPage() {
             onStepDown={stepDown}
             canScrollDown={!atBottom}
             onScrollDown={() => scrollToBottom(scrollKey)}
+            canScrollUp={atBottom}
+            onScrollUp={() => scrollToTop(scrollKey)}
             canRename={(history ?? []).length > 0 && settings.tasksModelLight !== null}
             onRegenerate={() => GroupsChatMethod.chatRegenerateName(cid)}
             onRename={name => GroupsChatMethod.chatRename(cid, name)}

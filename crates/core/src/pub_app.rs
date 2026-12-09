@@ -88,7 +88,8 @@ pub fn open_html(text: &str) -> Result<()> {
 
 /// Saves the text in the user's Downloads directory: the fence
 /// language becomes the extension, an existing name gets a suffix.
-pub fn download_text(dir: &Path, language: &str, text: &str) -> Result<()> {
+/// Returns the written path.
+pub fn download_text(dir: &Path, language: &str, text: &str) -> Result<PathBuf> {
     download::text(dir, language, text)
 }
 

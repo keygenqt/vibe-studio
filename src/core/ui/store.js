@@ -10,7 +10,8 @@ const uiSlice = createSlice({
   name: 'ui',
   initialState: {
     formState: null,
-    error: null,
+    // the toast stack: one toast per text, the stamp restarts on a re-push
+    messages: [],
     quick: [],
   },
   reducers: {
@@ -20,11 +21,18 @@ const uiSlice = createSlice({
     formStateClear: state => {
       state.formState = null
     },
-    errorSet: (state, action) => {
-      state.error = action.payload
+    messagePush: (state, action) => {
+      // one toast per text: the re-push bumps the stamp — the fresh
+      // identity remounts the toast and restarts its timer
+      const existing = state.messages.find(item => item.text === action.payload.text)
+      if (existing) {
+        existing.stamp = Date.now()
+      } else {
+        state.messages.push({ ...action.payload, stamp: Date.now() })
+      }
     },
-    errorClear: state => {
-      state.error = null
+    messageClose: (state, action) => {
+      state.messages = state.messages.filter(item => item.text !== action.payload)
     },
     quickSet: (state, action) => {
       state.quick = action.payload
@@ -32,5 +40,5 @@ const uiSlice = createSlice({
   },
 })
 
-export const { formStateSet, formStateClear, errorSet, errorClear, quickSet } = uiSlice.actions
+export const { formStateSet, formStateClear, messagePush, messageClose, quickSet } = uiSlice.actions
 export default uiSlice.reducer

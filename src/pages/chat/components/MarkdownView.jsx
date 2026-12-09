@@ -6,6 +6,7 @@
  */
 import * as React from 'react'
 import PropTypes from 'prop-types'
+import { useTranslation } from 'react-i18next'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { PrismLight as SyntaxHighlighter } from 'react-syntax-highlighter'
@@ -149,6 +150,7 @@ const REGISTERED = new Set([
 // the download button of the block headers: the snippet lands in
 // the user's Downloads — the green accent marks the fresh save
 function DownloadButtonBase(props) {
+  const { t } = useTranslation()
   const [saved, setSaved] = React.useState(false)
   const timer = React.useRef(null)
   React.useEffect(() => () => timer.current && clearTimeout(timer.current), [])
@@ -157,11 +159,12 @@ function DownloadButtonBase(props) {
   const onClickDownload = () => {
     if (saved) return
     AppMethod.downloadText(props.language, props.code)
-      .then(() => {
+      .then(path => {
         setSaved(true)
+        UiMethod.showSuccessMessage(t('chat.t_saved_file', { path }))
         timer.current = setTimeout(() => setSaved(false), 2000)
       })
-      .catch(err => UiMethod.showError(String(err)))
+      .catch(err => UiMethod.showErrorMessage(String(err)))
   }
 
   return (
@@ -233,21 +236,21 @@ function CodeBlockBase(props) {
           <IconButton size={'small'} onClick={() => glideTop(ref.current, 8)}>
             <VerticalAlignTop sx={{ fontSize: 14, color: 'text.secondary' }} />
           </IconButton>
-          <IconButton size={'small'} onClick={onClickCopy}>
-            <ContentCopy sx={{ fontSize: 14, color: copied ? 'primary.main' : 'text.secondary' }} />
-          </IconButton>
-          <Divider orientation={'vertical'} flexItem sx={{ alignSelf: 'center', height: 16 }} />
-          <DownloadButton language={props.language} code={props.code} />
           {props.language === 'html' && (
             <IconButton
               size={'small'}
               onClick={() =>
-                AppMethod.openHtml(props.code).catch(err => UiMethod.showError(String(err)))
+                AppMethod.openHtml(props.code).catch(err => UiMethod.showErrorMessage(String(err)))
               }
             >
               <OpenInNew sx={{ fontSize: 14, color: 'text.secondary' }} />
             </IconButton>
           )}
+          <Divider orientation={'vertical'} flexItem sx={{ alignSelf: 'center', height: 16 }} />
+          <DownloadButton language={props.language} code={props.code} />
+          <IconButton size={'small'} onClick={onClickCopy}>
+            <ContentCopy sx={{ fontSize: 14, color: copied ? 'primary.main' : 'text.secondary' }} />
+          </IconButton>
         </Stack>
       </Stack>
       <SyntaxHighlighter

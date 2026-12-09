@@ -27,7 +27,7 @@ export function ProvidersPage() {
     items: providers,
     onCommit: ids =>
       ProvidersMethod.setProviderPositions(ids).catch(err => {
-        UiMethod.showError(String(err))
+        UiMethod.showErrorMessage(String(err))
         throw err
       }),
   })

@@ -9,6 +9,7 @@ import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'
 import { Box, Button, CircularProgress, Divider, Stack, Typography } from '@mui/material'
 import ArrowDownward from '@mui/icons-material/ArrowDownward'
+import ArrowUpward from '@mui/icons-material/ArrowUpward'
 import Compress from '@mui/icons-material/Compress'
 import Refresh from '@mui/icons-material/Refresh'
 import VerticalAlignTop from '@mui/icons-material/VerticalAlignTop'
@@ -32,7 +33,7 @@ export function ChatTitleView(props) {
     if (renaming) return
     setRenaming(true)
     Promise.resolve(props.onRegenerate())
-      .catch(err => UiMethod.showError(t(String(err))))
+      .catch(err => UiMethod.showErrorMessage(t(String(err))))
       .finally(() => setRenaming(false))
   }
 
@@ -42,7 +43,7 @@ export function ChatTitleView(props) {
     setRenameOpen(false)
     setRenaming(true)
     Promise.resolve(props.onRename(name))
-      .catch(err => UiMethod.showError(t(String(err))))
+      .catch(err => UiMethod.showErrorMessage(t(String(err))))
       .finally(() => setRenaming(false))
   }
 
@@ -53,7 +54,7 @@ export function ChatTitleView(props) {
     setCompressOpen(false)
     setCompressing(true)
     Promise.resolve(props.onCompress(useTaskModel))
-      .catch(err => UiMethod.showError(t(String(err))))
+      .catch(err => UiMethod.showErrorMessage(t(String(err))))
       .finally(() => setCompressing(false))
   }
 
@@ -90,6 +91,15 @@ export function ChatTitleView(props) {
           )}
         </Stack>
         <Stack direction={'row'} spacing={1} alignItems={'center'}>
+          {props.canScrollUp && (
+            <TooltipIconButton
+              size={'mini'}
+              title={t('chat.t_scroll_up')}
+              onClick={props.onScrollUp}
+            >
+              <ArrowUpward />
+            </TooltipIconButton>
+          )}
           {props.canScrollDown && (
             <TooltipIconButton
               size={'mini'}
@@ -99,7 +109,7 @@ export function ChatTitleView(props) {
               <ArrowDownward />
             </TooltipIconButton>
           )}
-          {props.canScrollDown && (
+          {(props.canScrollDown || props.canScrollUp) && (
             <Divider orientation={'vertical'} flexItem sx={{ alignSelf: 'center', height: 16 }} />
           )}
           <TooltipIconButton
@@ -175,6 +185,10 @@ ChatTitleView.propTypes = {
   canScrollDown: PropTypes.bool,
   // jumps the history to its bottom
   onScrollDown: PropTypes.func,
+  // the history sits at the bottom — the up button shows
+  canScrollUp: PropTypes.bool,
+  // jumps the history to its top
+  onScrollUp: PropTypes.func,
   // the content above/below the viewport — the step shows
   canStepUp: PropTypes.bool,
   canStepDown: PropTypes.bool,

@@ -30,17 +30,16 @@ export function CompressBubble(props) {
       await props.onCopy(message.id)
       return true
     } catch (err) {
-      UiMethod.showError(t(String(err)))
+      UiMethod.showErrorMessage(t(String(err)))
       return false
     }
   }
 
   const onClickDownload = async () => {
     try {
-      await props.onDownload(message.id)
-      return true
+      return await props.onDownload(message.id)
     } catch (err) {
-      UiMethod.showError(t(String(err)))
+      UiMethod.showErrorMessage(t(String(err)))
       return false
     }
   }
@@ -51,7 +50,7 @@ export function CompressBubble(props) {
     try {
       await props.onShowType(message.id, showType === 'thinking' ? 'text' : 'thinking')
     } catch (err) {
-      UiMethod.showError(t(String(err)))
+      UiMethod.showErrorMessage(t(String(err)))
     }
   }
 
@@ -60,7 +59,7 @@ export function CompressBubble(props) {
     try {
       await props.onSetCollapsed(message.id, !message.collapsed)
     } catch (err) {
-      UiMethod.showError(t(String(err)))
+      UiMethod.showErrorMessage(t(String(err)))
     }
   }
 

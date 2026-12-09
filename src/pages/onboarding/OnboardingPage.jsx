@@ -32,7 +32,7 @@ export function OnboardingPage() {
 
   // skip and the last step write the same flag: the walkthrough is over
   const finish = () => {
-    WorkspaceMethod.save({ onboarded: true }).catch(err => UiMethod.showError(String(err)))
+    WorkspaceMethod.save({ onboarded: true }).catch(err => UiMethod.showErrorMessage(String(err)))
   }
 
   const onNext = () => (screen === ONBOARDING_STEPS.length ? finish() : setScreen(screen + 1))

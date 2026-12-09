@@ -174,11 +174,17 @@ pub fn chat_copy_message(store: State<Store>, chat_id: i32, message_id: i32) -> 
 
 /// Saves the shown view of the message in the user's Downloads as a
 /// markdown file — the same resolution as the copy. The state is
-/// untouched: no block event.
+/// untouched: no block event. The answer carries the written path.
 #[tauri::command]
-pub fn chat_download_message(app: AppHandle, store: State<Store>, chat_id: i32, message_id: i32) -> Result<(), String> {
+pub fn chat_download_message(
+    app: AppHandle,
+    store: State<Store>,
+    chat_id: i32,
+    message_id: i32,
+) -> Result<String, String> {
     let dir = app.path().download_dir().map_err(|e| e.to_string())?;
-    studio_core::chat_download_message(&store, chat_id, message_id, &dir).map_err(|e| e.to_string())
+    let path = studio_core::chat_download_message(&store, chat_id, message_id, &dir).map_err(|e| e.to_string())?;
+    Ok(path.to_string_lossy().into_owned())
 }
 
 /// Opens a stored attachment with the desktop's default application:
