@@ -53,6 +53,9 @@ export const LOCALES = LANGUAGES.map(language => language.value)
 // crosses the jump; a zeroed cache after a warm one is the reset too.
 export const CACHE_RESET_JUMP = 10000
 
+// Code copy: how long a copied code block header keeps the gray tint.
+export const CODE_COPY_MS = 60000
+
 // Settings UI defaults: applied to the untouched (null) stored values.
 export const THEME_DEFAULT = 'system'
 export const LOCALE_DEFAULT = LOCALES[0]

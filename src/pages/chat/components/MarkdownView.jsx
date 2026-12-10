@@ -52,6 +52,7 @@ import VerticalAlignTop from '@mui/icons-material/VerticalAlignTop'
 import { UiMethod } from '../../../core'
 import { AppMethod } from '../../../core/app'
 import { glideTop } from '../../../init'
+import { CODE_COPY_MS } from '../../../constants'
 import { AppUtils } from '../../../utils'
 
 // the highlight registry: a language outside it falls back to the
@@ -191,7 +192,11 @@ function CodeBlockBase(props) {
   const ref = React.useRef(null)
   const [copied, setCopied] = React.useState(false)
   const timer = React.useRef(null)
+  // the gray header of the copied block: the window rides the constant
+  const [grayed, setGrayed] = React.useState(false)
+  const grayTimer = React.useRef(null)
   React.useEffect(() => () => timer.current && clearTimeout(timer.current), [])
+  React.useEffect(() => () => grayTimer.current && clearTimeout(grayTimer.current), [])
 
   // resolves silently: a failed copy just skips the accent paint
   const onClickCopy = () => {
@@ -200,6 +205,9 @@ function CodeBlockBase(props) {
       .then(() => {
         setCopied(true)
         timer.current = setTimeout(() => setCopied(false), 2000)
+        setGrayed(true)
+        if (grayTimer.current) clearTimeout(grayTimer.current)
+        grayTimer.current = setTimeout(() => setGrayed(false), CODE_COPY_MS)
       })
       .catch(() => {})
   }
@@ -208,6 +216,7 @@ function CodeBlockBase(props) {
     <Box
       ref={ref}
       component={'figure'}
+      data-copy-gray={grayed ? 'true' : undefined}
       sx={{
         my: 2,
         mx: 0,
@@ -225,7 +234,7 @@ function CodeBlockBase(props) {
           pl: 1.5,
           pr: 0.5,
           py: 0.25,
-          borderBottom: '1px solid',
+          borderBottom: '2px solid',
           borderColor: 'divider',
         }}
       >
@@ -289,7 +298,11 @@ function PlainCodeBlockBase(props) {
   const ref = React.useRef(null)
   const [copied, setCopied] = React.useState(false)
   const timer = React.useRef(null)
+  // the gray header of the copied block: the window rides the constant
+  const [grayed, setGrayed] = React.useState(false)
+  const grayTimer = React.useRef(null)
   React.useEffect(() => () => timer.current && clearTimeout(timer.current), [])
+  React.useEffect(() => () => grayTimer.current && clearTimeout(grayTimer.current), [])
 
   // resolves silently: a failed copy just skips the accent paint
   const onClickCopy = () => {
@@ -298,6 +311,9 @@ function PlainCodeBlockBase(props) {
       .then(() => {
         setCopied(true)
         timer.current = setTimeout(() => setCopied(false), 2000)
+        setGrayed(true)
+        if (grayTimer.current) clearTimeout(grayTimer.current)
+        grayTimer.current = setTimeout(() => setGrayed(false), CODE_COPY_MS)
       })
       .catch(() => {})
   }
@@ -306,6 +322,7 @@ function PlainCodeBlockBase(props) {
     <Box
       ref={ref}
       component={'figure'}
+      data-copy-gray={grayed ? 'true' : undefined}
       sx={{
         my: 2,
         mx: 0,
@@ -323,7 +340,7 @@ function PlainCodeBlockBase(props) {
           pl: 1.5,
           pr: 0.5,
           py: 0.25,
-          borderBottom: '1px solid',
+          borderBottom: '2px solid',
           borderColor: 'divider',
         }}
       >
@@ -336,11 +353,11 @@ function PlainCodeBlockBase(props) {
           <IconButton size={'small'} onClick={() => glideTop(ref.current, 8)}>
             <VerticalAlignTop sx={{ fontSize: 14, color: 'text.secondary' }} />
           </IconButton>
+          <Divider orientation={'vertical'} flexItem sx={{ alignSelf: 'center', height: 16 }} />
+          <DownloadButton language={props.language} code={props.code} />
           <IconButton size={'small'} onClick={onClickCopy}>
             <ContentCopy sx={{ fontSize: 14, color: copied ? 'primary.main' : 'text.secondary' }} />
           </IconButton>
-          <Divider orientation={'vertical'} flexItem sx={{ alignSelf: 'center', height: 16 }} />
-          <DownloadButton language={props.language} code={props.code} />
         </Stack>
       </Stack>
       <Box
@@ -380,7 +397,11 @@ function CsvBlockBase(props) {
   const ref = React.useRef(null)
   const [copied, setCopied] = React.useState(false)
   const timer = React.useRef(null)
+  // the gray header of the copied block: the window rides the constant
+  const [grayed, setGrayed] = React.useState(false)
+  const grayTimer = React.useRef(null)
   React.useEffect(() => () => timer.current && clearTimeout(timer.current), [])
+  React.useEffect(() => () => grayTimer.current && clearTimeout(grayTimer.current), [])
 
   // resolves silently: a failed copy just skips the accent paint
   const onClickCopy = () => {
@@ -389,6 +410,9 @@ function CsvBlockBase(props) {
       .then(() => {
         setCopied(true)
         timer.current = setTimeout(() => setCopied(false), 2000)
+        setGrayed(true)
+        if (grayTimer.current) clearTimeout(grayTimer.current)
+        grayTimer.current = setTimeout(() => setGrayed(false), CODE_COPY_MS)
       })
       .catch(() => {})
   }
@@ -397,6 +421,7 @@ function CsvBlockBase(props) {
     <Box
       ref={ref}
       component={'figure'}
+      data-copy-gray={grayed ? 'true' : undefined}
       sx={{
         my: 2,
         mx: 0,
@@ -414,7 +439,7 @@ function CsvBlockBase(props) {
           pl: 1.5,
           pr: 0.5,
           py: 0.25,
-          borderBottom: '1px solid',
+          borderBottom: '2px solid',
           borderColor: 'divider',
         }}
       >
@@ -425,11 +450,11 @@ function CsvBlockBase(props) {
           <IconButton size={'small'} onClick={() => glideTop(ref.current, 8)}>
             <VerticalAlignTop sx={{ fontSize: 14, color: 'text.secondary' }} />
           </IconButton>
+          <Divider orientation={'vertical'} flexItem sx={{ alignSelf: 'center', height: 16 }} />
+          <DownloadButton language={props.language} code={props.code} />
           <IconButton size={'small'} onClick={onClickCopy}>
             <ContentCopy sx={{ fontSize: 14, color: copied ? 'primary.main' : 'text.secondary' }} />
           </IconButton>
-          <Divider orientation={'vertical'} flexItem sx={{ alignSelf: 'center', height: 16 }} />
-          <DownloadButton language={props.language} code={props.code} />
         </Stack>
       </Stack>
       {/* the wide table scrolls inside the frame, like the markdown one */}
@@ -596,10 +621,18 @@ function MarkdownViewBase(props) {
         // are the only `figure`s, so nth-of-type counts them alone
         '& figure > div:first-of-type': theme => ({
           backgroundColor: alpha(theme.palette.primary.main, 0.08),
+          transition: theme.transitions.create('background-color', {
+            duration: theme.transitions.duration.short,
+          }),
         }),
         '& figure:nth-of-type(even) > div:first-of-type': theme => ({
           backgroundColor: alpha(theme.palette.secondary.main, 0.08),
         }),
+        // the copied block grays its header to the border color for
+        // the window: the attribute selector beats both tints
+        '& figure[data-copy-gray] > div:first-of-type': {
+          backgroundColor: 'transparent',
+        },
         '& img': { maxWidth: 1, borderRadius: 2 },
         // the framed table: a rounded outer border and only the inner
         // separators — the article tables of the site
