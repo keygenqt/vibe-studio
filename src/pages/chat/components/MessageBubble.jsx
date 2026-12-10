@@ -2,83 +2,18 @@
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
  * TAGS: ['components']
- * INFO: The message bubble shell: frame, caption header, collapse clamp and copy accent.
+ * INFO: The message bubble shell: frame, caption header, collapse clamp and the action slot.
  */
-import * as React from 'react'
 import PropTypes from 'prop-types'
-import { useTranslation } from 'react-i18next'
 import { Box, IconButton, Stack, Typography } from '@mui/material'
 import UnfoldLess from '@mui/icons-material/UnfoldLess'
 import UnfoldMore from '@mui/icons-material/UnfoldMore'
-import ContentCopy from '@mui/icons-material/ContentCopy'
-import SaveAlt from '@mui/icons-material/SaveAlt'
 
 import { CHAT_COLLAPSE_HEIGHT } from '../../../constants'
-import { UiMethod } from '../../../core'
-
-import { MessageActions } from './MessageActions'
 
 export function MessageBubble(props) {
-  const { t } = useTranslation()
-  const [copied, setCopied] = React.useState(false)
-  const [saved, setSaved] = React.useState(false)
-  const timer = React.useRef(null)
-  const savedTimer = React.useRef(null)
-  React.useEffect(
-    () => () => {
-      timer.current && clearTimeout(timer.current)
-      savedTimer.current && clearTimeout(savedTimer.current)
-    },
-    []
-  )
-
-  // the copy handler resolves `true` on success — the button paints
-  // accent for 2 s
-  const onClickCopy = () => {
-    if (copied) return
-    props.onCopy().then(result => {
-      if (result !== true) return
-      setCopied(true)
-      timer.current = setTimeout(() => setCopied(false), 2000)
-    })
-  }
-
-  // the download mirrors the copy: resolves with the saved path —
-  // the button paints accent for 2 s; the failure lands in the toast
-  const onClickDownload = () => {
-    if (saved) return
-    props.onDownload().then(path => {
-      if (typeof path !== 'string') return
-      setSaved(true)
-      UiMethod.showSuccessMessage(t('chat.t_saved_file', { path }))
-      savedTimer.current = setTimeout(() => setSaved(false), 2000)
-    })
-  }
-
   // the tone serves the border and the clamp gradient
   const colorOf = theme => (typeof props.tone === 'function' ? props.tone(theme) : props.tone)
-
-  // the download button leads the primary row when the view gave a handler
-  const primary = [...(props.primary ?? [])]
-  if (props.onDownload) {
-    primary.unshift({
-      key: 'download',
-      Icon: SaveAlt,
-      size: 14,
-      onClick: onClickDownload,
-      active: saved,
-    })
-  }
-  // the copy sits right after the download
-  if (props.onCopy) {
-    primary.splice(props.onDownload ? 1 : 0, 0, {
-      key: 'copy',
-      Icon: ContentCopy,
-      size: 14,
-      onClick: onClickCopy,
-      active: copied,
-    })
-  }
 
   return (
     <Stack spacing={1} data-bubble>
@@ -123,7 +58,7 @@ export function MessageBubble(props) {
               {props.caption}
             </Typography>
           </Stack>
-          <MessageActions primary={primary} toggles={props.toggles} />
+          {props.actions}
         </Stack>
         <Box
           onClick={props.collapsed ? props.onToggleCollapse : undefined}
@@ -161,12 +96,7 @@ MessageBubble.propTypes = {
   collapsed: PropTypes.bool,
   // undefined hides the collapse button and the clamp click
   onToggleCollapse: PropTypes.func,
-  // the copy logic of the view: resolves `true` on success
-  onCopy: PropTypes.func,
-  // saves the shown view in Downloads; resolves with the written path
-  onDownload: PropTypes.func,
-  // the action rows: primary before the divider, toggles after
-  primary: PropTypes.arrayOf(PropTypes.object),
-  toggles: PropTypes.arrayOf(PropTypes.object),
+  // the assembled action bar: a MessageActions element from the view
+  actions: PropTypes.element,
   children: PropTypes.node,
 }

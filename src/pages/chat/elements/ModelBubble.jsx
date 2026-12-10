@@ -9,14 +9,9 @@ import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'
 import { Divider, Typography } from '@mui/material'
 import { useTheme } from '@mui/material/styles'
-import DeleteOutline from '@mui/icons-material/DeleteOutline'
-import Psychology from '@mui/icons-material/Psychology'
-import AutoAwesome from '@mui/icons-material/AutoAwesome'
-import Translate from '@mui/icons-material/Translate'
-import Code from '@mui/icons-material/Code'
 
 import { DeferredMarkdown } from './DeferredMarkdown'
-import { MessageBubble } from '../components'
+import { MessageActions, MessageBubble } from '../components'
 import { UiMethod } from '../../../core'
 import { AppUtils } from '../../../utils'
 import { useThinkingPreview } from '../hooks/useThinkingPreview'
@@ -110,46 +105,6 @@ export function ModelBubble(props) {
     }
   }
 
-  // the toggle row: each entry carries its own availability gate
-  const toggles = [
-    !message.collapsed &&
-      isFinal &&
-      props.onShowType && {
-        key: 'source',
-        Icon: Code,
-        size: 16,
-        onClick: onClickSource,
-        active: showType === 'source',
-      },
-    !message.collapsed &&
-      message.thinking &&
-      props.onShowType && {
-        key: 'thinking',
-        Icon: Psychology,
-        onClick: onClickThinking,
-        active: showType === 'thinking',
-      },
-    !message.collapsed &&
-      isFinal &&
-      props.canSummarize && {
-        key: 'summary',
-        Icon: AutoAwesome,
-        size: 16,
-        onClick: onClickSummary,
-        active: showType === 'summary',
-      },
-    !message.collapsed &&
-      isFinal &&
-      props.onTranslate &&
-      props.onShowType && {
-        key: 'translate',
-        Icon: Translate,
-        size: 16,
-        onClick: onClickTranslate,
-        active: showType === 'translate',
-      },
-  ].filter(Boolean)
-
   // the live preview: the last complete sentence of the growing
   // thoughts, at most one change per second — the full reasoning
   // stays on the toggle
@@ -168,10 +123,29 @@ export function ModelBubble(props) {
       captionColor={isError ? 'error.main' : undefined}
       collapsed={message.collapsed}
       onToggleCollapse={isFinal && props.onSetCollapsed ? onClickCollapse : undefined}
-      onCopy={!isProgress && message.text ? onClickCopy : undefined}
-      onDownload={!isProgress && message.text ? onClickDownload : undefined}
-      primary={!isProgress ? [{ key: 'delete', Icon: DeleteOutline, onClick: props.onDelete }] : []}
-      toggles={toggles}
+      actions={
+        <MessageActions
+          onSource={!message.collapsed && isFinal && props.onShowType ? onClickSource : undefined}
+          sourceActive={showType === 'source'}
+          onThinking={
+            !message.collapsed && message.thinking && props.onShowType ? onClickThinking : undefined
+          }
+          thinkingActive={showType === 'thinking'}
+          onSummary={
+            !message.collapsed && isFinal && props.canSummarize ? onClickSummary : undefined
+          }
+          summaryActive={showType === 'summary'}
+          onTranslate={
+            !message.collapsed && isFinal && props.onTranslate && props.onShowType
+              ? onClickTranslate
+              : undefined
+          }
+          translateActive={showType === 'translate'}
+          onCopy={!isProgress && message.text ? onClickCopy : undefined}
+          onDownload={!isProgress && message.text ? onClickDownload : undefined}
+          onDelete={!isProgress ? props.onDelete : undefined}
+        />
+      }
     >
       {isError ? (
         <Typography variant={'body2'} color={'text.primary'}>

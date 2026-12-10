@@ -7,10 +7,8 @@
 import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'
 import { Typography } from '@mui/material'
-import DeleteOutline from '@mui/icons-material/DeleteOutline'
-import Psychology from '@mui/icons-material/Psychology'
 
-import { MessageBubble } from '../components'
+import { MessageActions, MessageBubble } from '../components'
 import { UiMethod } from '../../../core'
 import { useThinkingPreview } from '../hooks/useThinkingPreview'
 
@@ -77,20 +75,16 @@ export function CompressBubble(props) {
       caption={caption}
       collapsed={message.collapsed}
       onToggleCollapse={!isProgress && props.onSetCollapsed ? onClickCollapse : undefined}
-      onCopy={!isProgress && message.text ? onClickCopy : undefined}
-      onDownload={!isProgress && message.text ? onClickDownload : undefined}
-      primary={!isProgress ? [{ key: 'delete', Icon: DeleteOutline, onClick: props.onDelete }] : []}
-      toggles={
-        !message.collapsed && message.thinking && props.onShowType
-          ? [
-              {
-                key: 'thinking',
-                Icon: Psychology,
-                onClick: onClickThinking,
-                active: showType === 'thinking',
-              },
-            ]
-          : []
+      actions={
+        <MessageActions
+          onThinking={
+            !message.collapsed && message.thinking && props.onShowType ? onClickThinking : undefined
+          }
+          thinkingActive={showType === 'thinking'}
+          onCopy={!isProgress && message.text ? onClickCopy : undefined}
+          onDownload={!isProgress && message.text ? onClickDownload : undefined}
+          onDelete={!isProgress ? props.onDelete : undefined}
+        />
       }
     >
       {showType === 'thinking' && !message.collapsed ? (

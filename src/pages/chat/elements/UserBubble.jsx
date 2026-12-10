@@ -7,11 +7,8 @@
 import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'
 import { Stack, Typography } from '@mui/material'
-import Refresh from '@mui/icons-material/Refresh'
-import DeleteOutline from '@mui/icons-material/DeleteOutline'
-import DataObject from '@mui/icons-material/DataObject'
 
-import { AttachmentChip, MessageBubble } from '../components'
+import { AttachmentChip, MessageActions, MessageBubble } from '../components'
 import { UiMethod } from '../../../core'
 import { AppUtils } from '../../../utils'
 
@@ -66,22 +63,16 @@ export function UserBubble(props) {
       caption={[props.message.author, props.message.time].join(' · ')}
       collapsed={props.message.collapsed}
       onToggleCollapse={props.onSetCollapsed ? onClickCollapse : undefined}
-      onCopy={onClickCopy}
-      onDownload={onClickDownload}
-      primary={[
-        { key: 'delete', Icon: DeleteOutline, onClick: props.onDelete, divider: true },
-        { key: 'refresh', Icon: Refresh, onClick: props.onRefresh },
-      ]}
-      toggles={[
-        !props.message.collapsed &&
-          props.onShowType && {
-            key: 'prompt',
-            Icon: DataObject,
-            size: 16,
-            onClick: onClickPrompt,
-            active: props.message.showType === 'prompt',
-          },
-      ].filter(Boolean)}
+      actions={
+        <MessageActions
+          onPrompt={!props.message.collapsed && props.onShowType ? onClickPrompt : undefined}
+          promptActive={props.message.showType === 'prompt'}
+          onCopy={onClickCopy}
+          onDownload={onClickDownload}
+          onDelete={props.onDelete}
+          onRefresh={props.onRefresh}
+        />
+      }
     >
       {props.message.showType === 'prompt' ? (
         <Typography
