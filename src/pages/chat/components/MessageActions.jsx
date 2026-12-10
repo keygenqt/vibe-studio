@@ -84,6 +84,12 @@ export function MessageActions(props) {
 
   return (
     <Stack direction={'row'} spacing={0.5}>
+      {props.onRefresh && (
+        <>
+          <ActionButton Icon={Refresh} onClick={props.onRefresh} />
+          <Divider orientation={'vertical'} flexItem sx={{ alignSelf: 'center', height: 16 }} />
+        </>
+      )}
       {props.onSource && (
         <ActionButton Icon={Code} size={16} onClick={props.onSource} active={props.sourceActive} />
       )}
@@ -124,10 +130,6 @@ export function MessageActions(props) {
         <ActionButton Icon={ContentCopy} size={14} onClick={onClickCopy} active={copied} />
       )}
       {props.onDelete && <ActionButton Icon={DeleteOutline} onClick={props.onDelete} />}
-      {props.onDelete && props.onRefresh && (
-        <Divider orientation={'vertical'} flexItem sx={{ alignSelf: 'center', height: 16 }} />
-      )}
-      {props.onRefresh && <ActionButton Icon={Refresh} onClick={props.onRefresh} />}
     </Stack>
   )
 }
