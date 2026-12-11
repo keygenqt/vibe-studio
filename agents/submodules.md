@@ -16,3 +16,12 @@ External repositories connected as git submodules: build-time dependencies outsi
   capability matrix, prompt calls with streaming, usage stats.
 - Development of the library happens in its own repository: changes are
   pushed there first, then the pin moves here.
+
+## spotpath
+
+- File lookup by partial path via OS indexes: the system index first,
+  the parallel walk as the fallback stage.
+- What the app takes from it: the on-disk status of a code block path —
+  an existing file, a vacant slot, not found.
+- Development of the library happens in its own repository: changes are
+  pushed there first, then the pin moves here.

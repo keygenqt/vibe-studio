@@ -12,6 +12,7 @@ use tauri::ipc::Channel;
 use studio_core::ChatStreamEvent;
 use studio_core::Store;
 
+use super::data::block_action::BlockAction;
 use super::data::chat_attachment_input::ChatAttachmentInput;
 use super::data::chat_history_data::ChatHistoryData;
 use super::data::chat_show_type::ChatShowType;
@@ -193,6 +194,22 @@ pub fn chat_download_message(
 #[tauri::command]
 pub fn chat_open_attachment(store: State<Store>, attachment_id: i32) -> Result<(), String> {
     studio_core::chat_open_attachment(&store, attachment_id).map_err(|e| e.to_string())
+}
+
+/// Applies a clicked code block on the Rust side: create writes the
+/// block content as a new file, replace splices the old block's
+/// region in the file. The derived meta is the frozen plan, the disk
+/// is revalidated at the click. The state is untouched: no block
+/// event. The answer carries the written path.
+#[tauri::command]
+pub fn chat_emit_meta_action(
+    store: State<Store>,
+    chat_id: i32,
+    message_id: i32,
+    code_id: i32,
+    action: BlockAction,
+) -> Result<String, String> {
+    studio_core::chat_emit_meta_action(&store, chat_id, message_id, code_id, action.into()).map_err(|e| e.to_string())
 }
 
 /// Resends the user's message: everything below it is deleted and

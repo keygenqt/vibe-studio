@@ -45,6 +45,9 @@ export const ChatTauri = {
   downloadMessage: async function (chatId, messageId) {
     return invoke('chat_download_message', { chatId, messageId })
   },
+  emitMetaAction: async function (chatId, messageId, codeId, action) {
+    return invoke('chat_emit_meta_action', { chatId, messageId, codeId, action })
+  },
   openAttachment: async function (attachmentId) {
     return invoke('chat_open_attachment', { attachmentId })
   },

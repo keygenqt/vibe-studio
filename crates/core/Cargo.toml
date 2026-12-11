@@ -11,6 +11,9 @@ path = "src/lib.rs"
 [dependencies]
 studio-states = { path = "../states" }
 studio-cluster = { path = "../cluster" }
+# @todo
+spotpath = { path = "../../submodules/spotpath" }
+# spotpath = { path = "../../../spotpath" }
 log.workspace = true
 dark-light = "3"
 serde.workspace = true

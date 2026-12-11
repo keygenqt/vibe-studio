@@ -7,6 +7,7 @@
 //!
 //! # Submodules
 //!
+//! - `block_action` — `BlockAction`: the code block action wire type.
 //! - `chat_attachment_data` — `ChatAttachmentData`: the attachment
 //!   metadata wire type.
 //! - `chat_attachment_input` — `ChatAttachmentInput`: the attachment
@@ -22,6 +23,7 @@
 //! - `stream_chunk` — `StreamChunk` and `StreamChunkKind`: a live
 //!   stream delta of the command channel.
 
+pub(crate) mod block_action;
 pub(crate) mod chat_attachment_data;
 pub(crate) mod chat_attachment_input;
 pub(crate) mod chat_history_data;

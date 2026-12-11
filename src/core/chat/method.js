@@ -187,6 +187,9 @@ export const ChatMethod = {
   downloadMessage: function (chatId, messageId) {
     return ChatTauri.downloadMessage(chatId, messageId)
   },
+  emitMetaAction: function (chatId, messageId, codeId, action) {
+    return ChatTauri.emitMetaAction(chatId, messageId, codeId, action)
+  },
   openAttachment: function (attachmentId) {
     return ChatTauri.openAttachment(attachmentId)
   },

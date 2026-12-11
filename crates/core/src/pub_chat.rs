@@ -28,6 +28,7 @@ use crate::defaults::models;
 use crate::services::attachment;
 use crate::services::clipboard;
 use crate::services::download;
+use crate::services::meta;
 use crate::services::opener;
 use crate::services::stream;
 use crate::services::tokens;
@@ -508,13 +509,17 @@ async fn chat_send_stream(
         })
         .collect::<Result<Vec<_>>>()?;
 
-    let system = [Some(model.system_prompt.as_str()), group.system_prompt.as_deref()]
-        .into_iter()
-        .flatten()
-        .map(str::trim)
-        .filter(|prompt| !prompt.is_empty())
-        .collect::<Vec<_>>()
-        .join("\n\n");
+    let system = [
+        Some(model.system_prompt.as_str()),
+        group.system_prompt.as_deref(),
+        Some(meta::CODE_BLOCK_PROMPT),
+    ]
+    .into_iter()
+    .flatten()
+    .map(str::trim)
+    .filter(|prompt| !prompt.is_empty())
+    .collect::<Vec<_>>()
+    .join("\n\n");
 
     // the full user prompt in the log: the shell-side inspection of
     // what the model receives — no truncation, the files ride inline
@@ -636,6 +641,7 @@ async fn chat_send_stream(
                 answer_id,
                 &text_acc,
                 thinking,
+                None,
                 ChatStatus::Progress,
                 None,
                 None,
@@ -663,11 +669,19 @@ async fn chat_send_stream(
         }
     };
     let tokens_gen_ms = gen_start.map(|start| start.elapsed().as_millis() as i32);
+    // the derived meta only for real answers: an error text is not a
+    // plan of edits
+    let text_meta = if status == ChatStatus::Error {
+        None
+    } else {
+        meta::create_meta(&final_text)
+    };
     studio_states::update_chat_history(
         store,
         answer_id,
         &final_text,
         final_thinking.as_deref(),
+        text_meta.as_deref(),
         status,
         stats
             .as_ref()
@@ -707,6 +721,30 @@ pub fn chat_cancel_send(store: &Store, chat_id: i32) -> Result<()> {
     let provider = studio_states::get_provider(store, model.provider_id)?;
     tokens::cancel_stream_token(&(provider.provider, model.name));
     Ok(())
+}
+
+/// Applies a clicked code block of the message: the derived meta is
+/// the frozen plan, the disk is revalidated at the click. Returns
+/// the written path; the state is untouched — no block event. The UI
+/// is not trusted: the chat and the message must exist, the derived
+/// text must carry the meta.
+pub fn chat_emit_meta_action(
+    store: &Store,
+    chat_id: i32,
+    message_id: i32,
+    code_id: i32,
+    action: meta::BlockAction,
+) -> Result<String> {
+    studio_states::get_chat(store, chat_id)?;
+    let histories = studio_states::get_chat_histories(store, chat_id)?;
+    let message = histories
+        .iter()
+        .find(|message| message.id == Some(message_id))
+        .ok_or_else(|| anyhow::anyhow!("Unknown message."))?;
+    let Some(meta_text) = message.text_meta.as_deref() else {
+        anyhow::bail!("The block has no apply action.");
+    };
+    meta::emit_meta_action(meta_text, code_id, action)
 }
 
 /// Translates the model answer with the translation task model. A
@@ -1083,6 +1121,7 @@ pub async fn chat_compress_message(
                 attempt_id,
                 &text_acc,
                 thinking,
+                None,
                 ChatStatus::Progress,
                 None,
                 None,

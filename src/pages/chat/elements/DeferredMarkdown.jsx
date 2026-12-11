@@ -51,7 +51,12 @@ function DeferredMarkdownBase(props) {
   return (
     <Box ref={ref} sx={{ minWidth: 0 }}>
       {visible ? (
-        <MarkdownView text={props.text} fontSize={props.fontSize} />
+        <MarkdownView
+          text={props.text}
+          fontSize={props.fontSize}
+          chatId={props.chatId}
+          messageId={props.messageId}
+        />
       ) : (
         <Typography
           variant={'body2'}
@@ -72,6 +77,9 @@ DeferredMarkdownBase.propTypes = {
   fontSize: PropTypes.number.isRequired,
   // render markdown without waiting for the viewport — the visible tail
   immediate: PropTypes.bool,
+  // the chat and message ids: transit to the markdown for the code block apply
+  chatId: PropTypes.number,
+  messageId: PropTypes.number,
 }
 
 // the memo: the finished messages skip the stream ticks — only the

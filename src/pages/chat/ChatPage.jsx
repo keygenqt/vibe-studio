@@ -242,6 +242,7 @@ export function ChatPage() {
         message={view}
         fontSize={fontSize}
         immediate={immediate}
+        chatId={cid}
         translation={
           translateStream && translateStream.messageId === message.id
             ? translateStream.text

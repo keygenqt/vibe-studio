@@ -299,6 +299,11 @@ export const cnLocalization = {
     'Attachment limit must be between 1 and 2000.': '附件限制必须在 1 到 2000 之间。',
     'Attachments total limit must not be below the attachment limit.':
       '附件总限制不能低于单个文件的限制。',
+    'Unknown code block.': '未知的代码块。',
+    'The block has no apply action.': '该代码块没有可执行的操作。',
+    'The action does not match the block.': '操作与代码块不匹配。',
+    'The file has changed since the answer.': '文件在回答生成后发生了变化。',
+    'The file already exists.': '文件已存在。',
 
     // -- chats
     // fabrics

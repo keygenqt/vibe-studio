@@ -37,6 +37,9 @@ pub struct ChatHistoryData {
     pub translate: Option<String>,
     /// The brief summary of the text; `None` = not generated yet.
     pub summary: Option<String>,
+    /// The derived markdown with the code block meta injected — the
+    /// cache of the final write; `None` = the raw text renders.
+    pub text_meta: Option<String>,
     /// The file attachments of a user message; the metadata only.
     pub attachments: Vec<ChatAttachmentData>,
     /// The expanded prompt of a user message — the text with the
@@ -79,6 +82,7 @@ impl From<studio_core::ChatHistoryData> for ChatHistoryData {
             thinking: data.thinking,
             translate: data.translate,
             summary: data.summary,
+            text_meta: data.text_meta,
             attachments: data
                 .attachments
                 .into_iter()

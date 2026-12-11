@@ -299,6 +299,11 @@ export const ruLocalization = {
     'Invalid image data.': 'Некорректные данные изображения.',
     'Model does not support images.': 'Модель не поддерживает изображения.',
     'Attachments are too large.': 'Слишком большой объём вложений.',
+    'Unknown code block.': 'Неизвестный блок кода.',
+    'The block has no apply action.': 'У блока нет действия.',
+    'The action does not match the block.': 'Действие не соответствует блоку.',
+    'The file has changed since the answer.': 'Файл изменился с момента ответа.',
+    'The file already exists.': 'Файл уже существует.',
 
     // -- chats
     // fabrics

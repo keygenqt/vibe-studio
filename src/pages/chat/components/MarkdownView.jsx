@@ -45,11 +45,13 @@ import zig from 'react-syntax-highlighter/dist/esm/languages/prism/zig'
 import { Box, Divider, IconButton, Stack, Typography } from '@mui/material'
 import { useTheme, alpha } from '@mui/material/styles'
 import ContentCopy from '@mui/icons-material/ContentCopy'
+import FindReplace from '@mui/icons-material/FindReplace'
+import NoteAdd from '@mui/icons-material/NoteAdd'
 import SaveAlt from '@mui/icons-material/SaveAlt'
 import OpenInNew from '@mui/icons-material/OpenInNew'
 import VerticalAlignTop from '@mui/icons-material/VerticalAlignTop'
 
-import { UiMethod } from '../../../core'
+import { ChatMethod, UiMethod } from '../../../core'
 import { AppMethod } from '../../../core/app'
 import { glideTop } from '../../../init'
 import { CODE_COPY_MS } from '../../../constants'
@@ -185,8 +187,55 @@ DownloadButtonBase.propTypes = {
 // growing one re-renders
 const DownloadButton = React.memo(DownloadButtonBase)
 
-// the highlighted code block: the language caption and the copy in
-// the header, the prism colors over the theme mode
+// the apply button of a meta block: an icon button beside the other
+// header actions — the icon by the feature type; the click writes on
+// the Rust side — the toast carries the written path, the failure
+// the snackbar
+function ApplyButtonBase(props) {
+  const { t } = useTranslation()
+  const [busy, setBusy] = React.useState(false)
+  const feature = props.meta?.features?.[0]
+  // no meta, no ids — no button: the translation view stays clean
+  if (!feature || props.chatId == null || props.messageId == null) return null
+  const isCreate = feature.type === 'create'
+  const onClick = () => {
+    if (busy) return
+    setBusy(true)
+    ChatMethod.emitMetaAction(
+      props.chatId,
+      props.messageId,
+      props.meta.codeId,
+      isCreate ? 'create' : 'replace'
+    )
+      .then(path => UiMethod.showSuccessMessage(t('chat.t_saved_file', { path })))
+      .catch(err => UiMethod.showErrorMessage(t(String(err))))
+      .finally(() => setBusy(false))
+  }
+  return (
+    <IconButton size={'small'} disabled={busy} onClick={onClick}>
+      {isCreate ? (
+        <NoteAdd sx={{ fontSize: 14, color: 'text.secondary' }} />
+      ) : (
+        <FindReplace sx={{ fontSize: 14, color: 'text.secondary' }} />
+      )}
+    </IconButton>
+  )
+}
+
+ApplyButtonBase.propTypes = {
+  // the meta of the fence: codeId and the single feature
+  meta: PropTypes.object,
+  // the ids for the command; undefined hides the button
+  chatId: PropTypes.number,
+  messageId: PropTypes.number,
+}
+
+// the memo: the meta is frozen in the text — the identity holds until
+// the history reload
+const ApplyButton = React.memo(ApplyButtonBase)
+
+// the highlighted code block: the caption and the copy in the
+// header, the prism colors over the theme mode
 function CodeBlockBase(props) {
   const theme = useTheme()
   const ref = React.useRef(null)
@@ -238,8 +287,13 @@ function CodeBlockBase(props) {
           borderColor: 'divider',
         }}
       >
-        <Typography variant={'caption'} color={'text.primary'}>
-          {props.language}
+        <Typography
+          variant={'caption'}
+          noWrap
+          color={'text.primary'}
+          sx={{ minWidth: 40, flex: 1 }}
+        >
+          {props.metaPath ?? props.language}
         </Typography>
         <Stack direction={'row'} spacing={0.5} alignItems={'center'}>
           <IconButton size={'small'} onClick={() => glideTop(ref.current, 8)}>
@@ -256,6 +310,7 @@ function CodeBlockBase(props) {
             </IconButton>
           )}
           <Divider orientation={'vertical'} flexItem sx={{ alignSelf: 'center', height: 16 }} />
+          <ApplyButton meta={props.meta} chatId={props.chatId} messageId={props.messageId} />
           <DownloadButton language={props.language} code={props.code} />
           <IconButton size={'small'} onClick={onClickCopy}>
             <ContentCopy sx={{ fontSize: 14, color: copied ? 'primary.main' : 'text.secondary' }} />
@@ -285,6 +340,12 @@ CodeBlockBase.propTypes = {
   code: PropTypes.string.isRequired,
   style: PropTypes.object.isRequired,
   fontSize: PropTypes.number.isRequired,
+  // the meta of the fence; undefined = a plain block
+  meta: PropTypes.object,
+  // the model-declared path for the caption
+  metaPath: PropTypes.string,
+  chatId: PropTypes.number,
+  messageId: PropTypes.number,
 }
 
 // the memo: the finished blocks of a growing answer keep their
@@ -344,9 +405,14 @@ function PlainCodeBlockBase(props) {
           borderColor: 'divider',
         }}
       >
-        {props.language && (
-          <Typography variant={'caption'} color={'text.primary'}>
-            {props.language}
+        {(props.metaPath ?? props.language) && (
+          <Typography
+            variant={'caption'}
+            noWrap
+            color={'text.primary'}
+            sx={{ minWidth: 40, flex: 1 }}
+          >
+            {props.metaPath ?? props.language}
           </Typography>
         )}
         <Stack direction={'row'} spacing={0.5} alignItems={'center'} sx={{ ml: 'auto' }}>
@@ -354,6 +420,7 @@ function PlainCodeBlockBase(props) {
             <VerticalAlignTop sx={{ fontSize: 14, color: 'text.secondary' }} />
           </IconButton>
           <Divider orientation={'vertical'} flexItem sx={{ alignSelf: 'center', height: 16 }} />
+          <ApplyButton meta={props.meta} chatId={props.chatId} messageId={props.messageId} />
           <DownloadButton language={props.language} code={props.code} />
           <IconButton size={'small'} onClick={onClickCopy}>
             <ContentCopy sx={{ fontSize: 14, color: copied ? 'primary.main' : 'text.secondary' }} />
@@ -385,11 +452,66 @@ PlainCodeBlockBase.propTypes = {
   language: PropTypes.string.isRequired,
   code: PropTypes.string.isRequired,
   fontSize: PropTypes.number.isRequired,
+  // the meta of the fence; undefined = a plain block
+  meta: PropTypes.object,
+  // the model-declared path for the caption
+  metaPath: PropTypes.string,
+  chatId: PropTypes.number,
+  messageId: PropTypes.number,
 }
 
 // the memo: the finished blocks skip the stream ticks — only the
 // growing one re-renders
 const PlainCodeBlock = React.memo(PlainCodeBlockBase)
+
+// the info string rides the hast `code` element: react-markdown drops
+// the info tail from the className by default — the plugin copies the
+// whole raw info into `data-info` and the pre handler parses it
+function remarkInfo() {
+  const visit = node => {
+    if (!node || typeof node !== 'object') return
+    if (node.type === 'code') {
+      // the mdast splits the info: `lang` is the first word, `meta`
+      // the tail — the header wants both, joined back
+      const info = [node.lang, node.meta].filter(Boolean).join(' ')
+      node.data = { ...node.data, hProperties: { 'data-info': info } }
+    }
+    for (const key of ['children']) {
+      const child = node[key]
+      if (Array.isArray(child)) child.forEach(visit)
+    }
+  }
+  return tree => visit(tree)
+}
+
+// the parsed info string of one fence: the first word is the
+// language, the rest are the KV tokens — the path shows in the
+// caption, the meta carries the button
+function parseInfo(info) {
+  const tokens = (info ?? '').trim().split(/\s+/).filter(Boolean)
+  // the first token is the language only when it is not a KV pair —
+  // the model may omit the language altogether
+  const lang = tokens.length > 0 && !tokens[0].includes('=') ? tokens[0] : ''
+  const kv = {}
+  tokens.slice(1).forEach(token => {
+    const eq = token.indexOf('=')
+    if (eq > 0) kv[token.slice(0, eq)] = token.slice(eq + 1)
+  })
+  const unquote = value => {
+    const quoted =
+      value.length >= 2 &&
+      ((value.startsWith('"') && value.endsWith('"')) ||
+        (value.startsWith("'") && value.endsWith("'")))
+    return quoted ? value.slice(1, -1) : value
+  }
+  let meta = null
+  try {
+    meta = kv.meta ? JSON.parse(unquote(kv.meta)) : null
+  } catch {
+    meta = null
+  }
+  return { lang, path: kv.path ? unquote(kv.path) : null, meta }
+}
 
 // the csv block: the same header as the code blocks, the rows as a
 // table — the first row paints as the header
@@ -443,14 +565,20 @@ function CsvBlockBase(props) {
           borderColor: 'divider',
         }}
       >
-        <Typography variant={'caption'} color={'text.primary'}>
-          {props.language}
+        <Typography
+          variant={'caption'}
+          noWrap
+          color={'text.primary'}
+          sx={{ minWidth: 40, flex: 1 }}
+        >
+          {props.metaPath ?? props.language}
         </Typography>
         <Stack direction={'row'} spacing={0.5} alignItems={'center'}>
           <IconButton size={'small'} onClick={() => glideTop(ref.current, 8)}>
             <VerticalAlignTop sx={{ fontSize: 14, color: 'text.secondary' }} />
           </IconButton>
           <Divider orientation={'vertical'} flexItem sx={{ alignSelf: 'center', height: 16 }} />
+          <ApplyButton meta={props.meta} chatId={props.chatId} messageId={props.messageId} />
           <DownloadButton language={props.language} code={props.code} />
           <IconButton size={'small'} onClick={onClickCopy}>
             <ContentCopy sx={{ fontSize: 14, color: copied ? 'primary.main' : 'text.secondary' }} />
@@ -487,6 +615,12 @@ CsvBlockBase.propTypes = {
   // the raw csv: the copy button sends it as is
   code: PropTypes.string.isRequired,
   rows: PropTypes.arrayOf(PropTypes.arrayOf(PropTypes.string)).isRequired,
+  // the meta of the fence; undefined = a plain block
+  meta: PropTypes.object,
+  // the model-declared path for the caption
+  metaPath: PropTypes.string,
+  chatId: PropTypes.number,
+  messageId: PropTypes.number,
 }
 
 // the memo: the finished blocks skip the stream ticks — only the
@@ -552,8 +686,14 @@ function MarkdownViewBase(props) {
       // fence info (`jav`), not only the unknown languages
       pre({ children }) {
         const child = React.Children.toArray(children).find(React.isValidElement)
-        const className = React.isValidElement(child) ? String(child.props.className ?? '') : ''
-        const match = /language-(\S+)/.exec(className)
+        // the raw info string rides data-info (the plugin above); the
+        // className keeps only the language-* token
+        const info = React.isValidElement(child)
+          ? String(child.props['data-info'] ?? child.props.className ?? '')
+          : ''
+        const parsed = parseInfo(info)
+        const lang = parsed.lang
+        const match = lang ? { 1: lang } : null
         const code = React.Children.toArray(React.isValidElement(child) ? child.props.children : [])
           .join('')
           .replace(/\n$/, '')
@@ -561,8 +701,25 @@ function MarkdownViewBase(props) {
         // data keeps the plain block
         if (match && match[1] === 'csv') {
           const rows = AppUtils.csvRows(code)
-          if (rows) return <CsvBlock language={match[1]} code={code} rows={rows} />
-          return <PlainCodeBlock language={match[1]} code={code} fontSize={props.fontSize} />
+          if (rows)
+            return (
+              <CsvBlock
+                language={match[1]}
+                code={code}
+                rows={rows}
+                meta={parsed.meta}
+                {...metaProps(props, parsed)}
+              />
+            )
+          return (
+            <PlainCodeBlock
+              language={match[1]}
+              code={code}
+              fontSize={props.fontSize}
+              meta={parsed.meta}
+              {...metaProps(props, parsed)}
+            />
+          )
         }
         if (match && REGISTERED.has(match[1])) {
           return (
@@ -571,13 +728,21 @@ function MarkdownViewBase(props) {
               code={code}
               style={syntaxStyle}
               fontSize={props.fontSize}
+              meta={parsed.meta}
+              {...metaProps(props, parsed)}
             />
           )
         }
         // no language or an unregistered one: the caption shows the
         // fence info when the model gave it
         return (
-          <PlainCodeBlock language={match ? match[1] : ''} code={code} fontSize={props.fontSize} />
+          <PlainCodeBlock
+            language={lang}
+            code={code}
+            fontSize={props.fontSize}
+            meta={parsed.meta}
+            {...metaProps(props, parsed)}
+          />
         )
       },
     }),
@@ -676,18 +841,28 @@ function MarkdownViewBase(props) {
         }),
       }}
     >
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+      <ReactMarkdown remarkPlugins={[remarkGfm, remarkInfo]} components={components}>
         {props.text}
       </ReactMarkdown>
     </Box>
   )
 }
 
+// the transit props of the apply: undefined in the translation view
+const metaProps = (props, parsed) => ({
+  chatId: props.chatId,
+  messageId: props.messageId,
+  metaPath: parsed.path,
+})
+
 MarkdownViewBase.propTypes = {
   // the markdown text of the answer or the translation
   text: PropTypes.string.isRequired,
   // the message text size in px
   fontSize: PropTypes.number.isRequired,
+  // the ids for the code block apply; undefined = no buttons
+  chatId: PropTypes.number,
+  messageId: PropTypes.number,
 }
 
 // the memo: the whole markdown pipeline (parse + highlight) runs only

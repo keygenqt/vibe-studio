@@ -20,6 +20,8 @@ export function ModelBubble(props) {
   const { t } = useTranslation()
   const theme = useTheme()
   const message = props.message
+  // the meta derived text: buttons live in it, the raw text renders while it is null
+  const text = message.textMeta ?? message.text
   const isCancelled = message.status === 'cancelled'
   const isError = message.status === 'error'
   // the growing answer paints only the thinking switch: the text is
@@ -196,18 +198,22 @@ export function ModelBubble(props) {
             <>
               <Divider sx={{ my: 1.5, borderColor: cancelledTone, borderBottomWidth: 2 }} />
               <DeferredMarkdown
-                text={message.text}
+                text={text}
                 fontSize={props.fontSize}
                 immediate={props.immediate}
+                chatId={props.chatId}
+                messageId={message.id}
               />
             </>
           )}
         </>
       ) : message.text ? (
         <DeferredMarkdown
-          text={message.text}
+          text={text}
           fontSize={props.fontSize}
           immediate={props.immediate}
+          chatId={props.chatId}
+          messageId={message.id}
         />
       ) : thinkingPreview ? (
         <Typography
@@ -263,4 +269,6 @@ ModelBubble.propTypes = {
   onDelete: PropTypes.func.isRequired,
   // the visible tail renders markdown without the lazy upgrade
   immediate: PropTypes.bool,
+  // the routed chat id: rides into the markdown for the code block apply
+  chatId: PropTypes.number,
 }

@@ -130,6 +130,7 @@ pub fn run() {
             chat::commands::chat_delete_message,
             chat::commands::chat_copy_message,
             chat::commands::chat_download_message,
+            chat::commands::chat_emit_meta_action,
             chat::commands::chat_open_attachment,
             chat::commands::chat_resend_message,
             chat::commands::chat_translate_message,

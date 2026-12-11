@@ -10,6 +10,7 @@ CREATE TABLE chat_history (
     thinking TEXT NULL,
     translate TEXT NULL,
     summary TEXT NULL,
+    text_meta TEXT NULL,
     tokens_output INTEGER NULL,
     tokens_thinking INTEGER NULL,
     tokens_translate INTEGER NULL,
