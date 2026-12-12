@@ -189,11 +189,14 @@ const DownloadButton = React.memo(DownloadButtonBase)
 
 // the apply button of a meta block: an icon button beside the other
 // header actions — the icon by the feature type; the click writes on
-// the Rust side — the toast carries the written path, the failure
-// the snackbar
+// the Rust side — the success paints like the copy (the green icon,
+// the grayed figures through the registry), the failure the snackbar
 function ApplyButtonBase(props) {
   const { t } = useTranslation()
   const [busy, setBusy] = React.useState(false)
+  const [done, setDone] = React.useState(false)
+  const timer = React.useRef(null)
+  React.useEffect(() => () => timer.current && clearTimeout(timer.current), [])
   const feature = props.meta?.features?.[0]
   // no meta, no ids — no button: the translation view stays clean
   if (!feature || props.chatId == null || props.messageId == null) return null
@@ -207,16 +210,25 @@ function ApplyButtonBase(props) {
       props.meta.codeId,
       isCreate ? 'create' : 'replace'
     )
-      .then(path => UiMethod.showSuccessMessage(t('chat.t_saved_file', { path })))
+      .then(() => {
+        // the copy-like response: no toast, the green icon for 2 s
+        setDone(true)
+        timer.current = setTimeout(() => setDone(false), 2000)
+        flashFigure(props.chatId, props.messageId, props.meta.codeId)
+        // the replace grays the old block's figure as well
+        if (feature.oldId != null) {
+          flashFigure(props.chatId, props.messageId, feature.oldId)
+        }
+      })
       .catch(err => UiMethod.showErrorMessage(t(String(err))))
       .finally(() => setBusy(false))
   }
   return (
     <IconButton size={'small'} disabled={busy} onClick={onClick}>
       {isCreate ? (
-        <NoteAdd sx={{ fontSize: 14, color: 'text.secondary' }} />
+        <NoteAdd sx={{ fontSize: 14, color: done ? 'success.main' : 'text.secondary' }} />
       ) : (
-        <FindReplace sx={{ fontSize: 14, color: 'text.secondary' }} />
+        <FindReplace sx={{ fontSize: 14, color: done ? 'success.main' : 'text.secondary' }} />
       )}
     </IconButton>
   )
@@ -234,30 +246,75 @@ ApplyButtonBase.propTypes = {
 // the history reload
 const ApplyButton = React.memo(ApplyButtonBase)
 
+// the flash registry of one answer's blocks: the key is
+// chatId:messageId:codeId — the replace apply grays the old block's
+// figure through it; an unmounted block just skips the paint
+const flashRegistry = new Map()
+
+// the registry lookup of one block: any missing id keeps it out
+const flashFigure = (chatId, messageId, codeId) => {
+  if (chatId == null || messageId == null || codeId == null) return
+  flashRegistry.get(`${chatId}:${messageId}:${codeId}`)?.()
+}
+
+// the shared flash of a block header: the icon paints the accent for
+// 2 s, the figure grays its header for the window — the copy uses
+// both, the apply paints the same gray through the registry
+function useBlockFlash() {
+  const [copied, setCopied] = React.useState(false)
+  const [grayed, setGrayed] = React.useState(false)
+  const timer = React.useRef(null)
+  const grayTimer = React.useRef(null)
+  React.useEffect(
+    () => () => {
+      timer.current && clearTimeout(timer.current)
+      grayTimer.current && clearTimeout(grayTimer.current)
+    },
+    []
+  )
+  const flashGray = () => {
+    setGrayed(true)
+    if (grayTimer.current) clearTimeout(grayTimer.current)
+    grayTimer.current = setTimeout(() => setGrayed(false), CODE_COPY_MS)
+  }
+  const flashCopy = () => {
+    setCopied(true)
+    if (timer.current) clearTimeout(timer.current)
+    timer.current = setTimeout(() => setCopied(false), 2000)
+    flashGray()
+  }
+  return { copied, grayed, flashCopy, flashGray }
+}
+
+// the registry subscription: the paint lives while the block renders,
+// a meta-less block registers nothing
+function useFlashRegistry(chatId, messageId, codeId, paint) {
+  const paintRef = React.useRef(paint)
+  paintRef.current = paint
+  React.useEffect(() => {
+    if (chatId == null || messageId == null || codeId == null) return
+    const key = `${chatId}:${messageId}:${codeId}`
+    const entry = () => paintRef.current()
+    flashRegistry.set(key, entry)
+    return () => {
+      if (flashRegistry.get(key) === entry) flashRegistry.delete(key)
+    }
+  }, [chatId, messageId, codeId])
+}
+
 // the highlighted code block: the caption and the copy in the
 // header, the prism colors over the theme mode
 function CodeBlockBase(props) {
   const theme = useTheme()
   const ref = React.useRef(null)
-  const [copied, setCopied] = React.useState(false)
-  const timer = React.useRef(null)
-  // the gray header of the copied block: the window rides the constant
-  const [grayed, setGrayed] = React.useState(false)
-  const grayTimer = React.useRef(null)
-  React.useEffect(() => () => timer.current && clearTimeout(timer.current), [])
-  React.useEffect(() => () => grayTimer.current && clearTimeout(grayTimer.current), [])
+  const { copied, grayed, flashCopy, flashGray } = useBlockFlash()
+  useFlashRegistry(props.chatId, props.messageId, props.meta?.codeId, flashGray)
 
   // resolves silently: a failed copy just skips the accent paint
   const onClickCopy = () => {
     if (copied) return
     AppMethod.clipboardWriteText(props.code)
-      .then(() => {
-        setCopied(true)
-        timer.current = setTimeout(() => setCopied(false), 2000)
-        setGrayed(true)
-        if (grayTimer.current) clearTimeout(grayTimer.current)
-        grayTimer.current = setTimeout(() => setGrayed(false), CODE_COPY_MS)
-      })
+      .then(flashCopy)
       .catch(() => {})
   }
 
@@ -357,25 +414,14 @@ const CodeBlock = React.memo(CodeBlockBase)
 // all keeps the framed look of a code block
 function PlainCodeBlockBase(props) {
   const ref = React.useRef(null)
-  const [copied, setCopied] = React.useState(false)
-  const timer = React.useRef(null)
-  // the gray header of the copied block: the window rides the constant
-  const [grayed, setGrayed] = React.useState(false)
-  const grayTimer = React.useRef(null)
-  React.useEffect(() => () => timer.current && clearTimeout(timer.current), [])
-  React.useEffect(() => () => grayTimer.current && clearTimeout(grayTimer.current), [])
+  const { copied, grayed, flashCopy, flashGray } = useBlockFlash()
+  useFlashRegistry(props.chatId, props.messageId, props.meta?.codeId, flashGray)
 
   // resolves silently: a failed copy just skips the accent paint
   const onClickCopy = () => {
     if (copied) return
     AppMethod.clipboardWriteText(props.code)
-      .then(() => {
-        setCopied(true)
-        timer.current = setTimeout(() => setCopied(false), 2000)
-        setGrayed(true)
-        if (grayTimer.current) clearTimeout(grayTimer.current)
-        grayTimer.current = setTimeout(() => setGrayed(false), CODE_COPY_MS)
-      })
+      .then(flashCopy)
       .catch(() => {})
   }
 
@@ -484,11 +530,39 @@ function remarkInfo() {
   return tree => visit(tree)
 }
 
+// the quote-aware tokens of the info string: a quote swallows the
+// spaces until its pair; no escapes, an unclosed quote runs to the end
+function infoTokens(info) {
+  const out = []
+  const text = info ?? ''
+  let index = 0
+  while (index < text.length) {
+    while (index < text.length && /\s/.test(text[index])) index += 1
+    if (index >= text.length) break
+    let end = text.length
+    let quote = null
+    for (let cursor = index; cursor < text.length; cursor += 1) {
+      const ch = text[cursor]
+      if (quote !== null) {
+        if (ch === quote) quote = null
+      } else if (ch === '"' || ch === "'") {
+        quote = ch
+      } else if (/\s/.test(ch)) {
+        end = cursor
+        break
+      }
+    }
+    out.push(text.slice(index, end))
+    index = end
+  }
+  return out
+}
+
 // the parsed info string of one fence: the first word is the
 // language, the rest are the KV tokens — the path shows in the
 // caption, the meta carries the button
 function parseInfo(info) {
-  const tokens = (info ?? '').trim().split(/\s+/).filter(Boolean)
+  const tokens = infoTokens(info)
   // the first token is the language only when it is not a KV pair —
   // the model may omit the language altogether
   const lang = tokens.length > 0 && !tokens[0].includes('=') ? tokens[0] : ''
@@ -517,25 +591,14 @@ function parseInfo(info) {
 // table — the first row paints as the header
 function CsvBlockBase(props) {
   const ref = React.useRef(null)
-  const [copied, setCopied] = React.useState(false)
-  const timer = React.useRef(null)
-  // the gray header of the copied block: the window rides the constant
-  const [grayed, setGrayed] = React.useState(false)
-  const grayTimer = React.useRef(null)
-  React.useEffect(() => () => timer.current && clearTimeout(timer.current), [])
-  React.useEffect(() => () => grayTimer.current && clearTimeout(grayTimer.current), [])
+  const { copied, grayed, flashCopy, flashGray } = useBlockFlash()
+  useFlashRegistry(props.chatId, props.messageId, props.meta?.codeId, flashGray)
 
   // resolves silently: a failed copy just skips the accent paint
   const onClickCopy = () => {
     if (copied) return
     AppMethod.clipboardWriteText(props.code)
-      .then(() => {
-        setCopied(true)
-        timer.current = setTimeout(() => setCopied(false), 2000)
-        setGrayed(true)
-        if (grayTimer.current) clearTimeout(grayTimer.current)
-        grayTimer.current = setTimeout(() => setGrayed(false), CODE_COPY_MS)
-      })
+      .then(flashCopy)
       .catch(() => {})
   }
 

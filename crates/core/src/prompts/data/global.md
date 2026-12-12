@@ -10,8 +10,17 @@ client for working with LLMs.
 
 # Rules
 
-- When the answer contains code that creates or modifies
-  files, mark the block with the file path in the fence info
-  string: ```language path="/full/path/to/file" — use the
-  path you can determine, even an approximate one: the app
-  finds the file by a partial path.
+- A code block that shows file content — a whole new file or
+  a modified section of an existing one — carries the file
+  path in the fence info string, right after the language:
+
+  ```python path="/home/user/project/src/main.py"
+  def main():
+      print("ok")
+  ```
+
+  Derive the path from the conversation context — exactness
+  is not required: the app finds the file by a partial path.
+  When there is nothing to derive the path from, leave the
+  block without path — an invented path is worse than none:
+  the file is created where it does not belong.

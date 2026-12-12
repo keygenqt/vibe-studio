@@ -235,16 +235,45 @@ fn fence_close(line: &str, marker: char, run: usize) -> bool {
     rest[closing_run..].trim().is_empty()
 }
 
+/// The quote-aware tokens of an info string: a quote swallows the
+/// spaces until its pair; no escapes, an unclosed quote runs to the end.
+fn tokens(info: &str) -> Vec<&str> {
+    let mut out = Vec::new();
+    let mut rest = info;
+    loop {
+        rest = rest.trim_start();
+        if rest.is_empty() {
+            return out;
+        }
+        let mut quote: Option<char> = None;
+        let mut split = rest.len();
+        for (index, ch) in rest.char_indices() {
+            if quote.is_some() {
+                if Some(ch) == quote {
+                    quote = None;
+                }
+            } else if ch == '"' || ch == '\'' {
+                quote = Some(ch);
+            } else if ch.is_whitespace() {
+                split = index;
+                break;
+            }
+        }
+        out.push(&rest[..split]);
+        rest = &rest[split..];
+    }
+}
+
 /// The lenient `path` token: `path="..."`, `path='...'` or bare.
 fn info_path(info: &str) -> Option<String> {
-    let token = info.split_whitespace().find(|token| token.starts_with("path="))?;
+    let token = tokens(info).into_iter().find(|token| token.starts_with("path="))?;
     Some(unquote(token.strip_prefix("path=")?))
 }
 
 /// The meta token: the JSON payload inside — `meta='{...}'` is one
-/// token, the compact JSON carries no spaces.
+/// token, spaces inside the quotes included.
 fn info_meta(info: &str) -> Option<String> {
-    let token = info.split_whitespace().find(|token| token.starts_with("meta="))?;
+    let token = tokens(info).into_iter().find(|token| token.starts_with("meta="))?;
     let json = unquote(token.strip_prefix("meta=")?);
     (!json.is_empty()).then_some(json)
 }
@@ -261,10 +290,11 @@ fn unquote(value: &str) -> String {
 }
 
 /// The disk verdict of a path: exactly one existing file — the file
-/// branch; a vacant slot in a live directory — the create branch;
-/// everything else (ambiguity, a dead parent, a directory) is silence.
+/// branch; a vacant slot whose missing tail is at most three
+/// directories — the create branch; everything else (ambiguity, a
+/// file in the way, a deeper hole, a directory) is silence.
 fn resolve(path: &str) -> Option<Target> {
-    match spotpath::lookup(path) {
+    match spotpath::Finder::new().level(3).lookup(path) {
         Ok(Lookup::Found(mut hits)) if hits.len() == 1 && hits[0].is_file() => Some(Target::File(hits.remove(0))),
         Ok(Lookup::Vacant(slot)) => Some(Target::Slot(slot)),
         _ => None,
@@ -355,9 +385,8 @@ fn plan(blocks: &[Block]) -> Vec<(usize, BlockMeta)> {
                     .copied()
                     .filter(|&index| find_needle(&file, needle_of(&blocks[index])).is_none())
                     .collect();
-                if olds.is_empty() || olds.len() != news.len() {
-                    continue;
-                }
+                // zip pairs in doc order and cuts at the shorter
+                // list: an extra block stays silent alone
                 for (old_index, new_index) in olds.into_iter().zip(news) {
                     let old_id = blocks[old_index].code_id.expect("grouped blocks carry ids") as i32;
                     let new_id = blocks[new_index].code_id.expect("grouped blocks carry ids") as i32;
@@ -419,8 +448,8 @@ fn find_needle(haystack: &str, needle: &str) -> Option<Range<usize>> {
 /// The derived info string: the original tokens minus any meta, the
 /// planned meta appended last.
 fn render_info(info: &str, meta: Option<&BlockMeta>) -> String {
-    let mut out = info
-        .split_whitespace()
+    let mut out = tokens(info)
+        .into_iter()
         .filter(|token| !token.starts_with("meta="))
         .collect::<Vec<_>>()
         .join(" ");
