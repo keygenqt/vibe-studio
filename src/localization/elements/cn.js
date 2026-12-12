@@ -48,6 +48,7 @@ export const cnLocalization = {
       t_attachments_no_vision: '模型不支持图像，已跳过：{{files}}',
       t_translate: '翻译',
       t_attach_link: '展开链接',
+      t_insert_prompt: '插入提示词',
       t_scroll_down: '滚动到底部',
       t_scroll_up: '滚动到顶部',
       t_scroll_step_up: '上一条消息',

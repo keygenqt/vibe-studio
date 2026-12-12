@@ -49,6 +49,7 @@ export const enLocalization = {
       t_attachments_no_vision: 'The model does not accept images, skipped: {{files}}',
       t_translate: 'Translate',
       t_attach_link: 'Expand links',
+      t_insert_prompt: 'Insert prompt',
       t_scroll_down: 'Scroll to bottom',
       t_scroll_up: 'Scroll to top',
       t_scroll_step_up: 'Previous message',

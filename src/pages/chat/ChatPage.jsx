@@ -23,6 +23,7 @@ import {
   useComposer,
   useGroupsChat,
   useModels,
+  usePrompts,
   useSettings,
   useStream,
   useTranslate,
@@ -48,6 +49,7 @@ export function ChatPage() {
   const { ready: chatsReady } = useChats()
   const { groupsChat, ready: groupsReady } = useGroupsChat()
   const { models } = useModels()
+  const { prompts } = usePrompts()
   const { settings } = useSettings()
   const { chat, stats, history, ready: chatReady, error: chatError } = useChat({ chatId: cid })
   const { draft, chatAttachments } = useComposer({ chatId: cid })
@@ -61,6 +63,8 @@ export function ChatPage() {
   // the group's model: the capability badges near the quick actions
   // and the vision gate of the attachments
   const group = (groupsChat ?? []).find(item => item.id === chat?.groupChatId) ?? null
+  // the custom prompts of the quick menu: the stored order
+  const customPrompts = (prompts ?? []).filter(prompt => prompt.kind === 'custom')
   const groupModel = (models ?? []).find(item => item.id === group?.modelId) ?? null
   // the model accepts images: the image attachments pass the gate
   const vision = groupModel?.capabilities?.input_vision === true
@@ -365,6 +369,7 @@ export function ChatPage() {
             onAttach={onAttach}
             addAttachments={addAttachments}
             chatAttachments={chatAttachments}
+            prompts={customPrompts}
             canTranslate={canTranslate}
             groupModel={groupModel}
             stats={stats}

@@ -45,6 +45,7 @@ export function InputView(props) {
     onAttach,
     addAttachments,
     chatAttachments,
+    prompts,
     canTranslate,
     groupModel,
     stats,
@@ -163,6 +164,20 @@ export function InputView(props) {
       .catch(console.error)
   }
 
+  // the prompt insert: the text lands at the cursor like a paste —
+  // focus and the cursor restore after the controlled update paints
+  const insertPrompt = text => {
+    const input = inputRef.current
+    const start = input?.selectionStart ?? draft.length
+    const end = input?.selectionEnd ?? draft.length
+    setDraft(draft.slice(0, start) + text + draft.slice(end))
+    const cursor = start + text.length
+    requestAnimationFrame(() => {
+      input?.focus()
+      input?.setSelectionRange(cursor, cursor)
+    })
+  }
+
   // the send carries the quick toggles: the translate flag passes
   // only while its toggle renders — the persisted state does not
   // leak into the send; the links toggle renders always
@@ -250,6 +265,8 @@ export function InputView(props) {
                 onAttach={onAttach}
                 translateEnabled={canTranslate}
                 attachCount={chatAttachments.length}
+                prompts={prompts}
+                onInsertPrompt={insertPrompt}
               />
               {/* the capability badges fold away in the narrow composer */}
               <Box
@@ -420,6 +437,8 @@ InputView.propTypes = {
   onAttach: PropTypes.func.isRequired,
   addAttachments: PropTypes.func.isRequired,
   chatAttachments: PropTypes.array.isRequired,
+  // the custom prompts of the quick menu: key as the title, text as the preview
+  prompts: PropTypes.array.isRequired,
   // the translate quick action lives only with the translation model set
   canTranslate: PropTypes.bool.isRequired,
   // the group's model: the capability badges and the effort/think knobs

@@ -49,6 +49,7 @@ export const ruLocalization = {
       t_attachments_no_vision: 'Модель не принимает изображения, пропущены: {{files}}',
       t_translate: 'Перевод',
       t_attach_link: 'Разворачивать ссылки',
+      t_insert_prompt: 'Вставить промпт',
       t_scroll_down: 'Прокрутить вниз',
       t_scroll_up: 'Прокрутить вверх',
       t_scroll_step_up: 'Предыдущее сообщение',
