@@ -225,7 +225,8 @@ fn translate_target(store: &Store, locale: Option<&str>) -> Result<TranslateTarg
 /// first — each becomes a text_url or image_url attachment and
 /// expands in place in the prompt; a failed fetch or a page without
 /// text expands to nothing.
-/// The model prompt comes first, the group prompt completes it; empty
+/// The group prompt comes first, the model prompt follows and the
+/// global prompt completes it — each labeled with its source; empty
 /// prompts drop out. The answer is born as a `Progress` row and grows
 /// in the store as the deltas arrive; a failed request is finalized
 /// as an `Error` message, a cancelled one — as `Cancelled` with the
@@ -517,14 +518,15 @@ async fn chat_send_stream(
 
     let global = prompts::prompt::resolve(store, prompts::prompt::GLOBAL.key());
     let system = [
-        Some(model.system_prompt.as_str()),
-        group.system_prompt.as_deref(),
-        Some(global.as_str()),
+        ("[User group chat prompt]", group.system_prompt.as_deref()),
+        ("[User model chat prompt]", Some(model.system_prompt.as_str())),
+        ("[Application global prompt]", Some(global.as_str())),
     ]
     .into_iter()
-    .flatten()
-    .map(str::trim)
-    .filter(|prompt| !prompt.is_empty())
+    .filter_map(|(label, prompt)| {
+        let prompt = prompt?.trim();
+        (!prompt.is_empty()).then(|| format!("{label}\n{prompt}"))
+    })
     .collect::<Vec<_>>()
     .join("\n\n");
 
