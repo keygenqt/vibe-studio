@@ -29,6 +29,8 @@
 //! - `chat_attachments` — the `chat_attachments` table:
 //!   `ChatAttachmentData`, the file attachments of user messages
 //!   with the stored bytes.
+//! - `prompts` — the `prompts` table: `PromptData`, the named
+//!   prompt templates — the system rows (`app_*`) and the custom ones.
 //! - `settings` — `SettingsData`: the user preferences as a single row.
 //! - `workspace` — the `workspace` table: `WorkspaceData`, the shell
 //!   environment as a single row (id = 1).
@@ -42,6 +44,7 @@ pub(crate) mod chats;
 pub(crate) mod group_chat_history;
 pub(crate) mod groups_chat;
 pub(crate) mod models;
+pub(crate) mod prompts;
 pub(crate) mod providers;
 pub(crate) mod settings;
 pub(crate) mod workspace;

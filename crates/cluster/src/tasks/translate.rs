@@ -4,7 +4,9 @@
 // INFO: The translation task: the prompt and the two call variants.
 
 //! The translation task: one text to one language. The config
-//! arrives with the call — the model's catalog defaults.
+//! arrives with the call — the model's catalog defaults. The prompt
+//! template arrives with the call too — `{language}` is replaced
+//! here.
 
 use anyhow::Result;
 use vibe_cluster::CancelToken;
@@ -16,13 +18,10 @@ use crate::data::StreamStatusData;
 use crate::pub_call::call_prompt;
 use crate::pub_call::call_prompt_stream;
 
-// the shared prompt of both variants: `{language}` is replaced at
-// the call site
-const TRANSLATE_PROMPT: &str = "Translate the text to {language}. Answer with the translation only: keep the original formatting, no explanations.";
-
 /// Translates one text to the given language; returns the trimmed
 /// translation with the provider-reported token facts.
 pub(crate) async fn call(
+    prompt: &str,
     provider: ProviderTypeData,
     host: &str,
     api_key: Option<&str>,
@@ -32,7 +31,7 @@ pub(crate) async fn call(
     language: &str,
     text: &str,
 ) -> Result<(String, StreamStatusData)> {
-    let prompt = TRANSLATE_PROMPT.replace("{language}", language);
+    let prompt = prompt.replace("{language}", language);
     let (text, stats) = call_prompt(
         provider,
         host,
@@ -53,6 +52,7 @@ pub(crate) async fn call(
 /// `on_delta` — thinking stays out; returns the full trimmed answer
 /// with the provider-reported token facts.
 pub(crate) async fn call_stream(
+    prompt: &str,
     provider: ProviderTypeData,
     host: &str,
     api_key: Option<&str>,
@@ -64,7 +64,7 @@ pub(crate) async fn call_stream(
     cancel: &CancelToken,
     on_delta: impl Fn(&str) + Send + Sync + 'static,
 ) -> Result<(String, StreamStatusData)> {
-    let prompt = TRANSLATE_PROMPT.replace("{language}", language);
+    let prompt = prompt.replace("{language}", language);
     let result = call_prompt_stream(
         provider,
         host,

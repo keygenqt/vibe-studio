@@ -7,6 +7,7 @@
 import { matchPath, useLocation, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { List } from '@mui/material'
+import AutoAwesomeOutlined from '@mui/icons-material/AutoAwesomeOutlined'
 import ForumOutlined from '@mui/icons-material/ForumOutlined'
 import HubOutlined from '@mui/icons-material/HubOutlined'
 import TuneOutlined from '@mui/icons-material/TuneOutlined'
@@ -41,6 +42,13 @@ const ITEMS = [
     description: 'settings.t_groups_chat_description',
     icon: <ForumOutlined />,
     match: [AppRoutes.settingsGroupsChat(), AppRoutes.groupChat()],
+  },
+  {
+    path: AppRoutes.settingsPrompts(),
+    title: 'settings.t_prompts',
+    description: 'settings.t_prompts_description',
+    icon: <AutoAwesomeOutlined />,
+    match: [AppRoutes.settingsPrompts(), AppRoutes.prompt()],
   },
 ]
 

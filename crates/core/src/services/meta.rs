@@ -18,10 +18,6 @@ use anyhow::Result;
 use anyhow::anyhow;
 use spotpath::Lookup;
 
-/// The system prompt tail: the code block marking contract. v1 — a
-/// constant; a user-editable setting comes later.
-pub(crate) const CODE_BLOCK_PROMPT: &str = "When the answer contains code that creates or modifies files, mark every such code block with the file path in the fence info string: ```rust path=\"/full/path/to/file.ext\". To create a file, output a single block with the full file content. To modify a file, output two blocks with the same path: the first holds the exact current content of the replaced region, the second holds the new content. Each edited region is its own pair. Quote the path with double quotes and never place backticks in the info string.";
-
 /// The operation of a clicked block: mirrors the feature type of its
 /// meta; the wire enum mirrors this one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -12,6 +12,7 @@ use tauri::WebviewWindow;
 pub(crate) enum EventKey {
     Chat,
     GroupsChat,
+    Prompts,
     Providers,
     Settings,
     Workspace,
@@ -23,6 +24,7 @@ impl EventKey {
         match self {
             Self::Chat => "event-chat",
             Self::GroupsChat => "event-groups-chat",
+            Self::Prompts => "event-prompts",
             Self::Providers => "event-providers",
             Self::Settings => "event-settings",
             Self::Workspace => "event-workspace",

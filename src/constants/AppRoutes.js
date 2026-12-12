@@ -20,4 +20,7 @@ export const AppRoutes = {
   settingsGroupsChat: () => '/settings/groups-chat',
   groupChatAdd: () => '/settings/group-chat/add',
   groupChat: (groupChatId = ':groupChatId') => `/settings/group-chat/${groupChatId}`,
+  settingsPrompts: () => '/settings/prompts',
+  promptAdd: () => '/settings/prompt/add',
+  prompt: (promptId = ':promptId') => `/settings/prompt/${promptId}`,
 }

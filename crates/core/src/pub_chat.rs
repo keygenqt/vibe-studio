@@ -25,6 +25,8 @@ use studio_states::Store;
 use crate::ChatStreamEvent;
 use crate::data::TranslateTargetData;
 use crate::defaults::models;
+use crate::prompts;
+use crate::prompts::prompt::Prompt;
 use crate::services::attachment;
 use crate::services::clipboard;
 use crate::services::download;
@@ -103,7 +105,9 @@ pub async fn chat_regenerate_name(store: &Store, chat_id: i32) -> Result<ChatDat
     let language = utils::locale_language(&settings.appearance_locale);
     let kind =
         studio_cluster::get_provider_by_kind(&provider.provider).ok_or_else(|| anyhow::anyhow!("Unknown provider."))?;
+    let prompt = prompts::prompt::resolve(store, prompts::prompt::CHAT_NAME.key());
     let name = studio_cluster::task_chat_name(
+        &prompt,
         kind,
         &provider.host,
         provider.api_key.as_deref(),
@@ -245,7 +249,9 @@ pub async fn chat_send_message(
         let settings = studio_states::get_settings(store).unwrap_or_default();
         let target = translate_target(store, settings.translation_mine.as_deref())?;
         // the stats die here: the user row carries no token facts
+        let prompt = prompts::prompt::resolve(store, prompts::prompt::TRANSLATE.key());
         let (text, _) = studio_cluster::task_translate(
+            &prompt,
             target.kind,
             &target.host,
             target.api_key.as_deref(),
@@ -509,10 +515,11 @@ async fn chat_send_stream(
         })
         .collect::<Result<Vec<_>>>()?;
 
+    let global = prompts::prompt::resolve(store, prompts::prompt::GLOBAL.key());
     let system = [
         Some(model.system_prompt.as_str()),
         group.system_prompt.as_deref(),
-        Some(meta::CODE_BLOCK_PROMPT),
+        Some(global.as_str()),
     ]
     .into_iter()
     .flatten()
@@ -775,6 +782,7 @@ pub async fn chat_translate_message(
     }
     let settings = studio_states::get_settings(store).unwrap_or_default();
     let target = translate_target(store, settings.translation_answers.as_deref())?;
+    let prompt = prompts::prompt::resolve(store, prompts::prompt::TRANSLATE.key());
 
     // a fresh translation of the message gives way: the dying run
     // writes nothing
@@ -787,6 +795,7 @@ pub async fn chat_translate_message(
 
     if !settings.chat_streaming.unwrap_or(true) {
         let (text, stats) = studio_cluster::task_translate(
+            &prompt,
             target.kind,
             &target.host,
             target.api_key.as_deref(),
@@ -804,6 +813,7 @@ pub async fn chat_translate_message(
     // call and cannot touch the store — the pump below paints them
     let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<StreamEventData>();
     let call = std::pin::pin!(studio_cluster::task_translate_stream(
+        &prompt,
         target.kind,
         &target.host,
         target.api_key.as_deref(),
@@ -941,7 +951,9 @@ pub async fn chat_summarize_message(store: &Store, chat_id: i32, message_id: i32
 
     let kind =
         studio_cluster::get_provider_by_kind(&provider.provider).ok_or_else(|| anyhow::anyhow!("Unknown provider."))?;
+    let prompt = prompts::prompt::resolve(store, prompts::prompt::SUMMARY.key());
     let result = studio_cluster::task_summary(
+        &prompt,
         kind,
         &provider.host,
         provider.api_key.as_deref(),
@@ -1061,7 +1073,9 @@ pub async fn chat_compress_message(
     // the deltas ride a channel: the callback runs inside the cluster
     // call and cannot touch the store — the pump below persists them
     let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<StreamEventData>();
+    let prompt = prompts::prompt::resolve(store, prompts::prompt::COMPRESS.key());
     let call = std::pin::pin!(studio_cluster::task_compress(
+        &prompt,
         kind,
         &provider.host,
         provider.api_key.as_deref(),

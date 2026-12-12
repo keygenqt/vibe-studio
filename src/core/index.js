@@ -6,6 +6,7 @@
  */
 import { ChatTauri } from './chat/tauri'
 import { GroupsChatTauri } from './groupsChat/tauri'
+import { PromptsTauri } from './prompts/tauri'
 import { ProvidersTauri } from './providers/tauri'
 import { SettingsTauri } from './settings/tauri'
 import { WorkspaceTauri } from './workspace/tauri'
@@ -16,6 +17,7 @@ export { default as store } from './store'
 export * from './app'
 export * from './chat'
 export * from './groupsChat'
+export * from './prompts'
 export * from './providers'
 export * from './settings'
 export * from './ui'
@@ -25,8 +27,9 @@ export * from './workspace'
 export function bindEvents() {
   return Promise.all([
     ChatTauri.onState(),
-    ProvidersTauri.onState(),
     GroupsChatTauri.onState(),
+    PromptsTauri.onState(),
+    ProvidersTauri.onState(),
     SettingsTauri.onState(),
     WorkspaceTauri.onState(),
   ])

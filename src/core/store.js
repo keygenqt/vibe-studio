@@ -10,6 +10,7 @@ import appReducer from './app/store'
 import uiReducer from './ui/store'
 import chatReducer from './chat/store'
 import groupsChatReducer from './groupsChat/store'
+import promptsReducer from './prompts/store'
 import providersReducer from './providers/store'
 import settingsReducer from './settings/store'
 import workspaceReducer from './workspace/store'
@@ -20,6 +21,7 @@ const store = configureStore({
     ui: uiReducer,
     chat: chatReducer,
     groupsChat: groupsChatReducer,
+    prompts: promptsReducer,
     providers: providersReducer,
     settings: settingsReducer,
     workspace: workspaceReducer,

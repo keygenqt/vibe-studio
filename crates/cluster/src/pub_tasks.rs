@@ -3,8 +3,9 @@
 // TAGS: ['facts']
 // INFO: The published task calls: one wrapper per ready task.
 
-//! The published calls of the ready tasks: the wrappers live here,
-//! the prompts stay with the tasks.
+//! The published calls of the ready tasks: the wrappers live here.
+//! The prompt template arrives with the call — the app resolves it
+//! from its prompt store before the task.
 
 use anyhow::Result;
 use vibe_cluster::CancelToken;
@@ -24,6 +25,7 @@ use crate::tasks::translate;
 /// arrive, the aggregated answer with the reasoning comes back. The
 /// conversation goes as the prompt history.
 pub async fn task_compress(
+    prompt: &str,
     provider: ProviderTypeData,
     host: &str,
     api_key: Option<&str>,
@@ -35,7 +37,7 @@ pub async fn task_compress(
     on_event: impl Fn(&StreamEventData) + Send + Sync + 'static,
 ) -> Result<StreamResultData> {
     compress::call_stream(
-        provider, host, api_key, project, model, params, history, cancel, on_event,
+        prompt, provider, host, api_key, project, model, params, history, cancel, on_event,
     )
     .await
 }
@@ -46,6 +48,7 @@ pub async fn task_compress(
 /// trimmed to its first line and capped to 200 chars (unicode),
 /// closed with `…`.
 pub async fn task_summary(
+    prompt: &str,
     provider: ProviderTypeData,
     host: &str,
     api_key: Option<&str>,
@@ -54,7 +57,7 @@ pub async fn task_summary(
     params: CallParamsData,
     text: &str,
 ) -> Result<(String, StreamStatusData)> {
-    summary::call(provider, host, api_key, project, model, params, text).await
+    summary::call(prompt, provider, host, api_key, project, model, params, text).await
 }
 
 /// Names a chat by its conversation: the messages go as the prompt
@@ -62,6 +65,7 @@ pub async fn task_summary(
 /// name to differ from. The answer is trimmed to its first line and
 /// capped to 50 chars (unicode), closed with `…`.
 pub async fn task_chat_name(
+    prompt: &str,
     provider: ProviderTypeData,
     host: &str,
     api_key: Option<&str>,
@@ -73,7 +77,7 @@ pub async fn task_chat_name(
     previous: &str,
 ) -> Result<String> {
     chat_name::call(
-        provider, host, api_key, project, model, params, history, language, previous,
+        prompt, provider, host, api_key, project, model, params, history, language, previous,
     )
     .await
 }
@@ -82,6 +86,7 @@ pub async fn task_chat_name(
 /// config; returns the trimmed translation with the
 /// provider-reported token facts.
 pub async fn task_translate(
+    prompt: &str,
     provider: ProviderTypeData,
     host: &str,
     api_key: Option<&str>,
@@ -91,13 +96,14 @@ pub async fn task_translate(
     language: &str,
     text: &str,
 ) -> Result<(String, StreamStatusData)> {
-    translate::call(provider, host, api_key, project, model, params, language, text).await
+    translate::call(prompt, provider, host, api_key, project, model, params, language, text).await
 }
 
 /// Streams the translation of one text: only the text deltas go to
 /// `on_delta` — thinking stays out; returns the full trimmed answer
 /// with the provider-reported token facts.
 pub async fn task_translate_stream(
+    prompt: &str,
     provider: ProviderTypeData,
     host: &str,
     api_key: Option<&str>,
@@ -110,7 +116,7 @@ pub async fn task_translate_stream(
     on_delta: impl Fn(&str) + Send + Sync + 'static,
 ) -> Result<(String, StreamStatusData)> {
     translate::call_stream(
-        provider, host, api_key, project, model, params, language, text, cancel, on_delta,
+        prompt, provider, host, api_key, project, model, params, language, text, cancel, on_delta,
     )
     .await
 }

@@ -3,7 +3,8 @@
 // TAGS: ['facts']
 // INFO: The ready tasks: prompts and calls, published by pub_tasks.
 
-//! The ready tasks: one file per task, each carries its own prompt.
+//! The ready tasks: one file per task, each receives its prompt
+//! template with the call — the app owns the texts.
 //!
 //! # Submodules
 //!

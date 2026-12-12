@@ -16,6 +16,7 @@ mod app;
 mod chat;
 mod events;
 mod groups_chat;
+mod prompts;
 mod providers;
 mod settings;
 mod utils;
@@ -94,6 +95,12 @@ pub fn run() {
             settings::commands::get_settings,
             settings::commands::save_settings,
             settings::commands::get_system_theme,
+            // prompts: the rows CRUD and the reorder
+            prompts::commands::get_prompts,
+            prompts::commands::get_prompt,
+            prompts::commands::save_prompt,
+            prompts::commands::delete_prompt,
+            prompts::commands::set_prompt_positions,
             // providers: providers, their models and defaults
             providers::commands::get_providers_catalog,
             providers::commands::get_providers,

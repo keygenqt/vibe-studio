@@ -5,7 +5,8 @@
 
 //! The answer summary task: a brief plain-text digest of one model
 //! answer, answered in the language of the text itself. The config
-//! arrives with the call — the model's catalog defaults.
+//! arrives with the call — the model's catalog defaults. The prompt
+//! template arrives with the call too — `{text}` is replaced here.
 
 use anyhow::Result;
 
@@ -14,13 +15,10 @@ use crate::data::ProviderTypeData;
 use crate::data::StreamStatusData;
 use crate::pub_call::call_prompt;
 
-// the summary instruction: compress the text to the same meaning in
-// fewer words; the language follows the text itself
-const SUMMARY_PROMPT: &str = "Compress the text: same meaning, fewer words. Keep all key facts and the question if there is one. Do not answer, do not add anything. Be brief: at most 500 characters. Reply in the language of the text with the compressed text only. Do not use markdown or any other formatting, plain text only. The text:\n\n{text}";
-
 /// Summarizes one model answer; returns the trimmed summary with the
 /// provider-reported token facts.
 pub(crate) async fn call(
+    prompt: &str,
     provider: ProviderTypeData,
     host: &str,
     api_key: Option<&str>,
@@ -39,7 +37,7 @@ pub(crate) async fn call(
         None,
         None,
         Vec::new(),
-        &SUMMARY_PROMPT.replace("{text}", text),
+        &prompt.replace("{text}", text),
     )
     .await?;
     let summary = summary.trim().lines().next().unwrap_or("").trim();

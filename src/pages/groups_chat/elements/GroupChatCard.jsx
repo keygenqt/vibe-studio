@@ -21,7 +21,7 @@ export function GroupChatCard(props) {
       {props.handleProps && (
         <GripHandle handleProps={props.handleProps} dragging={props.dragging} />
       )}
-      <Card variant={'outlined'} sx={{ borderRadius: 2, flexShrink: 0, flexGrow: 1, minWidth: 0 }}>
+      <Card variant={'outlined'} sx={{ borderRadius: 2, flexGrow: 1, minWidth: 0 }}>
         <CardActionArea onClick={props.onConfigure}>
           <Stack direction={'row'} spacing={2} alignItems={'center'} sx={{ p: 2 }}>
             <GroupAvatar
