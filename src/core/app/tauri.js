@@ -14,6 +14,9 @@ export const AppTauri = {
   getAppInfo: async function () {
     return invoke('get_app_info', {})
   },
+  infoHome: async function () {
+    return invoke('info_home', {})
+  },
   clipboardWriteText: async function (text) {
     return invoke('clipboard_write_text', { text })
   },
@@ -40,6 +43,9 @@ export const AppTauri = {
   },
   openHtml: async function (text) {
     return invoke('open_html', { text })
+  },
+  openIde: async function (path, code) {
+    return invoke('open_ide', { path, code })
   },
   downloadText: async function (language, text) {
     return invoke('download_text', { language, text })

@@ -309,6 +309,12 @@ fn target_path(target: &Target) -> String {
     }
 }
 
+/// The resolved absolute path — file or vacant slot — for callers
+/// outside the module; the IDE open reuses the apply's resolve.
+pub(crate) fn resolve_path(path: &str) -> Option<String> {
+    resolve(path).map(|target| target_path(&target))
+}
+
 /// The old-block marker: the id alone, no features — no button.
 fn meta_marker(code_id: i32) -> BlockMeta {
     BlockMeta {

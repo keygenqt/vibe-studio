@@ -12,6 +12,77 @@ export const AppUtils = {
   // the chat page locales for the Intl date-time formatting
   locales: { ru: 'ru', en: 'en', cn: 'zh-CN' },
 
+  // the home prefix folds into `~`: only the exact `home/` head
+  // matches — other paths return as is; empty home keeps the path
+  pathFormat: function (path, home) {
+    if (!home || !path?.startsWith(`${home}/`)) return path
+    return `~/${path.slice(home.length + 1)}`
+  },
+
+  // the display name of a fence language: the canonical spelling
+  // wins, an unknown one is capitalized as is
+  languageFormat: function (language) {
+    const names = {
+      bash: 'Bash',
+      sh: 'Bash',
+      shell: 'Bash',
+      batch: 'Batch',
+      bat: 'Batch',
+      cmd: 'Batch',
+      c: 'C',
+      cpp: 'C++',
+      'c++': 'C++',
+      cplusplus: 'C++',
+      csharp: 'C#',
+      cs: 'C#',
+      css: 'CSS',
+      html: 'HTML',
+      java: 'Java',
+      javascript: 'JavaScript',
+      js: 'JavaScript',
+      json: 'JSON',
+      jsx: 'JSX',
+      tsx: 'TSX',
+      kotlin: 'Kotlin',
+      kt: 'Kotlin',
+      markdown: 'Markdown',
+      md: 'Markdown',
+      php: 'PHP',
+      python: 'Python',
+      py: 'Python',
+      ruby: 'Ruby',
+      rb: 'Ruby',
+      rust: 'Rust',
+      rs: 'Rust',
+      sql: 'SQL',
+      csv: 'CSV',
+      swift: 'Swift',
+      toml: 'TOML',
+      typescript: 'TypeScript',
+      ts: 'TypeScript',
+      xml: 'XML',
+      svg: 'XML',
+      yaml: 'YAML',
+      yml: 'YAML',
+      zig: 'Zig',
+      dart: 'Dart',
+      docker: 'Docker',
+      dockerfile: 'Docker',
+      elixir: 'Elixir',
+      ex: 'Elixir',
+      exs: 'Elixir',
+      erlang: 'Erlang',
+      erl: 'Erlang',
+      go: 'Go',
+      haskell: 'Haskell',
+      hs: 'Haskell',
+      diff: 'Diff',
+    }
+    const key = (language ?? '').toLowerCase()
+    if (!key) return ''
+    return names[key] ?? key.charAt(0).toUpperCase() + key.slice(1)
+  },
+
   // the Rust message is the i18n key: unknown messages fall back to the raw string
   backendMessage: function (t, error) {
     const message = error.message ?? String(error)

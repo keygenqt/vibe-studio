@@ -13,7 +13,7 @@
 //! - `url` — the link expansion: the URLs of a send fetched into prompt parts.
 //! - `download` — the downloads saver: a code snippet lands in the user's Downloads.
 //! - `meta` — the code block meta: the fence scan, the path resolve, the apply click.
-//! - `opener` — the OS opener: the temp copy of an attachment and the desktop open.
+//! - `opener` — the OS opener: the temp copy of an attachment, the desktop open and the IDE open.
 //! - `stream` — the streaming pump: the rate gate and the event loop.
 //! - `tokens` — the cancel token registries of the running generations.
 //! - `theme` — the OS theme detection with its change watcher.

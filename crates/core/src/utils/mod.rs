@@ -10,13 +10,16 @@
 //!
 //! - `browser` — opening http/https links in the default browser.
 //! - `fence` — the open code fence balancing for the stream snapshots.
+//! - `info` — the OS facts read: the user home folder.
 //! - `prompt` — the wire role of a stored message and the prompt language name.
 
 mod browser;
 mod fence;
+mod info;
 mod prompt;
 
 pub(crate) use browser::open_in_browser;
 pub(crate) use fence::close_open_fence;
+pub(crate) use info::home;
 pub(crate) use prompt::history_role;
 pub(crate) use prompt::locale_language;

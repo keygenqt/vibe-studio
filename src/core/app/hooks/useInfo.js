@@ -18,13 +18,15 @@ export function useInfo() {
   const os = useSelector(s => s.app.os)
   const [error, setError] = useState(null)
 
+  const home = useSelector(s => s.app.home)
+
   useEffectSingle({
     enabled: version === null,
     callback: async () => {
       setError(null)
       try {
-        const value = await AppTauri.getAppInfo()
-        store.dispatch(appSet(value))
+        const [value, home] = await Promise.all([AppTauri.getAppInfo(), AppTauri.infoHome()])
+        store.dispatch(appSet({ ...value, home }))
       } catch (err) {
         setError(String(err))
       }
@@ -35,6 +37,7 @@ export function useInfo() {
     version,
     isDebug,
     os,
+    home,
     error,
   }
 }

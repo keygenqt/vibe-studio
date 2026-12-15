@@ -12,6 +12,7 @@ const appSlice = createSlice({
     version: null,
     isDebug: false,
     os: null,
+    home: null,
     ready: false,
   },
   reducers: {
@@ -19,6 +20,7 @@ const appSlice = createSlice({
       state.version = action.payload.version
       state.isDebug = action.payload.isDebug
       state.os = action.payload.os
+      state.home = action.payload.home
     },
     appReadySet: state => {
       state.ready = true

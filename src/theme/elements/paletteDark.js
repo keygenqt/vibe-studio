@@ -11,4 +11,5 @@ export const paletteDark = {
   inherit: { main: '#f7f7f7', light: '#4a4a55' },
   panel: { main: '#252525' },
   bubble: { main: '#494949' },
+  langIcon: { main: 'rgba(255, 255, 255, 0.28)' },
 }

@@ -34,6 +34,9 @@ export const AppMethod = {
   openHtml: function (text) {
     return AppTauri.openHtml(text)
   },
+  openIde: function (path, code) {
+    return AppTauri.openIde(path, code)
+  },
   downloadText: function (language, text) {
     return AppTauri.downloadText(language, text)
   },

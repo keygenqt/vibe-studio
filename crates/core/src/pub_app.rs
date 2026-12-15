@@ -43,6 +43,14 @@ pub fn get_system_theme() -> ThemeChoice {
     theme::system_theme()
 }
 
+/// The user home folder as a string; empty when the OS does not
+/// answer — the UI keeps the path as is.
+pub fn info_home() -> String {
+    utils::home()
+        .map(|path| path.to_string_lossy().into_owned())
+        .unwrap_or_default()
+}
+
 /// Calls the callback with the OS theme on every change. Spawns a
 /// background watcher thread that lives for the app's lifetime.
 pub fn listen_system_theme(on_change: impl Fn(ThemeChoice) + Send + 'static) -> Result<()> {
@@ -84,6 +92,13 @@ pub fn open_url(url: &str) -> Result<()> {
 /// copy and opens with the desktop's default handler.
 pub fn open_html(text: &str) -> Result<()> {
     opener::open_html(text)
+}
+
+/// Opens a code block in the user's IDE: the running VSCode or IDEA
+/// gets the resolved path; without them the content lands as a temp
+/// copy and opens with the desktop's default application.
+pub fn open_ide(path: &str, code: &str) -> Result<()> {
+    opener::open_ide(path, code)
 }
 
 /// Saves the text in the user's Downloads directory: the fence

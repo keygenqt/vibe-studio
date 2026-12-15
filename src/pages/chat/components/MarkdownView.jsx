@@ -49,13 +49,16 @@ import FindReplace from '@mui/icons-material/FindReplace'
 import NoteAdd from '@mui/icons-material/NoteAdd'
 import SaveAlt from '@mui/icons-material/SaveAlt'
 import OpenInNew from '@mui/icons-material/OpenInNew'
+import Launch from '@mui/icons-material/Launch'
 import VerticalAlignTop from '@mui/icons-material/VerticalAlignTop'
 
 import { ChatMethod, UiMethod } from '../../../core'
-import { AppMethod } from '../../../core/app'
+import { AppMethod, useInfo } from '../../../core/app'
 import { glideTop } from '../../../init'
 import { CODE_COPY_MS } from '../../../constants'
 import { AppUtils } from '../../../utils'
+
+import { LangIcon } from './LangIcon'
 
 // the highlight registry: a language outside it falls back to the
 // plain code — the fallback works for the stream with a partial
@@ -187,6 +190,29 @@ DownloadButtonBase.propTypes = {
 // growing one re-renders
 const DownloadButton = React.memo(DownloadButtonBase)
 
+// the IDE open button of the block headers: the raw path and the
+// code go to Rust — the resolve and the IDE choice live there, the
+// failure surfaces in the toast
+function OpenIdeButtonBase(props) {
+  const onClick = () => {
+    AppMethod.openIde(props.path, props.code).catch(err => UiMethod.showErrorMessage(String(err)))
+  }
+  return (
+    <IconButton size={'small'} onClick={onClick}>
+      <Launch sx={{ fontSize: 14, color: 'text.secondary' }} />
+    </IconButton>
+  )
+}
+
+OpenIdeButtonBase.propTypes = {
+  // the model-declared path of the fence
+  path: PropTypes.string.isRequired,
+  code: PropTypes.string.isRequired,
+}
+
+// the memo: the path and the code are frozen in the text
+const OpenIdeButton = React.memo(OpenIdeButtonBase)
+
 // the apply button of a meta block: an icon button beside the other
 // header actions — the icon by the feature type; the click writes on
 // the Rust side — the success paints like the copy (the green icon,
@@ -224,13 +250,16 @@ function ApplyButtonBase(props) {
       .finally(() => setBusy(false))
   }
   return (
-    <IconButton size={'small'} disabled={busy} onClick={onClick}>
-      {isCreate ? (
-        <NoteAdd sx={{ fontSize: 14, color: done ? 'success.main' : 'text.secondary' }} />
-      ) : (
-        <FindReplace sx={{ fontSize: 14, color: done ? 'success.main' : 'text.secondary' }} />
-      )}
-    </IconButton>
+    <>
+      <IconButton size={'small'} disabled={busy} onClick={onClick}>
+        {isCreate ? (
+          <NoteAdd sx={{ fontSize: 14, color: done ? 'success.main' : 'text.secondary' }} />
+        ) : (
+          <FindReplace sx={{ fontSize: 14, color: done ? 'success.main' : 'text.secondary' }} />
+        )}
+      </IconButton>
+      <Divider orientation={'vertical'} flexItem sx={{ alignSelf: 'center', height: 16 }} />
+    </>
   )
 }
 
@@ -344,13 +373,14 @@ function CodeBlockBase(props) {
           borderColor: 'divider',
         }}
       >
+        <LangIcon language={props.language} metaPath={props.metaPath} />
         <Typography
           variant={'caption'}
           noWrap
           color={'text.primary'}
-          sx={{ minWidth: 40, flex: 1 }}
+          sx={{ minWidth: 40, flex: 1, fontWeight: props.metaPath ? undefined : 600 }}
         >
-          {props.metaPath ?? props.language}
+          {props.metaPath ?? AppUtils.languageFormat(props.language)}
         </Typography>
         <Stack direction={'row'} spacing={0.5} alignItems={'center'}>
           <IconButton size={'small'} onClick={() => glideTop(ref.current, 8)}>
@@ -368,6 +398,7 @@ function CodeBlockBase(props) {
           )}
           <Divider orientation={'vertical'} flexItem sx={{ alignSelf: 'center', height: 16 }} />
           <ApplyButton meta={props.meta} chatId={props.chatId} messageId={props.messageId} />
+          {props.openPath != null && <OpenIdeButton path={props.openPath} code={props.code} />}
           <DownloadButton language={props.language} code={props.code} />
           <IconButton size={'small'} onClick={onClickCopy}>
             <ContentCopy sx={{ fontSize: 14, color: copied ? 'primary.main' : 'text.secondary' }} />
@@ -401,6 +432,8 @@ CodeBlockBase.propTypes = {
   meta: PropTypes.object,
   // the model-declared path for the caption
   metaPath: PropTypes.string,
+  // the raw path for the IDE open; undefined hides the button
+  openPath: PropTypes.string,
   chatId: PropTypes.number,
   messageId: PropTypes.number,
 }
@@ -452,14 +485,17 @@ function PlainCodeBlockBase(props) {
         }}
       >
         {(props.metaPath ?? props.language) && (
-          <Typography
-            variant={'caption'}
-            noWrap
-            color={'text.primary'}
-            sx={{ minWidth: 40, flex: 1 }}
-          >
-            {props.metaPath ?? props.language}
-          </Typography>
+          <>
+            <LangIcon language={props.language} metaPath={props.metaPath} />
+            <Typography
+              variant={'caption'}
+              noWrap
+              color={'text.primary'}
+              sx={{ minWidth: 40, flex: 1, fontWeight: props.metaPath ? undefined : 600 }}
+            >
+              {props.metaPath ?? AppUtils.languageFormat(props.language)}
+            </Typography>
+          </>
         )}
         <Stack direction={'row'} spacing={0.5} alignItems={'center'} sx={{ ml: 'auto' }}>
           <IconButton size={'small'} onClick={() => glideTop(ref.current, 8)}>
@@ -467,6 +503,7 @@ function PlainCodeBlockBase(props) {
           </IconButton>
           <Divider orientation={'vertical'} flexItem sx={{ alignSelf: 'center', height: 16 }} />
           <ApplyButton meta={props.meta} chatId={props.chatId} messageId={props.messageId} />
+          {props.openPath != null && <OpenIdeButton path={props.openPath} code={props.code} />}
           <DownloadButton language={props.language} code={props.code} />
           <IconButton size={'small'} onClick={onClickCopy}>
             <ContentCopy sx={{ fontSize: 14, color: copied ? 'primary.main' : 'text.secondary' }} />
@@ -502,6 +539,8 @@ PlainCodeBlockBase.propTypes = {
   meta: PropTypes.object,
   // the model-declared path for the caption
   metaPath: PropTypes.string,
+  // the raw path for the IDE open; undefined hides the button
+  openPath: PropTypes.string,
   chatId: PropTypes.number,
   messageId: PropTypes.number,
 }
@@ -628,13 +667,14 @@ function CsvBlockBase(props) {
           borderColor: 'divider',
         }}
       >
+        <LangIcon language={props.language} metaPath={props.metaPath} />
         <Typography
           variant={'caption'}
           noWrap
           color={'text.primary'}
-          sx={{ minWidth: 40, flex: 1 }}
+          sx={{ minWidth: 40, flex: 1, fontWeight: props.metaPath ? undefined : 600 }}
         >
-          {props.metaPath ?? props.language}
+          {props.metaPath ?? AppUtils.languageFormat(props.language)}
         </Typography>
         <Stack direction={'row'} spacing={0.5} alignItems={'center'}>
           <IconButton size={'small'} onClick={() => glideTop(ref.current, 8)}>
@@ -642,6 +682,7 @@ function CsvBlockBase(props) {
           </IconButton>
           <Divider orientation={'vertical'} flexItem sx={{ alignSelf: 'center', height: 16 }} />
           <ApplyButton meta={props.meta} chatId={props.chatId} messageId={props.messageId} />
+          {props.openPath != null && <OpenIdeButton path={props.openPath} code={props.code} />}
           <DownloadButton language={props.language} code={props.code} />
           <IconButton size={'small'} onClick={onClickCopy}>
             <ContentCopy sx={{ fontSize: 14, color: copied ? 'primary.main' : 'text.secondary' }} />
@@ -682,6 +723,8 @@ CsvBlockBase.propTypes = {
   meta: PropTypes.object,
   // the model-declared path for the caption
   metaPath: PropTypes.string,
+  // the raw path for the IDE open; undefined hides the button
+  openPath: PropTypes.string,
   chatId: PropTypes.number,
   messageId: PropTypes.number,
 }
@@ -693,6 +736,8 @@ const CsvBlock = React.memo(CsvBlockBase)
 function MarkdownViewBase(props) {
   const theme = useTheme()
   const syntaxStyle = theme.palette.mode === 'dark' ? oneDark : oneLight
+  // the home folder: the code block captions fold it into `~`
+  const { home } = useInfo()
 
   // the components map is stable per theme and font size — it must
   // not be rebuilt on every stream chunk
@@ -771,7 +816,7 @@ function MarkdownViewBase(props) {
                 code={code}
                 rows={rows}
                 meta={parsed.meta}
-                {...metaProps(props, parsed)}
+                {...metaProps(props, parsed, home)}
               />
             )
           return (
@@ -780,7 +825,7 @@ function MarkdownViewBase(props) {
               code={code}
               fontSize={props.fontSize}
               meta={parsed.meta}
-              {...metaProps(props, parsed)}
+              {...metaProps(props, parsed, home)}
             />
           )
         }
@@ -792,7 +837,7 @@ function MarkdownViewBase(props) {
               style={syntaxStyle}
               fontSize={props.fontSize}
               meta={parsed.meta}
-              {...metaProps(props, parsed)}
+              {...metaProps(props, parsed, home)}
             />
           )
         }
@@ -804,12 +849,12 @@ function MarkdownViewBase(props) {
             code={code}
             fontSize={props.fontSize}
             meta={parsed.meta}
-            {...metaProps(props, parsed)}
+            {...metaProps(props, parsed, home)}
           />
         )
       },
     }),
-    [props.fontSize, syntaxStyle]
+    [props.fontSize, syntaxStyle, home]
   )
 
   return (
@@ -911,11 +956,13 @@ function MarkdownViewBase(props) {
   )
 }
 
-// the transit props of the apply: undefined in the translation view
-const metaProps = (props, parsed) => ({
+// the transit props of the apply and the IDE open: undefined in
+// the translation view
+const metaProps = (props, parsed, home) => ({
   chatId: props.chatId,
   messageId: props.messageId,
-  metaPath: parsed.path,
+  metaPath: AppUtils.pathFormat(parsed.path, home),
+  openPath: parsed.path ?? undefined,
 })
 
 MarkdownViewBase.propTypes = {

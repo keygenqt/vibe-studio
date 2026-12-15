@@ -79,6 +79,7 @@ pub fn run() {
             // app: shell actions and facts
             app::commands::init,
             app::commands::get_app_info,
+            app::commands::info_home,
             app::commands::clipboard_write_text,
             app::commands::clipboard_write_image,
             app::commands::clipboard_write_files,
@@ -86,6 +87,7 @@ pub fn run() {
             app::commands::clipboard_read,
             app::commands::open_url,
             app::commands::open_html,
+            app::commands::open_ide,
             app::commands::download_text,
             app::commands::attachment_items,
             // workspace: the shell environment

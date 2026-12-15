@@ -20,7 +20,7 @@ for file in "${EXCLUDES[@]}"; do
 done
 
 > changes.log
-git --no-pager diff -- "${excludes[@]}" | grep -v '^index ' >> changes.log
+git --no-pager diff HEAD -- "${excludes[@]}" | grep -v '^index ' >> changes.log
 while IFS= read -r file; do
   git diff --no-index -- /dev/null "$file" | grep -v '^index ' >> changes.log || true
 done < <(git ls-files --others --exclude-standard)

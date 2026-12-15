@@ -19,6 +19,10 @@ client for working with LLMs.
       print("ok")
   ```
 
+  Every block carries the path on its own: an Old/New pair and
+  a multi-edit answer repeat the path in each block — a path
+  is never inherited from a neighboring block, even when the
+  file is the same.
   Derive the path from the conversation context — exactness
   is not required: the app finds the file by a partial path.
   When there is nothing to derive the path from, leave the

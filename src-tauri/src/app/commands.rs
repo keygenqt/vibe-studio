@@ -30,6 +30,12 @@ pub fn get_app_info(app: AppHandle) -> AppInfoData {
     }
 }
 
+/// Serves the user home folder to the shell.
+#[tauri::command]
+pub fn info_home() -> String {
+    studio_core::info_home()
+}
+
 /// Sets the clipboard to plain text.
 #[tauri::command]
 pub fn clipboard_write_text(text: String) -> Result<(), String> {
@@ -74,6 +80,13 @@ pub fn open_url(url: String) -> Result<(), String> {
 #[tauri::command]
 pub fn open_html(text: String) -> Result<(), String> {
     studio_core::open_html(&text).map_err(|e| e.to_string())
+}
+
+/// Opens a code block in the user's IDE; the path and the block
+/// content ride from the shell.
+#[tauri::command]
+pub fn open_ide(path: String, code: String) -> Result<(), String> {
+    studio_core::open_ide(&path, &code).map_err(|e| e.to_string())
 }
 
 /// Saves the text in the user's Downloads directory; the answer
