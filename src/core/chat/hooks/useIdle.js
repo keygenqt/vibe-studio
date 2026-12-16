@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
  * TAGS: ['states']
- * INFO: Idle read: the epoch of the last finished send of the routed chat.
+ * INFO: Idle read: the epoch of the last send gesture of the routed chat.
  */
 import { useSelector } from 'react-redux'
 

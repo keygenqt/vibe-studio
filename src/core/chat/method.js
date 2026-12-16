@@ -12,7 +12,6 @@ import {
   chatAttachmentsRemove,
   chatDraftSet,
   chatHistorySet,
-  chatIdleSince,
   chatStreamAppend,
   chatStreamFinal,
   chatStreamStart,
@@ -69,7 +68,9 @@ const streamCoalescer = (seq, chatId) => {
 // the newest generation wins: stale streams paint and reset nothing
 const runStream = async (chatId, invoke) => {
   const seq = ++streamSeq
-  store.dispatch(chatStreamStart({ seq, chatId }))
+  // the gesture stamps the idle base: the counter counts the cache age
+  // from the request moment, through the stream and the idle after it
+  store.dispatch(chatStreamStart({ seq, chatId, at: Date.now() }))
   const { push, flush, drop } = streamCoalescer(seq, chatId)
   // the settle seals the generation: a chunk the IPC delivers after
   // the response must not resurrect the closed stream
@@ -107,11 +108,6 @@ const runStream = async (chatId, invoke) => {
     throw err
   } finally {
     done = true
-    // the send is over — success, error or cancel alike: the idle
-    // counter starts from this moment; a stale generation stamps nothing
-    if (seq === streamSeq) {
-      store.dispatch(chatIdleSince({ chatId, at: Date.now() }))
-    }
   }
 }
 

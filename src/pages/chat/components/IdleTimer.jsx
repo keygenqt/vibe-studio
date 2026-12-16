@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
  * TAGS: ['components']
- * INFO: The idle timer: the time since the last finished send, capped at an hour.
+ * INFO: The send timer: the cache age from the send gesture, through the stream and the idle after, capped at an hour.
  */
 import * as React from 'react'
 import PropTypes from 'prop-types'
@@ -13,12 +13,15 @@ import Schedule from '@mui/icons-material/Schedule'
 const HOUR = 60 * 60 * 1000
 
 export function IdleTimer(props) {
-  const [elapsed, setElapsed] = React.useState(0)
+  // the lazy init: the route back may sit past the cap already — the
+  // first paint carries the real value, no `00:00` frame
+  const [elapsed, setElapsed] = React.useState(() =>
+    props.since === null ? 0 : Math.min(Date.now() - props.since, HOUR)
+  )
 
-  // the store owns the phases: the send gesture clears the stamp, the
-  // stream final stamps the fresh one — `since` null hides the counter,
-  // a fresh stamp restarts the count from zero; the route back may sit
-  // past the cap already: the label freezes without a timer
+  // the store owns the base: the send gesture stamps it, the counter
+  // restarts from zero and ticks through the stream and the idle after;
+  // `since` null hides the counter, a stale base freezes at the cap
   React.useEffect(() => {
     if (props.since === null) {
       setElapsed(0)
@@ -54,7 +57,7 @@ export function IdleTimer(props) {
         variant={'caption'}
         noWrap
         color={'text.secondary'}
-        sx={{ fontVariantNumeric: 'tabular-nums', marginRight: '-2px' }}
+        sx={{ fontVariantNumeric: 'tabular-nums' }}
       >
         {elapsed >= HOUR
           ? '1h+'
@@ -65,6 +68,6 @@ export function IdleTimer(props) {
 }
 
 IdleTimer.propTypes = {
-  // the epoch of the last finished send; null hides the counter
+  // the epoch of the last send gesture; null hides the counter
   since: PropTypes.number,
 }

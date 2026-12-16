@@ -19,7 +19,7 @@ import { getCurrentWebview } from '@tauri-apps/api/webview'
 
 import { HandleView } from '../../../layouts'
 import { ModelCapability } from '../../components/model'
-import { IdleTimer, StatsView, Timer } from '../components'
+import { IdleTimer, StatsView } from '../components'
 import {
   AppMethod,
   UiMethod,
@@ -287,13 +287,8 @@ export function InputView(props) {
                 <ModelCapability capabilities={groupModel?.capabilities ?? undefined} />
               </Box>
             </Stack>
-            <Stack direction={'row'} spacing={1} alignItems={'center'}>
-              {streaming ? (
-                <>
-                  <Timer />
-                  <CircularProgress size={14} color={'inherit'} />
-                </>
-              ) : (
+            <Stack direction={'row'} spacing={'6px'} alignItems={'center'}>
+              {!streaming && (
                 <>
                   {/* the knob rides the settable models: effort is born concrete there */}
                   {groupModel?.effort && (
@@ -324,10 +319,25 @@ export function InputView(props) {
                       </Button>
                     </Tooltip>
                   )}
-                  {/* the store owns the phases: hidden while the stamp is cleared, restarted by the fresh stamp after the final */}
-                  <IdleTimer since={idleSince} />
-                  <StatsView stats={stats} contextLimit={contextLimit} cacheReset={cacheReset} />
                 </>
+              )}
+              {/* the send timer: the cache age through the stream and the idle after —
+                the store owns the base, the gesture restarts it; always mounted */}
+              <IdleTimer since={idleSince} />
+              {streaming && (
+                <Box
+                  sx={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    paddingLeft: '2px',
+                  }}
+                >
+                  <CircularProgress size={14} color={'inherit'} />
+                </Box>
+              )}
+              {!streaming && (
+                <StatsView stats={stats} contextLimit={contextLimit} cacheReset={cacheReset} />
               )}
             </Stack>
           </Stack>
