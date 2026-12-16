@@ -10,9 +10,19 @@ import { Typography } from '@mui/material'
 export function Timer() {
   const startedAt = React.useRef(Date.now())
   const [elapsed, setElapsed] = React.useState(0)
+  // the hour is the cap: the label freezes at `1h+`, the counter stops
+  const hour = 60 * 60 * 1000
 
   React.useEffect(() => {
-    const timer = setInterval(() => setElapsed(Date.now() - startedAt.current), 1000)
+    const timer = setInterval(() => {
+      const next = Date.now() - startedAt.current
+      if (next >= hour) {
+        clearInterval(timer)
+        setElapsed(hour)
+      } else {
+        setElapsed(next)
+      }
+    }, 1000)
     return () => clearInterval(timer)
   }, [])
 
@@ -25,7 +35,11 @@ export function Timer() {
       color={'text.secondary'}
       sx={{ fontVariantNumeric: 'tabular-nums' }}
     >
-      {`${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`}
+      {elapsed >= hour ? (
+        '1h+'
+      ) : (
+        `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+      )}
     </Typography>
   )
 }

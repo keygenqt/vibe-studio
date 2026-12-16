@@ -7,5 +7,6 @@
 export { ChatMethod } from './method'
 export { useChat } from './hooks/useChat'
 export { useComposer } from './hooks/useComposer'
+export { useIdle } from './hooks/useIdle'
 export { useStream } from './hooks/useStream'
 export { useTranslate } from './hooks/useTranslate'

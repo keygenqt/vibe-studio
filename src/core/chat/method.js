@@ -12,6 +12,7 @@ import {
   chatAttachmentsRemove,
   chatDraftSet,
   chatHistorySet,
+  chatIdleSince,
   chatStreamAppend,
   chatStreamFinal,
   chatStreamStart,
@@ -106,6 +107,11 @@ const runStream = async (chatId, invoke) => {
     throw err
   } finally {
     done = true
+    // the send is over — success, error or cancel alike: the idle
+    // counter starts from this moment; a stale generation stamps nothing
+    if (seq === streamSeq) {
+      store.dispatch(chatIdleSince({ chatId, at: Date.now() }))
+    }
   }
 }
 

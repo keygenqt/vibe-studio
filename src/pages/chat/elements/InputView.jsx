@@ -19,8 +19,15 @@ import { getCurrentWebview } from '@tauri-apps/api/webview'
 
 import { HandleView } from '../../../layouts'
 import { ModelCapability } from '../../components/model'
-import { StatsView, Timer } from '../components'
-import { AppMethod, UiMethod, useQuick, useWorkspace, WorkspaceMethod } from '../../../core'
+import { IdleTimer, StatsView, Timer } from '../components'
+import {
+  AppMethod,
+  UiMethod,
+  useIdle,
+  useQuick,
+  useWorkspace,
+  WorkspaceMethod,
+} from '../../../core'
 import { useDragResize, useElementHeight } from '../../../hooks'
 import {
   CHAT_INPUT_SIZE_MIN,
@@ -51,6 +58,7 @@ export function InputView(props) {
     stats,
     contextLimit,
     cacheReset,
+    chatId,
   } = props
   const inputRef = React.useRef(null)
 
@@ -132,6 +140,8 @@ export function InputView(props) {
   // the toggles survive the chat and page switches
   const { quick } = useQuick()
   const setQuick = value => UiMethod.setQuick(value)
+  // the idle counter base: the epoch of the last finished send
+  const { idleSince } = useIdle(chatId)
   // the webview drag hover over the composer: paints the overlay
   const [dragOver, setDragOver] = React.useState(false)
 
@@ -277,45 +287,49 @@ export function InputView(props) {
                 <ModelCapability capabilities={groupModel?.capabilities ?? undefined} />
               </Box>
             </Stack>
-            {streaming ? (
-              <Stack direction={'row'} spacing={1} alignItems={'center'}>
-                <Timer />
-                <CircularProgress size={14} color={'inherit'} />
-              </Stack>
-            ) : (
-              <Stack direction={'row'} spacing={1} alignItems={'center'}>
-                {/* the knob rides the settable models: effort is born concrete there */}
-                {groupModel?.effort && (
-                  <Tooltip title={t('chat.t_effort')}>
-                    <Button
-                      size={'small'}
-                      startIcon={<Speed sx={{ fontSize: 16 }} />}
-                      onClick={() => AppNav.open(navigate, AppRoutes.model(groupModel.id))}
-                      sx={{ color: 'text.secondary', minWidth: 0, px: 1 }}
-                    >
-                      <Typography variant={'caption'}>
-                        {groupModel.effort.charAt(0).toUpperCase() + groupModel.effort.slice(1)}
-                      </Typography>
-                    </Button>
-                  </Tooltip>
-                )}
-                {groupModel?.think != null && (
-                  <Tooltip title={t('chat.t_think')}>
-                    <Button
-                      size={'small'}
-                      startIcon={<Psychology sx={{ fontSize: 16 }} />}
-                      onClick={() => AppNav.open(navigate, AppRoutes.model(groupModel.id))}
-                      sx={{ color: 'text.secondary', minWidth: 0, px: 1 }}
-                    >
-                      <Typography variant={'caption'}>
-                        {groupModel.think ? t('chat.t_enabled') : t('chat.t_disabled')}
-                      </Typography>
-                    </Button>
-                  </Tooltip>
-                )}
-                <StatsView stats={stats} contextLimit={contextLimit} cacheReset={cacheReset} />
-              </Stack>
-            )}
+            <Stack direction={'row'} spacing={1} alignItems={'center'}>
+              {streaming ? (
+                <>
+                  <Timer />
+                  <CircularProgress size={14} color={'inherit'} />
+                </>
+              ) : (
+                <>
+                  {/* the knob rides the settable models: effort is born concrete there */}
+                  {groupModel?.effort && (
+                    <Tooltip title={t('chat.t_effort')}>
+                      <Button
+                        size={'small'}
+                        startIcon={<Speed sx={{ fontSize: 16 }} />}
+                        onClick={() => AppNav.open(navigate, AppRoutes.model(groupModel.id))}
+                        sx={{ color: 'text.secondary', minWidth: 0, px: 1 }}
+                      >
+                        <Typography variant={'caption'}>
+                          {groupModel.effort.charAt(0).toUpperCase() + groupModel.effort.slice(1)}
+                        </Typography>
+                      </Button>
+                    </Tooltip>
+                  )}
+                  {groupModel?.think != null && (
+                    <Tooltip title={t('chat.t_think')}>
+                      <Button
+                        size={'small'}
+                        startIcon={<Psychology sx={{ fontSize: 16 }} />}
+                        onClick={() => AppNav.open(navigate, AppRoutes.model(groupModel.id))}
+                        sx={{ color: 'text.secondary', minWidth: 0, px: 1 }}
+                      >
+                        <Typography variant={'caption'}>
+                          {groupModel.think ? t('chat.t_enabled') : t('chat.t_disabled')}
+                        </Typography>
+                      </Button>
+                    </Tooltip>
+                  )}
+                  {/* the store owns the phases: hidden while the stamp is cleared, restarted by the fresh stamp after the final */}
+                  <IdleTimer since={idleSince} />
+                  <StatsView stats={stats} contextLimit={contextLimit} cacheReset={cacheReset} />
+                </>
+              )}
+            </Stack>
           </Stack>
           <Stack
             direction={'row'}
@@ -448,4 +462,6 @@ InputView.propTypes = {
   contextLimit: PropTypes.number,
   // the cache reset flag: the stats line paints red while the collapse stands
   cacheReset: PropTypes.bool,
+  // the routed chat id: the idle counter base selector
+  chatId: PropTypes.number.isRequired,
 }

@@ -15,6 +15,9 @@ const chatSlice = createSlice({
   initialState: {
     draft: '',
     chatAttachments: {},
+    // the epoch of the last finished send per chat: the idle counter
+    // reads it, the map survives the route away
+    idleSince: {},
     chat: null,
     history: null,
     historyChatId: null,
@@ -81,6 +84,8 @@ const chatSlice = createSlice({
     },
     // seq marks the newest send: stale deltas and completions change nothing
     chatStreamStart: (state, action) => {
+      // the send gesture clears the idle counter at once
+      delete state.idleSince[action.payload.chatId]
       state.stream = {
         seq: action.payload.seq,
         chatId: action.payload.chatId,
@@ -101,6 +106,11 @@ const chatSlice = createSlice({
       if (state.stream && state.stream.seq <= action.payload) {
         state.stream = null
       }
+    },
+    // the finished send stamps the moment: set by the stream lifecycle,
+    // not by a mounted component — the route away cannot lose it
+    chatIdleSince: (state, action) => {
+      state.idleSince[action.payload.chatId] = action.payload.at
     },
     // seq marks the newest translation: stale deltas and completions change nothing
     chatTranslateStart: (state, action) => {
@@ -138,6 +148,7 @@ export const {
   chatStreamStart,
   chatStreamAppend,
   chatStreamFinal,
+  chatIdleSince,
   chatTranslateStart,
   chatTranslateAppend,
   chatTranslateFinal,

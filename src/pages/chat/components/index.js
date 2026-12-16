@@ -5,6 +5,7 @@
  * INFO: The chat page components: the message shell, markdown, stats, tooltip, attachment chip.
  */
 export * from './AttachmentChip'
+export * from './IdleTimer'
 export * from './LangIcon'
 export * from './MarkdownView'
 export * from './MessageActions'

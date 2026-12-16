@@ -375,6 +375,7 @@ export function ChatPage() {
             stats={stats}
             contextLimit={settings.chatContextLimit}
             cacheReset={cacheReset}
+            chatId={cid}
           />
 
           {chatAttachments.length > 0 && (
