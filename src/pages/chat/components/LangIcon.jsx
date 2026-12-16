@@ -15,20 +15,32 @@ import { AppData } from '../../../constants'
 const ALIASES = {
   sh: 'bash',
   shell: 'bash',
+  zsh: 'bash',
   'c++': 'cpp',
+  h: 'c',
+  hpp: 'cpp',
+  cc: 'cpp',
+  cxx: 'cpp',
   cs: 'csharp',
   py: 'python',
   rb: 'ruby',
   rs: 'rust',
   kt: 'kotlin',
+  kts: 'kotlin',
   ts: 'typescript',
+  tsx: 'typescript',
   js: 'javascript',
+  jsx: 'javascript',
+  mjs: 'javascript',
+  cjs: 'javascript',
   md: 'markdown',
   yml: 'yaml',
   hs: 'haskell',
   ex: 'elixir',
   exs: 'elixir',
   erl: 'erlang',
+  golang: 'go',
+  htm: 'html',
   dockerfile: 'docker',
   svg: 'xml',
 }
@@ -41,7 +53,10 @@ const resolveKey = (metaPath, language) => {
     // the dot at the head is a hidden file, not an extension
     if (dot > 0) {
       const ext = name.slice(dot + 1).toLowerCase()
-      return ALIASES[ext] ?? ext
+      const key = ALIASES[ext] ?? ext
+      // the extension wins only with an icon: an unknown one falls
+      // through to the fence language
+      if (AppData.images.languages[key]) return key
     }
   }
   const lang = (language ?? '').toLowerCase()
