@@ -26,9 +26,11 @@ export function PromptPage() {
         <PageHeader
           title={isEdit ? (prompt?.key ?? t('prompt.t_title')) : t('prompts.t_add')}
           subtitle={
-            isEdit && prompt?.kind === 'system'
-              ? t('prompt.t_subtitle_system')
-              : t('prompt.t_subtitle_custom')
+            isEdit && prompt?.kind === 'global'
+              ? t('prompt.t_subtitle_global')
+              : isEdit && prompt?.kind === 'system'
+                ? t('prompt.t_subtitle_system')
+                : t('prompt.t_subtitle_custom')
           }
         />
         {!isEdit || prompt ? (

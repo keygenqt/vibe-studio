@@ -8,6 +8,7 @@ use tauri::WebviewWindow;
 
 use studio_core::Store;
 
+use super::data::global_prompt_key_data::GlobalPromptKeyData;
 use super::data::prompt_data::PromptData;
 use super::data::prompts_state::PromptsData;
 use crate::events::OkEmit;
@@ -27,6 +28,16 @@ pub fn get_prompt(store: State<Store>, id: i32) -> Result<PromptData, String> {
     studio_core::get_prompt(&store, id)
         .map(PromptData::from)
         .map_err(|e| e.to_string())
+}
+
+/// The global prompt keys catalog: the static facts of the app, no
+/// store, no state event.
+#[tauri::command]
+pub fn get_global_prompt_keys() -> Vec<GlobalPromptKeyData> {
+    studio_core::global_prompt_keys()
+        .iter()
+        .map(GlobalPromptKeyData::from)
+        .collect()
 }
 
 /// Validates and persists; `id: null` inserts, otherwise updates.

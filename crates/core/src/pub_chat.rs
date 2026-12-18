@@ -334,8 +334,14 @@ pub async fn chat_send_message(
         Some(images)
     };
     // the assembly point: the links expand in place, the blocks
-    // append after — the same render the copies and resends read
-    let prompt = attachment::assemble_prompt(text, &link_pairs, &prepared.blocks);
+    // append after — the same render the copies and resends read.
+    // The global keys substitute on the typed text only, before
+    // the assembly — the file blocks pass untouched
+    let prompt = attachment::assemble_prompt(
+        &prompts::global_keys::substitute(store, text, false, &[]),
+        &link_pairs,
+        &prepared.blocks,
+    );
     // the message and its attachments land in one transaction: a
     // failed insert never leaves a half-sent message behind; the
     // token facts land only with the final write of the answer
@@ -373,8 +379,14 @@ pub async fn chat_resend_message(
     }
     studio_states::delete_chat_histories_after(store, chat_id, message_id)?;
     // the prompt is rebuilt from the stored bytes: the resend context
-    // matches the original send whatever happened to the files
-    let stored = attachment::prepare_stored(store, message)?;
+    // matches the original send whatever happened to the files. The
+    // global keys substitute fresh on the stored text — the stored
+    // row keeps the tokens
+    let message = ChatHistoryData {
+        text: prompts::global_keys::substitute(store, &message.text, false, &[]),
+        ..message.clone()
+    };
+    let stored = attachment::prepare_stored(store, &message)?;
     chat_send_stream(store, chat_id, &stored.prompt, stored.images, message_id, on_event).await
 }
 
@@ -529,6 +541,9 @@ async fn chat_send_stream(
     })
     .collect::<Vec<_>>()
     .join("\n\n");
+    // the stable keys only: the system block rides the provider's
+    // cached prefix — a volatile key would reset it every send
+    let system = prompts::global_keys::substitute(store, &system, true, &[]);
 
     // the full user prompt in the log: the shell-side inspection of
     // what the model receives — no truncation, the files ride inline

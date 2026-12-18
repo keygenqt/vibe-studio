@@ -7,3 +7,4 @@
 export { PromptsMethod } from './method'
 export { usePrompts } from './hooks/usePrompts'
 export { usePrompt } from './hooks/usePrompt'
+export { useGlobalPromptKeys } from './hooks/useGlobalPromptKeys'

@@ -17,6 +17,9 @@ export const PromptsTauri = {
   getPrompt: async function (id) {
     return invoke('get_prompt', { id })
   },
+  getGlobalPromptKeys: async function () {
+    return invoke('get_global_prompt_keys', {})
+  },
   savePrompt: async function (prompt) {
     return invoke('save_prompt', { prompt })
   },

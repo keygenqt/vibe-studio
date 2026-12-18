@@ -18,7 +18,7 @@ pub struct PromptVariableData {
 }
 
 /// A prompt served to the shell: the mirror of the core row, the
-/// system rows carry the template facts — the variables and the
+/// app-owned rows carry the template facts — the variables and the
 /// embedded default.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -27,33 +27,33 @@ pub struct PromptData {
     pub id: Option<i32>,
     /// The unique key; the system keys carry the `app_` prefix.
     pub key: String,
-    /// The template text; `None` on a system row = the embedded
+    /// The template text; `None` on an app-owned row = the embedded
     /// default answers, a stored text is used as is.
     pub text: Option<String>,
-    /// The row kind: `system` | `custom`.
+    /// The row kind: `global` | `system` | `custom`.
     pub kind: String,
     /// Store-owned display order; rides the row to the shell, the
     /// save never writes it.
     #[serde(default)]
     pub position: i32,
-    /// The template variables of a system row; empty on a custom one.
+    /// The template variables of an app-owned row; empty on a custom one.
     #[serde(default)]
     pub variables: Vec<PromptVariableData>,
-    /// The embedded default of a system row; `None` on a custom one.
+    /// The embedded default of an app-owned row; `None` on a custom one.
     #[serde(default)]
     pub default_text: Option<String>,
 }
 
 impl From<studio_core::PromptData> for PromptData {
     fn from(data: studio_core::PromptData) -> Self {
-        let system = data.kind == studio_core::PromptKind::System;
+        let app = data.kind != studio_core::PromptKind::Custom;
         Self {
             id: data.id,
             key: data.key.clone(),
             text: data.text,
             kind: data.kind.as_str().to_string(),
             position: data.position,
-            variables: if system {
+            variables: if app {
                 studio_core::prompt_variables(&data.key)
                     .iter()
                     .map(|(name, description)| PromptVariableData {
@@ -64,7 +64,7 @@ impl From<studio_core::PromptData> for PromptData {
             } else {
                 Vec::new()
             },
-            default_text: system.then(|| studio_core::prompt_default(&data.key).to_string()),
+            default_text: app.then(|| studio_core::prompt_default(&data.key).to_string()),
         }
     }
 }

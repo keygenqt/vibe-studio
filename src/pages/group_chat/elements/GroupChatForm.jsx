@@ -16,6 +16,7 @@ import { Box, Button, ListSubheader, MenuItem, Stack, TextField } from '@mui/mat
 import { SaveButton } from '../../components/buttons'
 import { DeleteDialog } from '../../components/dialogs'
 import { ErrorAlert, SuccessAlert, InfoAlert } from '../../components/alerts'
+import { GlobalKeysPlate } from '../../components/prompt'
 import { AppNav, AppUtils } from '../../../utils'
 import { ACCENT_COLORS } from '../../../theme'
 import { ACCENTS } from '../../../constants'
@@ -215,6 +216,7 @@ export function GroupChatForm(props) {
                       )),
                   ])}
               </TextField>
+              <GlobalKeysPlate stableOnly />
               <TextField
                 fullWidth
                 multiline

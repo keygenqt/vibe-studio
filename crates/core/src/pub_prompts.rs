@@ -48,7 +48,7 @@ pub fn save_prompt(store: &Store, prompt: &PromptData) -> Result<PromptData> {
     match data.id {
         Some(id) => {
             let stored = studio_states::get_prompt(store, id)?;
-            if stored.kind == PromptKind::System {
+            if stored.kind != PromptKind::Custom {
                 data.key = stored.key.clone();
                 data.kind = stored.kind;
             } else {
@@ -75,9 +75,9 @@ pub fn save_prompt(store: &Store, prompt: &PromptData) -> Result<PromptData> {
     studio_states::save_prompt(store, &data)
 }
 
-/// Deletes the custom prompt by id; a system prompt is an error.
+/// Deletes the custom prompt by id; an app-owned prompt is an error.
 pub fn delete_prompt(store: &Store, id: i32) -> Result<()> {
-    if studio_states::get_prompt(store, id)?.kind == PromptKind::System {
+    if studio_states::get_prompt(store, id)?.kind != PromptKind::Custom {
         anyhow::bail!("A system prompt cannot be deleted.");
     }
     studio_states::delete_prompt(store, id)?;
@@ -85,11 +85,11 @@ pub fn delete_prompt(store: &Store, id: i32) -> Result<()> {
 }
 
 /// Persists the display order of the custom prompts: the ids in the
-/// final order. A missing id or a system row in the list is an
-/// error — the system order is owned by the app.
+/// final order. A missing id or an app-owned row in the list is an
+/// error — the app order is owned by the app.
 pub fn set_prompt_positions(store: &Store, ids: &[i32]) -> Result<()> {
     for id in ids {
-        if studio_states::get_prompt(store, *id)?.kind == PromptKind::System {
+        if studio_states::get_prompt(store, *id)?.kind != PromptKind::Custom {
             anyhow::bail!("Only custom prompts can be reordered.");
         }
     }
@@ -97,9 +97,10 @@ pub fn set_prompt_positions(store: &Store, ids: &[i32]) -> Result<()> {
 }
 
 /// The prompt text of the key: the stored override when non-empty,
-/// the embedded default otherwise.
+/// the embedded default otherwise. Raw — no substitution: the shell
+/// inserts it as the user text, the send substitutes the keys.
 pub fn resolve_prompt(store: &Store, key: &str) -> String {
-    crate::prompts::prompt::resolve(store, key)
+    crate::prompts::prompt::resolve_raw(store, key)
 }
 
 /// The template variables of the key: the name with its description.
@@ -110,4 +111,10 @@ pub fn prompt_variables(key: &str) -> &'static [(&'static str, &'static str)] {
 /// The embedded default of the key.
 pub fn prompt_default(key: &str) -> &'static str {
     crate::prompts::prompt::prompt_default(key)
+}
+
+/// The global prompt keys catalog: the token names with their
+/// descriptions and the stability tiers.
+pub fn global_prompt_keys() -> &'static [crate::prompts::global_keys::GlobalPromptKey] {
+    crate::prompts::global_keys::KEYS
 }

@@ -12,6 +12,7 @@ import { Box, MenuItem, Stack, TextField, Typography } from '@mui/material'
 
 import { SaveButton } from '../../components/buttons'
 import { ErrorAlert, SuccessAlert } from '../../components/alerts'
+import { GlobalKeysPlate } from '../../components/prompt'
 import { AppUtils } from '../../../utils'
 import { ProvidersMethod } from '../../../core'
 
@@ -137,6 +138,7 @@ export function ModelForm(props) {
               onChange={handleChange}
               slotProps={{ htmlInput: { autoComplete: 'off' } }}
             />
+            <GlobalKeysPlate stableOnly />
             <TextField
               fullWidth
               multiline

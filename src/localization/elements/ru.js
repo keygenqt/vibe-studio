@@ -199,8 +199,11 @@ export const ruLocalization = {
     prompts: {
       t_subtitle: 'Промпты системных задач приложения и ваши собственные.',
       t_add: 'Добавить промпт',
-      t_system_title: 'Промпты приложения',
-      t_system_description: 'Системные задачи приложения; сброс возвращает встроенный текст.',
+      t_global_title: 'Глобальный контекст приложения',
+      t_global_description: 'Глобальный контекст всех чатов; сброс возвращает встроенный текст.',
+      t_system_title: 'Служебные промты приложения',
+      t_system_description: 'Служебные задачи приложения; сброс возвращает встроенный текст.',
+      t_chip_global: 'глобальный',
       t_chip_system: 'системный',
       t_chip_custom: 'свой',
       t_app_global_description: 'Глобальные правила приложения для всех ответов модели.',
@@ -212,10 +215,12 @@ export const ruLocalization = {
     prompt: {
       t_title: 'Промпт',
       t_subtitle_custom: 'Пользовательский промпт',
+      t_subtitle_global: 'Глобальный контекст приложения',
       t_subtitle_system: 'Системный промпт приложения',
       t_key: 'Ключ',
       t_text: 'Текст промпта',
       t_variables: 'Переменные шаблона:',
+      t_global_keys: 'Глобальные ключи:',
       t_saved: 'Промпт сохранён.',
       t_reset: 'Сбросить',
       t_reset_done: 'Промпт сброшен к встроенному.',
@@ -343,6 +348,15 @@ export const ruLocalization = {
     'A system prompt cannot be deleted.': 'Системный промпт нельзя удалить.',
     'Only custom prompts can be reordered.': 'Порядок можно менять только у своих промптов.',
     'The key must be lowercase letters, digits and _ only.': 'Только строчные буквы, цифры и _.',
+
+    // -- global prompt keys
+    'The operating system name': 'Название операционной системы',
+    'The CPU architecture': 'Архитектура процессора',
+    'The user home directory': 'Домашняя директория пользователя',
+    'The system locale, like ru-RU': 'Системная локаль, например ru-RU',
+    'The current date, YYYY-MM-DD': 'Текущая дата, ГГГГ-ММ-ДД',
+    'The interface language of the app': 'Язык интерфейса приложения',
+    'The current date and time': 'Текущая дата и время',
 
     // -- prompts variables
     'The language the text is translated into': 'Язык, на который переводится текст',

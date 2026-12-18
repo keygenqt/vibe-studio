@@ -100,6 +100,7 @@ pub fn run() {
             // prompts: the rows CRUD and the reorder
             prompts::commands::get_prompts,
             prompts::commands::get_prompt,
+            prompts::commands::get_global_prompt_keys,
             prompts::commands::save_prompt,
             prompts::commands::delete_prompt,
             prompts::commands::set_prompt_positions,

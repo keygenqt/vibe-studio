@@ -13,7 +13,7 @@ import { GripHandle } from '../../components'
 
 export function PromptCard(props) {
   const { t } = useTranslation()
-  const isSystem = props.prompt.kind === 'system'
+  const isApp = props.prompt.kind !== 'custom'
   return (
     <Stack
       direction={'row'}
@@ -33,15 +33,21 @@ export function PromptCard(props) {
                   {props.prompt.key}
                 </Typography>
                 <Chip
-                  label={t(isSystem ? 'prompts.t_chip_system' : 'prompts.t_chip_custom')}
+                  label={t(`prompts.t_chip_${props.prompt.kind}`)}
                   size={'small'}
-                  color={isSystem ? 'default' : 'primary'}
+                  color={
+                    props.prompt.kind === 'global'
+                      ? 'secondary'
+                      : props.prompt.kind === 'system'
+                        ? 'default'
+                        : 'primary'
+                  }
                   variant={'outlined'}
                   sx={{ height: 20, fontSize: 11, flexShrink: 0 }}
                 />
               </Stack>
               <Typography variant={'body2'} noWrap color={'text.secondary'}>
-                {isSystem ? t(`prompts.t_${props.prompt.key}_description`) : props.prompt.text}
+                {isApp ? t(`prompts.t_${props.prompt.key}_description`) : props.prompt.text}
               </Typography>
             </Stack>
             <ChevronRightOutlined color={'action'} />

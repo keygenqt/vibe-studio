@@ -22,6 +22,7 @@ export function PromptsPage() {
   const { t } = useTranslation()
   const { prompts, ready, error } = usePrompts()
   const custom = (prompts ?? []).filter(prompt => prompt.kind === 'custom')
+  const global = (prompts ?? []).filter(prompt => prompt.kind === 'global')
   const system = (prompts ?? []).filter(prompt => prompt.kind === 'system')
 
   // the drag holds a local order, the drop commits it in one command
@@ -54,6 +55,21 @@ export function PromptsPage() {
               />
             ))}
           </Stack>
+        </Stack>
+        <Stack spacing={1}>
+          <Typography variant={'h6'} color={'text.primary'}>
+            {t('prompts.t_global_title')}
+          </Typography>
+          <Typography variant={'body2'} color={'text.secondary'}>
+            {t('prompts.t_global_description')}
+          </Typography>
+          {global.map(prompt => (
+            <PromptCard
+              key={`prompt-${prompt.id}`}
+              prompt={prompt}
+              onConfigure={() => AppNav.open(navigate, AppRoutes.prompt(prompt.id))}
+            />
+          ))}
         </Stack>
         <Stack spacing={1}>
           <Typography variant={'h6'} color={'text.primary'}>

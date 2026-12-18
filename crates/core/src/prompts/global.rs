@@ -21,4 +21,8 @@ impl Prompt for GlobalPrompt {
     fn variables(&self) -> &'static [(&'static str, &'static str)] {
         &[]
     }
+
+    fn context(&self) -> bool {
+        true
+    }
 }

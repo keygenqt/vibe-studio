@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
  * TAGS: ['components']
- * INFO: Prompt form: the key, the text, the variable list of a system prompt.
+ * INFO: Prompt form: the key, the text, the variables and the global keys plate.
  */
 import PropTypes from 'prop-types'
 import * as React from 'react'
@@ -15,6 +15,7 @@ import { Box, Button, List, ListItem, Stack, TextField, Typography } from '@mui/
 import { SaveButton } from '../../components/buttons'
 import { DeleteDialog } from '../../components/dialogs'
 import { ErrorAlert, SuccessAlert } from '../../components/alerts'
+import { GlobalKeysPlate } from '../../components/prompt'
 import { AppNav, AppUtils } from '../../../utils'
 import { AppRoutes } from '../../../constants'
 import { PromptsMethod, UiMethod, useFormState } from '../../../core'
@@ -25,7 +26,9 @@ export function PromptForm(props) {
   const formikRef = React.useRef(null)
   const { formState } = useFormState()
   const isEdit = Boolean(props.isEdit)
-  const isSystem = props.kind === 'system'
+  // the app-owned kinds share the protections: the key and the kind
+  // are the app's, only the text is editable
+  const isApp = props.kind === 'global' || props.kind === 'system'
   const [openDelete, setOpenDelete] = React.useState(false)
   const [resetDone, setResetDone] = React.useState(false)
 
@@ -36,7 +39,7 @@ export function PromptForm(props) {
       id: props.id,
       key: props.keyName,
       text: null,
-      kind: 'system',
+      kind: props.kind,
       position: 0,
     })
       .then(() => setResetDone(true))
@@ -50,9 +53,9 @@ export function PromptForm(props) {
     }
   }, [])
 
-  // the stored system text may be absent (`null`): the form edits
+  // the stored app text may be absent (`null`): the form edits
   // from the embedded default; an empty stored text stays empty
-  const initial = props.text ?? (isEdit && isSystem ? (props.defaultText ?? '') : '')
+  const initial = props.text ?? (isEdit && isApp ? (props.defaultText ?? '') : '')
 
   return (
     <Formik
@@ -63,13 +66,13 @@ export function PromptForm(props) {
         text: initial,
       }}
       validationSchema={Yup.object().shape({
-        key: isSystem
+        key: isApp
           ? Yup.string()
           : Yup.string()
               .trim()
               .required(t('prompt.t_validation_required'))
               .matches(/^[a-z0-9_]+$/, t('prompt.t_validation_key')),
-        text: isSystem
+        text: isApp
           ? Yup.string()
           : Yup.string().trim().required(t('prompt.t_validation_required')),
       })}
@@ -135,14 +138,14 @@ export function PromptForm(props) {
             <Stack spacing={2}>
               <TextField
                 fullWidth
-                required={!isSystem}
+                required={!isApp}
                 label={t('prompt.t_key')}
                 name={'key'}
                 variant={'filled'}
                 value={values.key}
                 helperText={touched.key && errors.key ? errors.key : ''}
                 error={Boolean(touched.key && errors.key)}
-                disabled={isSubmitting || isSystem}
+                disabled={isSubmitting || isApp}
                 onBlur={handleBlur}
                 onChange={handleChange}
                 slotProps={{
@@ -155,7 +158,11 @@ export function PromptForm(props) {
                   },
                 }}
               />
-              {isSystem && props.variables.length > 0 && (
+              <GlobalKeysPlate
+                stableOnly={props.kind === 'global'}
+                exclude={props.variables.map(variable => variable.name)}
+              />
+              {isApp && props.variables.length > 0 && (
                 <Stack spacing={0.5}>
                   <Typography variant={'body2'} color={'text.secondary'}>
                     {t('prompt.t_variables')}
@@ -163,7 +170,10 @@ export function PromptForm(props) {
                   <List dense disablePadding>
                     {props.variables.map(variable => (
                       <ListItem key={variable.name} disableGutters sx={{ py: 0.25 }}>
-                        <Box component={'span'} sx={{ fontFamily: 'monospace', marginRight: 1 }}>
+                        <Box
+                          component={'span'}
+                          sx={{ fontFamily: 'monospace', marginRight: 1, color: 'text.primary' }}
+                        >
                           {`{${variable.name}}`}
                         </Box>
                         <Typography variant={'body2'} color={'text.secondary'}>
@@ -176,7 +186,7 @@ export function PromptForm(props) {
               )}
               <TextField
                 fullWidth
-                required={!isSystem}
+                required={!isApp}
                 multiline
                 minRows={8}
                 label={t('prompt.t_text')}
@@ -190,12 +200,12 @@ export function PromptForm(props) {
                 onChange={handleChange}
               />
               <Stack direction={'row'} spacing={2}>
-                {isEdit && !isSystem && (
+                {isEdit && !isApp && (
                   <Button variant={'outlined'} color={'error'} onClick={() => setOpenDelete(true)}>
                     {t('prompt.t_delete')}
                   </Button>
                 )}
-                {isEdit && isSystem && props.text != null && (
+                {isEdit && isApp && props.text != null && (
                   <Button variant={'outlined'} onClick={onReset}>
                     {t('prompt.t_reset')}
                   </Button>

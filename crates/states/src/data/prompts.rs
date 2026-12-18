@@ -10,10 +10,13 @@ use diesel::prelude::*;
 use crate::Store;
 
 /// The prompt row kind. Serialized lowercase; an unknown stored
-/// value reads as `Custom` — a broken row must not gain the system
+/// value reads as `Custom` — a broken row must not gain the app
 /// protections.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PromptKind {
+    /// The global context row: its text rides the system block of
+    /// every chat send — the stable facts belong here.
+    Global,
     /// A system row: the key and the kind are owned by the app, the
     /// text may be empty — the embedded default answers then.
     System,
@@ -25,6 +28,7 @@ impl PromptKind {
     /// The string form stored in the `kind` column.
     pub fn as_str(&self) -> &'static str {
         match self {
+            Self::Global => "global",
             Self::System => "system",
             Self::Custom => "custom",
         }
@@ -33,6 +37,7 @@ impl PromptKind {
     /// Parses the stored string; an unknown value falls back to `Custom`.
     pub fn from_value(value: &str) -> Self {
         match value {
+            "global" => Self::Global,
             "system" => Self::System,
             _ => Self::Custom,
         }

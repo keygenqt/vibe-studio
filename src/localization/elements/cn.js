@@ -197,8 +197,11 @@ export const cnLocalization = {
     prompts: {
       t_subtitle: '应用系统任务的提示词与您自己的提示词。',
       t_add: '添加提示词',
-      t_system_title: '应用提示词',
-      t_system_description: '应用的系统任务；重置后使用内置文本。',
+      t_global_title: '应用全局上下文',
+      t_global_description: '所有聊天的全局上下文；重置后使用内置文本。',
+      t_system_title: '应用服务提示词',
+      t_system_description: '应用的服务任务；重置后使用内置文本。',
+      t_chip_global: '全局',
       t_chip_system: '系统',
       t_chip_custom: '自定义',
       t_app_global_description: '应用的全局规则，作用于所有模型回答。',
@@ -210,10 +213,12 @@ export const cnLocalization = {
     prompt: {
       t_title: '提示词',
       t_subtitle_custom: '自定义提示词',
+      t_subtitle_global: '应用全局上下文',
       t_subtitle_system: '应用系统提示词',
       t_key: '键',
       t_text: '提示词文本',
       t_variables: '模板变量：',
+      t_global_keys: '全局键：',
       t_saved: '提示词已保存。',
       t_reset: '重置',
       t_reset_done: '提示词已重置为内置文本。',
@@ -343,6 +348,15 @@ export const cnLocalization = {
     'A system prompt cannot be deleted.': '系统提示词无法删除。',
     'Only custom prompts can be reordered.': '只能对自定义提示词重新排序。',
     'The key must be lowercase letters, digits and _ only.': '仅限小写字母、数字和 _。',
+
+    // -- global prompt keys
+    'The operating system name': '操作系统名称',
+    'The CPU architecture': 'CPU 架构',
+    'The user home directory': '用户主目录',
+    'The system locale, like ru-RU': '系统区域设置，如 ru-RU',
+    'The current date, YYYY-MM-DD': '当前日期，YYYY-MM-DD',
+    'The interface language of the app': '应用界面语言',
+    'The current date and time': '当前日期和时间',
 
     // -- prompts variables
     'The language the text is translated into': '文本翻译的目标语言',
