@@ -217,14 +217,15 @@ fn translate_target(store: &Store, locale: Option<&str>) -> Result<TranslateTarg
 /// sides of the exchange. The UI is not trusted: the chat must exist,
 /// a blank message is an error. `translate` swaps the text for its
 /// translation to the `translation_mine` language before anything is
-/// stored — the row and the prompt carry the translation. The
-/// attachments are validated and stored with the user message; the
-/// prompt carries their content under the full paths — the stored
-/// text stays clean, the stats reflect the attachments. With
-/// `expand_links` the http(s) links of the stored text are fetched
-/// first — each becomes a text_url or image_url attachment and
-/// expands in place in the prompt; a failed fetch or a page without
-/// text expands to nothing.
+/// stored — the row and the prompt carry the translation. The global
+/// keys substitute on the text before anything is stored — the row
+/// records the sent text, not the template. The attachments are
+/// validated and stored with the user message; the prompt carries
+/// their content under the full paths — the stored text stays clean,
+/// the stats reflect the attachments. With `expand_links` the
+/// http(s) links of the stored text are fetched first — each becomes
+/// a text_url or image_url attachment and expands in place in the
+/// prompt; a failed fetch or a page without text expands to nothing.
 /// The group prompt comes first, the model prompt follows and the
 /// global prompt completes it — each labeled with its source; empty
 /// prompts drop out. The answer is born as a `Progress` row and grows
@@ -271,6 +272,10 @@ pub async fn chat_send_message(
         None
     };
     let text = translated.as_deref().unwrap_or(text);
+    // the global keys substitute before anything is stored: the row
+    // records the sent text — the prompt view and the resend read
+    // what the model received, not the template
+    let text = prompts::global_keys::substitute(store, text, false, &[]);
     // everything is validated before anything is stored: a rejected
     // attachment never leaves a half-sent message behind; the caps
     // resolve from the settings, MB to bytes
@@ -283,7 +288,7 @@ pub async fn chat_send_message(
     // the link expansion runs on the stored text: what is extracted
     // here is exactly what the render-time replacement finds later
     let links = if expand_links {
-        url::expand(text, limits.size_max).await?
+        url::expand(&text, limits.size_max).await?
     } else {
         url::PreparedLinks::default()
     };
@@ -334,19 +339,13 @@ pub async fn chat_send_message(
         Some(images)
     };
     // the assembly point: the links expand in place, the blocks
-    // append after — the same render the copies and resends read.
-    // The global keys substitute on the typed text only, before
-    // the assembly — the file blocks pass untouched
-    let prompt = attachment::assemble_prompt(
-        &prompts::global_keys::substitute(store, text, false, &[]),
-        &link_pairs,
-        &prepared.blocks,
-    );
+    // append after — the same render the copies and resends read
+    let prompt = attachment::assemble_prompt(&text, &link_pairs, &prepared.blocks);
     // the message and its attachments land in one transaction: a
     // failed insert never leaves a half-sent message behind; the
     // token facts land only with the final write of the answer
     let rows = prepared.rows.into_iter().chain(links.rows).collect::<Vec<_>>();
-    let user = studio_states::add_chat_message_attachments(store, chat_id, text, &rows)?;
+    let user = studio_states::add_chat_message_attachments(store, chat_id, &text, &rows)?;
     chat_send_stream(
         store,
         chat_id,
@@ -378,15 +377,10 @@ pub async fn chat_resend_message(
         anyhow::bail!("Only a user message can be resent.");
     }
     studio_states::delete_chat_histories_after(store, chat_id, message_id)?;
-    // the prompt is rebuilt from the stored bytes: the resend context
-    // matches the original send whatever happened to the files. The
-    // global keys substitute fresh on the stored text — the stored
-    // row keeps the tokens
-    let message = ChatHistoryData {
-        text: prompts::global_keys::substitute(store, &message.text, false, &[]),
-        ..message.clone()
-    };
-    let stored = attachment::prepare_stored(store, &message)?;
+    // the prompt is rebuilt from the stored bytes: the row already
+    // records the sent text — the resend context matches the original
+    // send whatever happened to the files
+    let stored = attachment::prepare_stored(store, message)?;
     chat_send_stream(store, chat_id, &stored.prompt, stored.images, message_id, on_event).await
 }
 
