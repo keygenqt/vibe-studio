@@ -9,18 +9,13 @@
 //!
 //! The plan: `get_blocks` scans the closed fences, the path blocks
 //! group by the resolved target — an existing file or a vacant slot
-//! (`spotpath`). The verdicts classify a file group: old — the
-//! content sits in the file exactly once, on whole lines; it
-//! carries the id marker alone, no button. New — not an old, it
-//! reworks exactly one old, proven by steps — the structure first:
-//! the group holds exactly this new and one old; then the content
-//! proofs in the strength order — the old's content sits whole
-//! inside plus added bytes, or the two share the line anchors
-//! around the reworked middle — the strong run covers at least half
-//! of the old and pairs wherever it sits, the weak one only beside
-//! its old; or the longest identifier words of the old — the domain
-//! names — all sit in the new. It carries the single feature, the
-//! button.
+//! (`spotpath`). In a file group the old carries the id marker
+//! alone, no button — its content sits in the file exactly once,
+//! on whole lines; a new is not an old and reworks exactly one old,
+//! proven by steps in the strength order — the model's marker, the
+//! structure, the content proofs, the group's remainder; the first
+//! proof wins, an ambiguity silences. It carries the single
+//! feature, the button.
 //!
 //! Whatever the strictness rejects — a second candidate, a doubled
 //! old, a doubled new, a crowd on a slot — stays silent: no meta,
@@ -44,6 +39,11 @@ use spotpath::Lookup;
 /// The vocabulary step: the size of the identifier set an old must
 /// keep in the new — the domain names survive a rework.
 const PAIRED_OLD_WORDS: usize = 5;
+
+/// The anchor step: the debris lines one edge may step over before
+/// the first weighted shared line — a rework often rewrites the
+/// edge line of the block.
+const ANCHOR_EDGE_SKIP: usize = 1;
 
 // ---- out: the public surface --------------------------------------------------
 
@@ -151,16 +151,22 @@ pub(crate) fn create_meta(text: &str) -> Option<String> {
                 }
                 // one old serves one rework: an identical second claimant
                 // is a stream glitch, a different one is an alternative
+                let news: Vec<(usize, &str)> = members
+                    .iter()
+                    .copied()
+                    .filter(|&index| !olds.contains(&index))
+                    .map(|index| (index, blocks[index].content.as_str()))
+                    .collect();
+                // the labeled members of the group: the marker lines pair
+                let labels: HashMap<usize, BlockLabel> = members
+                    .iter()
+                    .filter_map(|&index| blocks[index].label.map(|label| (index, label)))
+                    .collect();
                 let mut claimed: Vec<(usize, &str)> = Vec::new();
-                for index in members {
-                    if olds.contains(index) {
-                        continue;
-                    }
-                    let Some(old_index) = find_paired_old(&blocks[*index].content, *index, members.len(), &old_blocks)
-                    else {
+                for &(index, content) in &news {
+                    let Some(old_index) = find_paired_old(content, index, &news, &old_blocks, &labels) else {
                         continue;
                     };
-                    let content = blocks[*index].content.as_str();
                     if claimed
                         .iter()
                         .any(|&(claimed_old, claimed_content)| claimed_old == old_index && claimed_content == content)
@@ -168,10 +174,10 @@ pub(crate) fn create_meta(text: &str) -> Option<String> {
                         continue;
                     }
                     claimed.push((old_index, content));
-                    let code_id = blocks[*index].code_id.expect("grouped blocks carry ids");
+                    let code_id = blocks[index].code_id.expect("grouped blocks carry ids");
                     let old_id = blocks[old_index].code_id.expect("grouped blocks carry ids") as i32;
                     metas.push((
-                        *index,
+                        index,
                         add_meta_new(
                             code_id as i32,
                             BlockFeature::Replace {
@@ -242,11 +248,21 @@ pub(crate) fn resolve_path(path: &str) -> Option<String> {
 
 // ---- scan: text to fence blocks -----------------------------------------------
 
+/// The marker label of a block: the answer format may label an old
+/// and its rework with a lone word line above the fence.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum BlockLabel {
+    Old,
+    New,
+}
+
 /// One closed fence of the scan.
 struct Block {
     /// The scan number among the closed fences with a non-empty
     /// path; `None` = no path, the block never carries meta.
     code_id: Option<usize>,
+    /// The marker word above the fence, if any.
+    label: Option<BlockLabel>,
     /// The trimmed info string.
     info: String,
     /// The span of the trimmed info string in the source.
@@ -259,14 +275,15 @@ struct Block {
 struct OpenFence {
     marker: char,
     run: usize,
+    label: Option<BlockLabel>,
     info: String,
     info_span: Range<usize>,
     content_start: usize,
 }
 
 /// One pass over the fences: the line machine keeps the paired
-/// marker, the run length and the info span; only closed fences
-/// become blocks, an unclosed tail stays out.
+/// marker, the run length, the label above and the info span; only
+/// closed fences become blocks, an unclosed tail stays out.
 fn get_blocks(text: &str) -> Vec<Block> {
     let mut blocks: Vec<Block> = Vec::new();
     let mut code_seq = 0usize;
@@ -305,6 +322,7 @@ fn get_blocks(text: &str) -> Vec<Block> {
             };
             blocks.push(Block {
                 code_id,
+                label: state.label,
                 info: state.info,
                 info_span: state.info_span,
                 content: text[state.content_start..line_start].to_string(),
@@ -331,6 +349,7 @@ fn get_blocks(text: &str) -> Vec<Block> {
             open = Some(OpenFence {
                 marker,
                 run,
+                label: fence_label(&text[..line_start]),
                 info: line[start..end].to_string(),
                 info_span: line_start + start..line_start + end,
                 content_start: offset,
@@ -338,6 +357,25 @@ fn get_blocks(text: &str) -> Vec<Block> {
         }
     }
     blocks
+}
+
+/// The label of a fence: the nearest non-empty line of the two above
+/// it, stripped to letters and digits and lowered — `New`, `**New**`,
+/// `#NEW` and `New:` read the same; a prose line never matches.
+fn fence_label(above: &str) -> Option<BlockLabel> {
+    above
+        .lines()
+        .rev()
+        .take(2)
+        .find_map(|line| {
+            let cleaned = line.chars().filter(|c| c.is_ascii_alphanumeric()).collect::<String>();
+            (!cleaned.is_empty()).then(|| cleaned.to_ascii_lowercase())
+        })
+        .and_then(|cleaned| match cleaned.as_str() {
+            "old" => Some(BlockLabel::Old),
+            "new" => Some(BlockLabel::New),
+            _ => None,
+        })
 }
 
 // ---- info: the info string parsing --------------------------------------------
@@ -476,44 +514,160 @@ enum PairStep {
 }
 
 /// The new verdict over a block that took no old verdict: which old
-/// it reworks, proven by steps — the structure decides first, then
-/// the content proofs in the strength order; any ambiguity silences
-/// the block. The alone step: the group holds exactly this new and
-/// one old. The containment step: the old sits whole inside the
-/// new. The anchor step: the shared line runs around the reworked
-/// middle, strong on its own, weak only beside its old. The
-/// vocabulary step: the longest identifier words of the old all sit
-/// in the new.
-fn find_paired_old(new: &str, new_index: usize, group_size: usize, olds: &[(usize, &str)]) -> Option<usize> {
-    match find_paired_old_alone(group_size, olds) {
+/// it reworks. The base steps decide first, the leftover step closes
+/// a new the base left without a proof.
+fn find_paired_old(
+    new: &str,
+    new_index: usize,
+    news: &[(usize, &str)],
+    olds: &[(usize, &str)],
+    labels: &HashMap<usize, BlockLabel>,
+) -> Option<usize> {
+    match find_paired_old_base(new, new_index, news, olds, labels) {
         PairStep::Paired(old_index) => return Some(old_index),
         PairStep::Reject => return None,
+        PairStep::Next => {}
+    }
+    match find_paired_old_leftover(new_index, news, olds, labels) {
+        PairStep::Paired(old_index) => Some(old_index),
+        _ => None,
+    }
+}
+
+/// The base steps of the verdict: the model's marker decides first,
+/// then the structure, then the content proofs in the strength
+/// order; any ambiguity silences the block. The labeled step: the
+/// marker lines pair the labeled neighbors. The alone step: the
+/// group holds exactly this new and one old. The containment step:
+/// the old sits whole inside the new. The anchor step: the shared
+/// line runs around the reworked middle, strong on its own, weak
+/// only beside its old. The islands step: the shared lines keep
+/// their order anywhere in the pair. The vocabulary step: the
+/// rarest identifier words of the old all sit in the new. `Next` =
+/// no proof here — the leftover step decides, or silence.
+fn find_paired_old_base(
+    new: &str,
+    new_index: usize,
+    news: &[(usize, &str)],
+    olds: &[(usize, &str)],
+    labels: &HashMap<usize, BlockLabel>,
+) -> PairStep {
+    match find_paired_old_labeled(new_index, labels, olds) {
+        PairStep::Paired(old_index) => return PairStep::Paired(old_index),
+        PairStep::Reject => return PairStep::Reject,
+        PairStep::Next => {}
+    }
+    match find_paired_old_alone(news.len(), olds) {
+        PairStep::Paired(old_index) => return PairStep::Paired(old_index),
+        PairStep::Reject => return PairStep::Reject,
         PairStep::Next => {}
     }
     match find_paired_old_contained(new, olds) {
-        PairStep::Paired(old_index) => return Some(old_index),
-        PairStep::Reject => return None,
+        PairStep::Paired(old_index) => return PairStep::Paired(old_index),
+        PairStep::Reject => return PairStep::Reject,
         PairStep::Next => {}
     }
     match find_paired_old_anchored(new, new_index, olds) {
-        PairStep::Paired(old_index) => return Some(old_index),
-        PairStep::Reject => return None,
+        PairStep::Paired(old_index) => return PairStep::Paired(old_index),
+        PairStep::Reject => return PairStep::Reject,
+        PairStep::Next => {}
+    }
+    match find_paired_old_islands(new, olds) {
+        PairStep::Paired(old_index) => return PairStep::Paired(old_index),
+        PairStep::Reject => return PairStep::Reject,
         PairStep::Next => {}
     }
     match find_paired_old_words(new, olds) {
-        PairStep::Paired(old_index) => return Some(old_index),
-        PairStep::Reject => return None,
+        PairStep::Paired(old_index) => return PairStep::Paired(old_index),
+        PairStep::Reject => return PairStep::Reject,
         PairStep::Next => {}
     }
-    None
+    PairStep::Next
 }
 
-/// The alone step, the structural proof and the first in the order:
+/// The leftover step, the last in the order and the only one
+/// without a content proof — the same structural bet as the alone
+/// step, applied to the group's remainder: every other new is
+/// decided by the base steps and exactly one old stays unclaimed.
+/// A second new without a proof is ambiguity — silence.
+fn find_paired_old_leftover(
+    new_index: usize,
+    news: &[(usize, &str)],
+    olds: &[(usize, &str)],
+    labels: &HashMap<usize, BlockLabel>,
+) -> PairStep {
+    // the base verdicts of the other news, recomputed — the verdict
+    // never depends on the scan order of the group
+    let mut claimed: HashSet<usize> = HashSet::new();
+    for &(other_index, other) in news {
+        if other_index == new_index {
+            continue;
+        }
+        match find_paired_old_base(other, other_index, news, olds, labels) {
+            // a second new without a proof: the remainder is no pair
+            PairStep::Next => return PairStep::Reject,
+            PairStep::Paired(old_index) => {
+                claimed.insert(old_index);
+            }
+            PairStep::Reject => {}
+        }
+    }
+    let mut rest = olds
+        .iter()
+        .map(|(old_index, _)| *old_index)
+        .filter(|old_index| !claimed.contains(old_index));
+    match (rest.next(), rest.next()) {
+        (Some(old_index), None) => PairStep::Paired(old_index),
+        _ => PairStep::Next,
+    }
+}
+
+/// The labeled step, the first in the order: the answer format may
+/// mark an old and its rework with a lone Old or New word line above
+/// the fences. The labeled members of the group walk in the scan
+/// order; two consecutive labeled members with different labels
+/// pair — both directions, Old above New or New above Old — and the
+/// old side must hold the disk verdict. A labeled old without it
+/// pairs nothing yet keeps its slot: dropping it would fake the
+/// adjacency of the next pair. The label is the model's own claim —
+/// no content proof runs.
+fn find_paired_old_labeled(new_index: usize, labels: &HashMap<usize, BlockLabel>, olds: &[(usize, &str)]) -> PairStep {
+    // the labeled members in the scan order
+    let mut walk: Vec<(usize, BlockLabel)> = labels.iter().map(|(&index, &label)| (index, label)).collect();
+    walk.sort_by_key(|(index, _)| *index);
+    let mut cursor = 0usize;
+    while cursor + 1 < walk.len() {
+        let (a_index, a_label) = walk[cursor];
+        let (b_index, b_label) = walk[cursor + 1];
+        // the old side by label must hold the disk verdict
+        let old_index = match (a_label, b_label) {
+            (BlockLabel::Old, BlockLabel::New) => Some(a_index),
+            (BlockLabel::New, BlockLabel::Old) => Some(b_index),
+            _ => None,
+        }
+        .filter(|&index| olds.iter().any(|&(old_index, _)| old_index == index));
+        match old_index {
+            Some(old_index) => {
+                if a_index == new_index || b_index == new_index {
+                    return PairStep::Paired(old_index);
+                }
+                // the pair is consumed: both leave the walk
+                cursor += 2;
+            }
+            // no pair here — the same labels or a breaker: the walk
+            // steps one member further
+            None => cursor += 1,
+        }
+    }
+    PairStep::Next
+}
+
+/// The alone step, the structural proof, next after the marker:
 /// the group holds exactly this new and one old — the structure
 /// decides before any content scan; the answer format shows the old
 /// and its rework side by side.
-fn find_paired_old_alone(group_size: usize, olds: &[(usize, &str)]) -> PairStep {
-    if group_size == 2 && olds.len() == 1 {
+fn find_paired_old_alone(news_len: usize, olds: &[(usize, &str)]) -> PairStep {
+    if news_len == 1 && olds.len() == 1 {
         PairStep::Paired(olds[0].0)
     } else {
         PairStep::Next
@@ -548,7 +702,9 @@ fn find_paired_old_contained(new: &str, olds: &[(usize, &str)]) -> PairStep {
 
 /// The anchor step: the shared line runs above and below the
 /// reworked middle — an equal blank line bridges a run without
-/// weight, formatting is not signal. Strong — the shared lines
+/// weight, formatting is not signal; before the first weighted
+/// shared line a rewritten edge line steps aside — a rework often
+/// touches the first or the last line of the block. Strong — the shared lines
 /// cover at least half of the old, two at the minimum — proves the
 /// pair wherever it sits; weak — only the old right above the new,
 /// the answer format puts them side by side. Two strong candidates
@@ -573,27 +729,41 @@ fn find_paired_old_anchored(new: &str, new_index: usize, olds: &[(usize, &str)])
         let limit = old_lines.len().min(new_lines.len());
         let mut prefix = 0;
         let mut prefix_weight = 0;
+        // the edge debris: before the first weighted shared line, a
+        // rewritten edge line steps aside — an equal blank line does
+        // not spend the skip
+        let mut skip = ANCHOR_EDGE_SKIP;
         while prefix < limit {
             let old_line = old_lines[prefix].trim();
-            if old_line != new_lines[prefix].trim() {
+            if old_line == new_lines[prefix].trim() {
+                if !old_line.is_empty() {
+                    prefix_weight += 1;
+                }
+                prefix += 1;
+            } else if prefix_weight == 0 && skip > 0 {
+                skip -= 1;
+                prefix += 1;
+            } else {
                 break;
             }
-            if !old_line.is_empty() {
-                prefix_weight += 1;
-            }
-            prefix += 1;
         }
         let mut suffix = 0;
         let mut suffix_weight = 0;
+        let mut skip = ANCHOR_EDGE_SKIP;
         while suffix < limit - prefix {
             let old_line = old_lines[old_lines.len() - 1 - suffix].trim();
-            if old_line != new_lines[new_lines.len() - 1 - suffix].trim() {
+            let new_line = new_lines[new_lines.len() - 1 - suffix].trim();
+            if old_line == new_line {
+                if !old_line.is_empty() {
+                    suffix_weight += 1;
+                }
+                suffix += 1;
+            } else if suffix_weight == 0 && skip > 0 {
+                skip -= 1;
+                suffix += 1;
+            } else {
                 break;
             }
-            if !old_line.is_empty() {
-                suffix_weight += 1;
-            }
-            suffix += 1;
         }
         if prefix_weight < 1 || suffix_weight < 1 {
             continue;
@@ -621,27 +791,85 @@ fn find_paired_old_anchored(new: &str, new_index: usize, olds: &[(usize, &str)])
     }
 }
 
-/// The vocabulary step, the last in the order: the longest
-/// identifier-like words of the old — the domain names — survive a
-/// rework more often than its lines; every word of the set must sit
-/// in the new. One candidate proves the pair, two reject it.
-fn find_paired_old_words(new: &str, olds: &[(usize, &str)]) -> PairStep {
-    // the identifier runs of the new: whole tokens, never fragments
-    let new_words: HashSet<&str> = new
-        .split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
-        .filter(|word| word.len() >= 4)
-        .collect();
+/// The islands step: the shared trimmed lines keep their order
+/// anywhere in the pair — a rework may rewrite both edges while the
+/// middle survives; the anchored runs never see it. An equal blank
+/// line carries no weight and never breaks the order. The matched
+/// lines cover at least half of the old, two at the minimum — the
+/// strong run's floor. One candidate proves the pair, two reject it.
+fn find_paired_old_islands(new: &str, olds: &[(usize, &str)]) -> PairStep {
+    // the weighted lines only: the blanks drop out before the walk
+    let new_lines: Vec<&str> = new.lines().map(str::trim).filter(|line| !line.is_empty()).collect();
     let mut found: Option<usize> = None;
     for &(old_index, old) in olds {
-        // the unique qualified words of the old, the longest first:
-        // the stable sort keeps the first-seen order on length ties
+        let old_lines: Vec<&str> = old.lines().map(str::trim).filter(|line| !line.is_empty()).collect();
+        // the floor counts every old line, the weight — the shared
+        // non-empty ones; the same arithmetic as the strong run
+        let floor = usize::max(2, old.lines().count() / 2);
+        if lcs_len(&old_lines, &new_lines) >= floor {
+            if found.is_some() {
+                return PairStep::Reject;
+            }
+            found = Some(old_index);
+        }
+    }
+    match found {
+        Some(old_index) => PairStep::Paired(old_index),
+        None => PairStep::Next,
+    }
+}
+
+/// The length of the longest common subsequence of the two lines.
+fn lcs_len(a: &[&str], b: &[&str]) -> usize {
+    let mut row = vec![0usize; b.len() + 1];
+    for &a_line in a {
+        let mut prev = 0;
+        for (index, &b_line) in b.iter().enumerate() {
+            let tmp = row[index + 1];
+            row[index + 1] = if a_line == b_line {
+                prev + 1
+            } else {
+                usize::max(row[index], row[index + 1])
+            };
+            prev = tmp;
+        }
+    }
+    row[b.len()]
+}
+
+/// The vocabulary step, the last content proof in the order: the
+/// rarest identifier-like words of the old — the words separating it
+/// from the other olds, the length breaking the rarity ties — must
+/// all sit in the new: the domain names survive a rework more often
+/// than its lines. One candidate proves the pair, two reject it.
+fn find_paired_old_words(new: &str, olds: &[(usize, &str)]) -> PairStep {
+    // the identifier runs of the new: whole tokens, never fragments
+    let new_words: HashSet<&str> = identifier_words(new).collect();
+    // the word sets of the olds: the rarity of a word counts in how
+    // many other olds it sits
+    let old_sets: Vec<HashSet<&str>> = olds
+        .iter()
+        .map(|(_, old)| identifier_words(old).collect())
+        .collect();
+    let mut found: Option<usize> = None;
+    for (old_pos, &(old_index, old)) in olds.iter().enumerate() {
+        // the unique qualified words of the old, the rarest first:
+        // a word separating the old from its neighbors outranks the
+        // shared boilerplate; the length breaks the rarity ties, the
+        // stable sort keeps the first-seen order on full ties
         let mut seen: HashSet<&str> = HashSet::new();
-        let mut pool: Vec<&str> = old
-            .split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
-            .filter(|word| word.len() >= 4)
+        let mut pool: Vec<&str> = identifier_words(old)
             .filter(|word| seen.insert(word))
             .collect();
-        pool.sort_by_key(|word| std::cmp::Reverse(word.len()));
+        pool.sort_by_key(|word| {
+            let rarity = old_sets
+                .iter()
+                .enumerate()
+                .filter(|&(other_pos, _)| other_pos != old_pos)
+                .filter(|(_, set)| set.contains(*word))
+                .count();
+            (rarity, std::cmp::Reverse(word.len()))
+        });
         pool.truncate(PAIRED_OLD_WORDS);
         if pool.len() < PAIRED_OLD_WORDS {
             continue;
@@ -657,6 +885,14 @@ fn find_paired_old_words(new: &str, olds: &[(usize, &str)]) -> PairStep {
         Some(old_index) => PairStep::Paired(old_index),
         None => PairStep::Next,
     }
+}
+
+/// The identifier-like words of a text: the runs of alphanumerics
+/// and underscores, whole tokens never fragments; the words shorter
+/// than four stay out.
+fn identifier_words(text: &str) -> impl Iterator<Item = &str> {
+    text.split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
+        .filter(|word| word.len() >= 4)
 }
 
 // ---- meta: the meta assembly and injection ------------------------------------
