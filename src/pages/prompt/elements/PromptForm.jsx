@@ -10,12 +10,12 @@ import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Formik } from 'formik'
 import * as Yup from 'yup'
-import { Box, Button, List, ListItem, Stack, TextField, Typography } from '@mui/material'
+import { Box, Button, Stack, TextField } from '@mui/material'
 
 import { SaveButton } from '../../components/buttons'
 import { DeleteDialog } from '../../components/dialogs'
 import { ErrorAlert, SuccessAlert } from '../../components/alerts'
-import { GlobalKeysPlate } from '../../components/prompt'
+import { PromptKeysPlate } from '../../components/views'
 import { AppNav, AppUtils } from '../../../utils'
 import { AppRoutes } from '../../../constants'
 import { PromptsMethod, UiMethod, useFormState } from '../../../core'
@@ -136,6 +136,11 @@ export function PromptForm(props) {
               onClose={() => setErrors({ submit: null })}
             />
             <Stack spacing={2}>
+              <PromptKeysPlate
+                stableOnly={props.kind === 'global'}
+                exclude={props.variables.map(variable => variable.name)}
+                variables={isApp ? props.variables : []}
+              />
               <TextField
                 fullWidth
                 required={!isApp}
@@ -158,32 +163,6 @@ export function PromptForm(props) {
                   },
                 }}
               />
-              <GlobalKeysPlate
-                stableOnly={props.kind === 'global'}
-                exclude={props.variables.map(variable => variable.name)}
-              />
-              {isApp && props.variables.length > 0 && (
-                <Stack spacing={0.5}>
-                  <Typography variant={'body2'} color={'text.secondary'}>
-                    {t('prompt.t_variables')}
-                  </Typography>
-                  <List dense disablePadding>
-                    {props.variables.map(variable => (
-                      <ListItem key={variable.name} disableGutters sx={{ py: 0.25 }}>
-                        <Box
-                          component={'span'}
-                          sx={{ fontFamily: 'monospace', marginRight: 1, color: 'text.primary' }}
-                        >
-                          {`{${variable.name}}`}
-                        </Box>
-                        <Typography variant={'body2'} color={'text.secondary'}>
-                          {t(variable.description)}
-                        </Typography>
-                      </ListItem>
-                    ))}
-                  </List>
-                </Stack>
-              )}
               <TextField
                 fullWidth
                 required={!isApp}
