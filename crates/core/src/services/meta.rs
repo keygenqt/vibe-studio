@@ -361,19 +361,20 @@ fn get_blocks(text: &str) -> Vec<Block> {
 
 /// The label of a fence: the nearest non-empty line of the two above
 /// it, stripped to letters and digits and lowered — `New`, `**New**`,
-/// `#NEW` and `New:` read the same; a prose line never matches.
+/// `#NEW` and `New:` read the same; a prose line never matches. The
+/// marker word answers in the three studio locales — en, ru, cn.
 fn fence_label(above: &str) -> Option<BlockLabel> {
     above
         .lines()
         .rev()
         .take(2)
         .find_map(|line| {
-            let cleaned = line.chars().filter(|c| c.is_ascii_alphanumeric()).collect::<String>();
-            (!cleaned.is_empty()).then(|| cleaned.to_ascii_lowercase())
+            let cleaned = line.chars().filter(|c| c.is_alphanumeric()).collect::<String>();
+            (!cleaned.is_empty()).then(|| cleaned.to_lowercase())
         })
         .and_then(|cleaned| match cleaned.as_str() {
-            "old" => Some(BlockLabel::Old),
-            "new" => Some(BlockLabel::New),
+            "old" | "старый" | "старая" | "старое" | "старые" | "旧" => Some(BlockLabel::Old),
+            "new" | "новый" | "новая" | "новое" | "новые" | "新" => Some(BlockLabel::New),
             _ => None,
         })
 }
@@ -847,10 +848,7 @@ fn find_paired_old_words(new: &str, olds: &[(usize, &str)]) -> PairStep {
     let new_words: HashSet<&str> = identifier_words(new).collect();
     // the word sets of the olds: the rarity of a word counts in how
     // many other olds it sits
-    let old_sets: Vec<HashSet<&str>> = olds
-        .iter()
-        .map(|(_, old)| identifier_words(old).collect())
-        .collect();
+    let old_sets: Vec<HashSet<&str>> = olds.iter().map(|(_, old)| identifier_words(old).collect()).collect();
     let mut found: Option<usize> = None;
     for (old_pos, &(old_index, old)) in olds.iter().enumerate() {
         // the unique qualified words of the old, the rarest first:
@@ -858,9 +856,7 @@ fn find_paired_old_words(new: &str, olds: &[(usize, &str)]) -> PairStep {
         // shared boilerplate; the length breaks the rarity ties, the
         // stable sort keeps the first-seen order on full ties
         let mut seen: HashSet<&str> = HashSet::new();
-        let mut pool: Vec<&str> = identifier_words(old)
-            .filter(|word| seen.insert(word))
-            .collect();
+        let mut pool: Vec<&str> = identifier_words(old).filter(|word| seen.insert(word)).collect();
         pool.sort_by_key(|word| {
             let rarity = old_sets
                 .iter()
