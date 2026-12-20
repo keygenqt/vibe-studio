@@ -8,6 +8,7 @@
 
 use anyhow::Result;
 
+use studio_states::ChatData;
 use studio_states::GroupChatData;
 use studio_states::GroupChatHistoryData;
 use studio_states::Store;
@@ -60,6 +61,25 @@ pub fn delete_group_chat(store: &Store, id: i32) -> Result<()> {
     studio_states::delete_group_chats(store, id)?;
     studio_states::delete_group_chat(store, id)?;
     studio_states::delete_group_chat_history(store, id)?;
+    Ok(())
+}
+
+/// Clears the group: deletes every chat of the group with its
+/// history; a selected chat falls out of the app-wide selection —
+/// the group and its life record stay. The UI is not trusted: the
+/// group must exist.
+pub fn clear_group_chats(store: &Store, group_chat_id: i32) -> Result<()> {
+    studio_states::get_group_chat(store, group_chat_id)?;
+    let chats: Vec<ChatData> = studio_states::get_chats(store)?
+        .into_iter()
+        .filter(|chat| chat.group_chat_id == group_chat_id)
+        .collect();
+    for chat in &chats {
+        let chat_id = chat.id.expect("stored chat id");
+        studio_states::delete_chat_histories(store, chat_id)?;
+        studio_states::clear_group_chat_history_selected_chat(store, chat_id)?;
+    }
+    studio_states::delete_group_chats(store, group_chat_id)?;
     Ok(())
 }
 

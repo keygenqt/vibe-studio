@@ -26,6 +26,10 @@ pub struct GroupChatData {
     /// save never writes it.
     #[serde(default)]
     pub position: i32,
+    /// The count of the group's chats; rides the row to the shell,
+    /// the save never writes it.
+    #[serde(default)]
+    pub chat_count: i32,
 }
 
 impl From<studio_core::GroupChatData> for GroupChatData {
@@ -38,6 +42,7 @@ impl From<studio_core::GroupChatData> for GroupChatData {
             icon: data.icon,
             icon_color: data.icon_color,
             position: data.position,
+            chat_count: data.chat_count,
         }
     }
 }
@@ -52,6 +57,9 @@ impl From<&GroupChatData> for studio_core::GroupChatData {
             icon: data.icon.clone(),
             icon_color: data.icon_color.clone(),
             position: data.position,
+            // the count is a read-side fact: the write contract
+            // carries none
+            chat_count: 0,
         }
     }
 }

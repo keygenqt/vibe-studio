@@ -13,6 +13,9 @@ export const GroupsChatMethod = {
   deleteGroupChat: function (id) {
     return GroupsChatTauri.deleteGroupChat(id)
   },
+  clearGroupChats: function (id) {
+    return GroupsChatTauri.clearGroupChats(id)
+  },
   saveChat: function (chat) {
     return GroupsChatTauri.saveChat(chat)
   },

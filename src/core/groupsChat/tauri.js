@@ -23,6 +23,9 @@ export const GroupsChatTauri = {
   deleteGroupChat: async function (id) {
     return invoke('delete_group_chat', { id })
   },
+  clearGroupChats: async function (id) {
+    return invoke('clear_group_chats', { id })
+  },
   getChats: async function () {
     return invoke('get_chats', {})
   },

@@ -32,6 +32,8 @@ export function GroupChatForm(props) {
   const { formState } = useFormState()
   const isEdit = Boolean(props.isEdit)
   const [openDelete, setOpenDelete] = React.useState(false)
+  const [openClear, setOpenClear] = React.useState(false)
+  const [clearDone, setClearDone] = React.useState(false)
   const [noModelsOpen, setNoModelsOpen] = React.useState(true)
 
   React.useEffect(() => {
@@ -109,15 +111,36 @@ export function GroupChatForm(props) {
                   })
               }}
             />
+            <DeleteDialog
+              open={openClear}
+              title={t('group_chat.t_clear_title')}
+              text={t('group_chat.t_clear_text')}
+              confirmText={t('group_chat.t_clear')}
+              onCancel={() => setOpenClear(false)}
+              onConfirm={() => {
+                GroupsChatMethod.clearGroupChats(props.id)
+                  .then(() => {
+                    setOpenClear(false)
+                    setClearDone(true)
+                  })
+                  .catch(error => {
+                    setOpenClear(false)
+                    setErrors({ submit: AppUtils.backendMessage(t, error) })
+                  })
+              }}
+            />
             <InfoAlert
               open={noModelsOpen && props.models.length === 0}
               text={t('group_chat.t_no_models')}
               onClose={() => setNoModelsOpen(false)}
             />
             <SuccessAlert
-              open={Boolean(status?.saved)}
-              text={t('group_chat.t_saved')}
-              onClose={() => setStatus(undefined)}
+              open={Boolean(status?.saved) || clearDone}
+              text={clearDone ? t('group_chat.t_cleared') : t('group_chat.t_saved')}
+              onClose={() => {
+                setStatus(undefined)
+                setClearDone(false)
+              }}
             />
             <ErrorAlert
               open={Boolean(errors.submit)}
@@ -235,6 +258,11 @@ export function GroupChatForm(props) {
                     {t('group_chat.t_delete')}
                   </Button>
                 )}
+                {isEdit && props.hasChats && (
+                  <Button variant={'outlined'} onClick={() => setOpenClear(true)}>
+                    {t('group_chat.t_clear')}
+                  </Button>
+                )}
                 <Box sx={{ flexGrow: 1 }} />
                 <SaveButton isSubmitting={isSubmitting} disabled={props.models.length === 0} />
               </Stack>
@@ -256,4 +284,5 @@ GroupChatForm.propTypes = {
   iconColor: PropTypes.string,
   providers: PropTypes.array.isRequired,
   models: PropTypes.array.isRequired,
+  hasChats: PropTypes.bool.isRequired,
 }

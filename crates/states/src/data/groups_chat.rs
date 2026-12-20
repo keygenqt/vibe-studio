@@ -31,6 +31,9 @@ pub struct GroupChatData {
     /// Store-owned display order: written only by the reorder
     /// command, rides the row to the shell.
     pub position: i32,
+    /// The count of the group's chats; not a column — filled by the
+    /// reads, a fresh insert carries 0.
+    pub chat_count: i32,
 }
 
 diesel::table! {
@@ -83,6 +86,7 @@ impl From<GroupChatRow> for GroupChatData {
             icon: row.icon,
             icon_color: row.icon_color,
             position: row.position,
+            chat_count: 0,
         }
     }
 }
@@ -102,21 +106,35 @@ impl From<&GroupChatData> for GroupChatNewData {
 
 impl Store {
     /// All chat groups in stored order: position first, untouched
-    /// rows (default 0) above the dragged ones by id.
+    /// rows (default 0) above the dragged ones by id. The chat
+    /// counts ride along from one GROUP BY query.
     pub(crate) fn get_groups_chat(&self) -> Result<Vec<GroupChatData>> {
+        let mut conn = self.lock();
+        let counts = Self::count_group_chats(&mut *conn)?;
         Ok(groups_chat::table
             .order((groups_chat::position.asc(), groups_chat::id.desc()))
-            .load::<GroupChatRow>(&mut *self.lock())?
+            .load::<GroupChatRow>(&mut *conn)?
             .into_iter()
-            .map(GroupChatData::from)
+            .map(|row| {
+                let mut data = GroupChatData::from(row);
+                data.chat_count = counts.get(&data.id.expect("stored group id")).copied().unwrap_or(0);
+                data
+            })
             .collect())
     }
 
-    /// Loads one group by id.
+    /// Loads one group by id, with its chat count.
     pub(crate) fn get_group_chat(&self, id: i32) -> Result<GroupChatData> {
-        self.find_by_id::<_, GroupChatRow>(groups_chat::table, id)?
+        let mut data = self
+            .find_by_id::<_, GroupChatRow>(groups_chat::table, id)?
             .map(GroupChatData::from)
-            .ok_or_else(|| anyhow!("Group chat {id} not found."))
+            .ok_or_else(|| anyhow!("Group chat {id} not found."))?;
+        let mut conn = self.lock();
+        data.chat_count = Self::count_group_chats(&mut *conn)?
+            .get(&id)
+            .copied()
+            .unwrap_or(0);
+        Ok(data)
     }
 
     /// Inserts a new group (`id = None`) or updates the one with the

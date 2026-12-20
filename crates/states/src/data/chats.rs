@@ -7,6 +7,8 @@ use anyhow::Result;
 use anyhow::anyhow;
 use diesel::prelude::*;
 
+use std::collections::HashMap;
+
 use crate::Store;
 
 /// Auto-name pool: a fresh chat picks one at random. English keys —
@@ -200,5 +202,15 @@ impl Store {
     /// cleanup behind the group deletion.
     pub(crate) fn delete_group_chats(&self, group_chat_id: i32) -> Result<usize> {
         self.delete_where(chats::table, chats::group_chat_id.eq(group_chat_id))
+    }
+
+    /// The chat counts per group, one GROUP BY query — the ride-along
+    /// fact of the group rows; runs on the caller's connection.
+    pub(crate) fn count_group_chats(conn: &mut SqliteConnection) -> Result<HashMap<i32, i32>> {
+        let rows: Vec<(i32, i64)> = chats::table
+            .group_by(chats::group_chat_id)
+            .select((chats::group_chat_id, diesel::dsl::count_star()))
+            .load(conn)?;
+        Ok(rows.into_iter().map(|(id, count)| (id, count as i32)).collect())
     }
 }

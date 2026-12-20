@@ -55,6 +55,14 @@ pub fn delete_group_chat(window: WebviewWindow, store: State<Store>, id: i32) ->
     OkEmit(&window, GroupsChatData::new(&store))
 }
 
+/// Deletes every chat of the group with its history; emits and
+/// returns the fresh state of the groups chat block.
+#[tauri::command]
+pub fn clear_group_chats(window: WebviewWindow, store: State<Store>, id: i32) -> Result<GroupsChatData, String> {
+    studio_core::clear_group_chats(&store, id).map_err(|e| e.to_string())?;
+    OkEmit(&window, GroupsChatData::new(&store))
+}
+
 /// Persists the group display order: the ids in the final order;
 /// emits and returns the fresh state of the groups chat block.
 #[tauri::command]

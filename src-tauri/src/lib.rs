@@ -122,6 +122,7 @@ pub fn run() {
             groups_chat::commands::get_group_chat,
             groups_chat::commands::save_group_chat,
             groups_chat::commands::delete_group_chat,
+            groups_chat::commands::clear_group_chats,
             groups_chat::commands::set_group_chat_positions,
             groups_chat::commands::get_chats,
             groups_chat::commands::save_chat,

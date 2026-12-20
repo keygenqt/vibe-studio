@@ -25,6 +25,8 @@ export function GroupChatPage() {
   // any resource failed: the error paints over the loader
   const failure = rowError ?? providersError ?? modelsError
   const ready = rowReady && providersReady && modelsReady
+  // the clear action needs a group with chats
+  const hasChats = Boolean(groupChat?.chatCount)
 
   return (
     <OutletLayout ready={ready} error={failure}>
@@ -43,6 +45,7 @@ export function GroupChatPage() {
             modelId={groupChat?.modelId}
             icon={groupChat?.icon}
             iconColor={groupChat?.iconColor}
+            hasChats={hasChats}
             providers={providers ?? []}
             models={models ?? []}
           />

@@ -59,6 +59,7 @@ pub use pub_chat::delete_chat;
 pub use pub_chat::get_chat;
 pub use pub_chat::get_chats;
 pub use pub_chat::save_chat;
+pub use pub_groups_chat::clear_group_chats;
 pub use pub_groups_chat::delete_group_chat;
 pub use pub_groups_chat::get_group_chat;
 pub use pub_groups_chat::get_group_chat_histories;
