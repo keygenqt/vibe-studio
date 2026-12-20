@@ -13,8 +13,7 @@ pub enum ClipboardRead {
         /// The clipboard text.
         text: String,
     },
-    /// File references: a file-manager copy or `file://` text that
-    /// resolves to existing targets.
+    /// File references: the native file-list copy of a file manager.
     Files {
         /// The referenced paths.
         paths: Vec<std::path::PathBuf>,

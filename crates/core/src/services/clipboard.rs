@@ -17,7 +17,6 @@ use clipboard_rs::Clipboard;
 use clipboard_rs::ClipboardContext;
 use clipboard_rs::RustImageData;
 use clipboard_rs::common::RustImage;
-use url::Url;
 
 use crate::data::ClipboardRead;
 
@@ -66,8 +65,7 @@ pub(crate) fn read_image() -> Option<String> {
     .flatten()
 }
 
-/// File paths copied in a file manager: the native list first, the
-/// `file://` text fallback second.
+/// File paths copied in a file manager — the native file list only.
 pub(crate) fn read_files() -> Vec<PathBuf> {
     if let Ok(files) = with(|ctx| ctx.get_files().unwrap_or_default()) {
         let paths: Vec<PathBuf> = files.into_iter().map(PathBuf::from).collect();
@@ -75,17 +73,11 @@ pub(crate) fn read_files() -> Vec<PathBuf> {
             return paths;
         }
     }
-    // the text fallback counts as files only when the targets exist
-    if let Some(text) = with(|ctx| ctx.get_text().ok()).ok().flatten() {
-        if let Some(paths) = file_targets(&text) {
-            return paths;
-        }
-    }
     Vec::new()
 }
 
-/// The clipboard content by priority: files → text → image. A text
-/// whose every line is an existing absolute path reads as files.
+/// The clipboard content by priority: files → text → image. Pasted
+/// text always stays text — only the native file list is files.
 pub(crate) fn read_all() -> Option<ClipboardRead> {
     // a file manager puts a text twin (the file name) next to the
     // native file list — the files must win over the text
@@ -95,42 +87,10 @@ pub(crate) fn read_all() -> Option<ClipboardRead> {
     }
     if let Some(raw) = read_text() {
         if !raw.is_empty() {
-            if let Some(paths) = file_targets(&raw) {
-                return Some(ClipboardRead::Files { paths });
-            }
             return Some(ClipboardRead::Text { text: raw });
         }
     }
     read_image().map(|png| ClipboardRead::Image { png })
-}
-
-/// Text as file targets: every line must be an existing absolute
-/// path — listings like tree and prose stay text.
-fn file_targets(text: &str) -> Option<Vec<PathBuf>> {
-    let paths = parse_uri_list(text);
-    if !paths.is_empty() && paths.iter().all(|path| path.is_absolute() && path.exists()) {
-        return Some(paths);
-    }
-    None
-}
-
-/// Parses text/uri-list (or plain path lines) into paths: skips
-/// comments and the GNOME `copy`/`cut` markers, decodes percent
-/// encoding, passes plain paths through as is.
-fn parse_uri_list(text: &str) -> Vec<PathBuf> {
-    text.lines()
-        .map(str::trim)
-        .filter(|line| !line.is_empty() && !line.starts_with('#'))
-        .filter_map(|line| {
-            if line.starts_with("file://") {
-                Url::parse(line).ok()?.to_file_path().ok()
-            } else if line == "cut" || line == "copy" {
-                None
-            } else {
-                Some(PathBuf::from(line))
-            }
-        })
-        .collect()
 }
 
 /// Runs one clipboard operation on the shared context, created once
