@@ -28,8 +28,8 @@ let translateSeq = 0
 // the newest per kind wins — the markdown reparse cost drops with the rate
 const STREAM_COMMIT_INTERVAL = 100
 
-// the coalescer of one stream generation: `push` holds a chunk, `flush`
-// paints the held snapshots — a stale generation drops them
+// the coalescer of one chat stream generation: `push` holds a chunk,
+// `flush` paints the held snapshots — a stale generation drops them
 const streamCoalescer = (seq, chatId) => {
   let timer = null
   let pending = null
@@ -41,10 +41,9 @@ const streamCoalescer = (seq, chatId) => {
     if (pending === null) return
     const snapshot = pending
     pending = null
-    if (seq !== streamSeq) return
-    // the block event may close the copy mid-flight: the held
-    // snapshot must not resurrect it before the settle
-    if (store.getState().chat.stream?.seq !== seq) return
+    // the slot must still hold this generation: a newer send of the
+    // chat or the block event closing the copy drops the held frame
+    if (store.getState().chat.streams[chatId]?.seq !== seq) return
     Object.entries(snapshot).forEach(([kind, text]) =>
       store.dispatch(chatStreamAppend({ seq, chatId, kind, text }))
     )
@@ -65,7 +64,8 @@ const streamCoalescer = (seq, chatId) => {
   return { push, flush, drop }
 }
 
-// the newest generation wins: stale streams paint and reset nothing
+// the newest generation of the chat wins: stale streams paint and
+// reset nothing
 const runStream = async (chatId, invoke) => {
   const seq = ++streamSeq
   // the gesture stamps the idle base: the counter counts the cache age
@@ -81,7 +81,9 @@ const runStream = async (chatId, invoke) => {
   let sawText = false
   try {
     await invoke(chunk => {
-      if (done || seq !== streamSeq) return
+      // the chat's slot must hold this generation: a newer send of
+      // the chat or the block event closing the copy drops the chunk
+      if (done || store.getState().chat.streams[chatId]?.seq !== seq) return
       push(chunk)
       if (chunk.kind === 'text' && !sawText) {
         sawText = true
@@ -101,9 +103,9 @@ const runStream = async (chatId, invoke) => {
   } catch (err) {
     // the failed path may carry no event: the tail paints and the
     // stream closes here
-    if (seq === streamSeq) {
+    if (store.getState().chat.streams[chatId]?.seq === seq) {
       flush()
-      store.dispatch(chatStreamFinal(seq))
+      store.dispatch(chatStreamFinal({ chatId, seq }))
     }
     throw err
   } finally {

@@ -69,7 +69,20 @@ export function AppLayout(props) {
       <Box sx={{ height: 1, display: 'flex', flexDirection: 'column' }}>
         {/* the bar follows the platform: window controls on Linux, traffic lights on macOS */}
         {os === 'linux' ? <LinuxBar /> : <MacosBar />}
-        {props.ready ? <Box sx={{ flexGrow: 1, minHeight: 0 }}>{props.children}</Box> : null}
+        {props.ready ? (
+          <Box
+            sx={{
+              flexGrow: 1,
+              minHeight: 0,
+              // the boot hold keeps the shell unpainted: native scrollbars
+              // composite above the loader overlay in WebKitGTK — nothing
+              // underneath must paint at all
+              visibility: booting ? 'hidden' : undefined,
+            }}
+          >
+            {props.children}
+          </Box>
+        ) : null}
       </Box>
       {/* the same loader screen rides over the frame: the shell builds underneath */}
       {booting && (

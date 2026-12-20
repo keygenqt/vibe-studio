@@ -22,7 +22,8 @@ pub enum ChatStatus {
     Complete,
     /// The model stream is running: the text grows in the row.
     Progress,
-    /// The stream was cut: by the user, or by a newer request to the same model.
+    /// The stream was cut: by the user, or by a newer request to the
+    /// same chat (locally — the same model).
     Cancelled,
     /// A failed request: the error text is kept as the message.
     Error,

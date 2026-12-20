@@ -55,7 +55,10 @@ export function ChatPage() {
   const { draft, chatAttachments } = useComposer({ chatId: cid })
   const { stream, streaming } = useStream(cid)
   const { translateStream } = useTranslate()
-  const [sending, setSending] = React.useState(false)
+  // the sending flags by chat: the page survives the chat switch —
+  // a send in one chat must not hold the composer of another
+  const [sendings, setSendings] = React.useState({})
+  const sending = sendings[cid] ?? false
   // the pending confirmation: {action: 'delete' | 'resend', messageId}
   const [confirm, setConfirm] = React.useState(null)
   // the clear-all confirmation: the wipe touches the whole draft set
@@ -115,7 +118,7 @@ export function ChatPage() {
   const removeAttachment = item => ChatMethod.removeAttachment(cid, item)
   const clearAttachments = () => ChatMethod.clearAttachments(cid)
   const send = (translate, expandLinks) => {
-    setSending(true)
+    setSendings(current => ({ ...current, [cid]: true }))
     // clear input data
     WorkspaceMethod.save({ chatInputSize: CHAT_INPUT_SIZE_MIN })
     // scroll to bottom chat
@@ -123,7 +126,7 @@ export function ChatPage() {
     // send data
     ChatMethod.sendMessage(cid, draft, translate, expandLinks, chatAttachments)
       .catch(err => UiMethod.showErrorMessage(String(err)))
-      .finally(() => setSending(false))
+      .finally(() => setSendings(current => ({ ...current, [cid]: false })))
   }
   const stop = () => ChatMethod.cancelSend(cid)
   const remove = messageId => ChatMethod.deleteMessage(cid, messageId)

@@ -11,17 +11,37 @@ use std::sync::Mutex;
 use std::sync::OnceLock;
 
 use studio_cluster::CancelToken;
+use studio_cluster::ProviderTypeData;
 
-/// The active stream tokens by the provider+model pair. Abort
-/// handles only: the truth about the running streams lives in the
-/// store — the `Progress` rows.
-pub(crate) fn stream_tokens() -> &'static Mutex<HashMap<(String, String), Arc<CancelToken>>> {
-    static TOKENS: OnceLock<Mutex<HashMap<(String, String), Arc<CancelToken>>>> = OnceLock::new();
+/// The stream cancel scope: the local Ollama host cancels by the
+/// provider+model pair, the cloud providers — per chat.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub(crate) enum StreamKey {
+    /// The provider+model pair — the global cancel scope of the local host.
+    Model(String, String),
+    /// The chat id — the per-chat cancel scope of a cloud provider.
+    Chat(i32),
+}
+
+/// The cancel key of a chat stream: the local Ollama host — the
+/// provider+model pair, the cloud providers — the chat.
+pub(crate) fn stream_key(kind: ProviderTypeData, chat_id: i32, provider: &str, model: &str) -> StreamKey {
+    match kind {
+        ProviderTypeData::Ollama => StreamKey::Model(provider.to_string(), model.to_string()),
+        _ => StreamKey::Chat(chat_id),
+    }
+}
+
+/// The active stream tokens by their cancel scope. Abort handles
+/// only: the truth about the running streams lives in the store —
+/// the `Progress` rows.
+pub(crate) fn stream_tokens() -> &'static Mutex<HashMap<StreamKey, Arc<CancelToken>>> {
+    static TOKENS: OnceLock<Mutex<HashMap<StreamKey, Arc<CancelToken>>>> = OnceLock::new();
     TOKENS.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
-/// Cancels the stream token of the provider+model pair, if it runs.
-pub(crate) fn cancel_stream_token(key: &(String, String)) {
+/// Cancels the stream token of the key's scope, if it runs.
+pub(crate) fn cancel_stream_token(key: &StreamKey) {
     if let Some(token) = stream_tokens().lock().expect("stream tokens poisoned").get(key) {
         token.cancel();
     }

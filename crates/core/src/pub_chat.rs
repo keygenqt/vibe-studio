@@ -387,8 +387,8 @@ pub async fn chat_resend_message(
 /// Deletes the message with everything below it — the later messages
 /// lose their context, and the provider's prompt cache falls with the
 /// prefix. The UI is not trusted: the chat must exist, the message
-/// must belong to it. The running stream of the chat's model gives
-/// way: its answer row goes with the tail.
+/// must belong to it. The running stream of the chat gives way: its
+/// answer row goes with the tail.
 pub fn chat_delete_message(store: &Store, chat_id: i32, message_id: i32) -> Result<()> {
     let chat = studio_states::get_chat(store, chat_id)?;
     let histories = studio_states::get_chat_histories(store, chat_id)?;
@@ -398,7 +398,11 @@ pub fn chat_delete_message(store: &Store, chat_id: i32, message_id: i32) -> Resu
     let group = studio_states::get_group_chat(store, chat.group_chat_id)?;
     let model = studio_states::get_provider_model(store, group.model_id)?;
     let provider = studio_states::get_provider(store, model.provider_id)?;
-    tokens::cancel_stream_token(&(provider.provider, model.name));
+    // a stream cannot run on an unknown kind: nothing to cancel, the
+    // deletion must not fail on broken data
+    if let Some(kind) = studio_cluster::get_provider_by_kind(&provider.provider) {
+        tokens::cancel_stream_token(&tokens::stream_key(kind, chat_id, &provider.provider, &model.name));
+    }
     // the in-flight summary of the dying message gives way
     tokens::cancel_summary_token(message_id);
     studio_states::delete_chat_histories_from(store, chat_id, message_id)?;
@@ -470,7 +474,7 @@ pub fn chat_open_attachment(store: &Store, attachment_id: i32) -> Result<()> {
 }
 
 /// The send path shared by send and resend: resolves the chat's
-/// model, yields a running stream of the same model, streams the
+/// model, yields the running stream of the same scope, streams the
 /// answer — the answer row is born with the stream and grows in the
 /// store as the deltas arrive. The user message is already stored:
 /// `skip_id` keeps it out of the context — it goes as the prompt.
@@ -498,12 +502,11 @@ async fn chat_send_stream(
     let settings = studio_states::get_settings(store).unwrap_or_default();
     let streaming = settings.chat_streaming.unwrap_or(true);
 
-    // a running stream of the same model gives way: its token is
-    // cancelled, its own task finalizes the row and reports itself
-    let key = (provider.provider.clone(), model.name.clone());
-    if !studio_states::get_progress_chat_histories(store, &provider.provider, &model.name)?.is_empty() {
-        tokens::cancel_stream_token(&key);
-    }
+    // the running stream of the same scope gives way: its token is
+    // cancelled — the local host is global, a cloud chat is local;
+    // a missing token is a no-op, the store is not asked
+    let key = tokens::stream_key(kind, chat_id, &provider.provider, &model.name);
+    tokens::cancel_stream_token(&key);
 
     // the model context: everything said so far, in order, minus the
     // stored user message — it goes as the prompt itself; only
@@ -564,7 +567,7 @@ async fn chat_send_stream(
     tokens::stream_tokens()
         .lock()
         .expect("stream tokens poisoned")
-        .insert(key.clone(), cancel.clone());
+        .insert(key, cancel.clone());
 
     let mut snapshot = studio_states::get_chat_histories(store, chat_id).unwrap_or_default();
     fill_prompts(store, &mut snapshot);
@@ -729,7 +732,8 @@ async fn chat_send_stream(
     Ok(())
 }
 
-/// Cancels the running stream of the chat's model, if any. The
+/// Cancels the running stream of the chat's cancel scope, if any:
+/// the local Ollama host is global, a cloud chat is local. The
 /// stream task finalizes its row as `Cancelled` and its command
 /// returns the fresh state — the plates arrive with it.
 pub fn chat_cancel_send(store: &Store, chat_id: i32) -> Result<()> {
@@ -737,7 +741,10 @@ pub fn chat_cancel_send(store: &Store, chat_id: i32) -> Result<()> {
     let group = studio_states::get_group_chat(store, chat.group_chat_id)?;
     let model = studio_states::get_provider_model(store, group.model_id)?;
     let provider = studio_states::get_provider(store, model.provider_id)?;
-    tokens::cancel_stream_token(&(provider.provider, model.name));
+    // a stream cannot run on an unknown kind: Stop stays a no-op
+    if let Some(kind) = studio_cluster::get_provider_by_kind(&provider.provider) {
+        tokens::cancel_stream_token(&tokens::stream_key(kind, chat_id, &provider.provider, &model.name));
+    }
     Ok(())
 }
 
@@ -1027,10 +1034,15 @@ pub async fn chat_compress_message(
     };
     let kind =
         studio_cluster::get_provider_by_kind(&provider.provider).ok_or_else(|| anyhow::anyhow!("Unknown provider."))?;
+    // the chat's scope key: the composer Stop (chat_cancel_send)
+    // resolves the same key from the chat's own pair
+    let chat_kind = studio_cluster::get_provider_by_kind(&chat_provider.provider)
+        .ok_or_else(|| anyhow::anyhow!("Unknown provider."))?;
+    let chat_key = tokens::stream_key(chat_kind, chat_id, &chat_provider.provider, &chat_model.name);
 
-    // a running stream of the chat's model gives way: on success its
+    // a running stream of the chat's scope gives way: on success its
     // answer row goes with the history — whatever model compresses
-    tokens::cancel_stream_token(&(chat_provider.provider.clone(), chat_model.name.clone()));
+    tokens::cancel_stream_token(&chat_key);
 
     // the model context: everything said so far, in order — only
     // complete messages count; the compress base goes as the user
@@ -1066,13 +1078,13 @@ pub async fn chat_compress_message(
     )?;
     let attempt_id = attempt.id.expect("stored attempt id");
 
-    // the token registers under the chat's model pair: the composer
-    // Stop (chat_cancel_send) cuts the compression
+    // the token registers under the chat's scope: the composer Stop
+    // (chat_cancel_send) cuts the compression
     let cancel = tokens::stream_token();
-    tokens::stream_tokens().lock().expect("stream tokens poisoned").insert(
-        (chat_provider.provider.clone(), chat_model.name.clone()),
-        cancel.clone(),
-    );
+    tokens::stream_tokens()
+        .lock()
+        .expect("stream tokens poisoned")
+        .insert(chat_key, cancel.clone());
 
     let mut snapshot = studio_states::get_chat_histories(store, chat_id).unwrap_or_default();
     fill_prompts(store, &mut snapshot);

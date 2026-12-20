@@ -8,7 +8,7 @@ import { Channel, invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 
 import store from '../store'
-import { chatStateSet } from './store'
+import { chatEventSet } from './store'
 
 const streamChannel = callback => {
   const channel = new Channel()
@@ -77,9 +77,10 @@ export const ChatTauri = {
   },
   onState: async function () {
     return listen('event-chat', event => {
-      // the fresh block state assembled by Rust: the chat row, stats and history
+      // the fresh block state assembled by Rust: the chat row, stats and history;
+      // the reducer keeps the foreign chat's event off the open copy
       if (event.payload.key === 'chat-update') {
-        store.dispatch(chatStateSet(event.payload.value))
+        store.dispatch(chatEventSet(event.payload.value))
       }
     })
   },

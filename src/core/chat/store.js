@@ -10,6 +10,34 @@ import { createSlice } from '@reduxjs/toolkit'
 // clipboard image bytes
 const attachmentKey = item => (item.kind === 'file' ? `file:${item.path}` : `image:${item.png}`)
 
+// the whole payload lands in the copy: the routed chat row, stats
+// and history; the runs the fresh history reports finished close —
+// the progress row is the live marker
+const applyChatState = (state, payload) => {
+  state.chat = payload.chat
+  state.history = payload.history
+  state.historyChatId = payload.chat?.id ?? null
+  state.stats = payload.stats
+  const chatId = payload.chat?.id ?? null
+  if (
+    chatId !== null &&
+    state.streams[chatId] &&
+    !payload.history?.some(message => message.status === 'progress')
+  ) {
+    delete state.streams[chatId]
+  }
+  // a snapshot with the stored translation closes the translation
+  // stream of that message — the column is the completion marker
+  if (
+    state.translateStream &&
+    payload.history?.some(
+      message => message.id === state.translateStream.messageId && message.translate != null
+    )
+  ) {
+    state.translateStream = null
+  }
+}
+
 const chatSlice = createSlice({
   name: 'chat',
   initialState: {
@@ -22,7 +50,9 @@ const chatSlice = createSlice({
     history: null,
     historyChatId: null,
     stats: null,
-    stream: null,
+    // the live streams by chat id: parallel chats stream at once,
+    // each slot carries its own generation
+    streams: {},
     translateStream: null,
   },
   reducers: {
@@ -54,24 +84,32 @@ const chatSlice = createSlice({
     chatAttachmentsClearAll: state => {
       state.chatAttachments = {}
     },
+    // the load path: the answer of the routed chat's own command
     chatStateSet: (state, action) => {
-      state.chat = action.payload.chat
-      state.history = action.payload.history
-      state.historyChatId = action.payload.chat?.id ?? null
-      state.stats = action.payload.stats
-      // a snapshot without an in-flight message closes the stream of this chat
-      if (
-        state.stream &&
-        state.stream.chatId === state.historyChatId &&
-        !state.history?.some(message => message.status === 'progress')
-      ) {
-        state.stream = null
+      applyChatState(state, action.payload)
+    },
+    // the event path: a foreign chat's event leaves the copy alone —
+    // the open chat keeps its loaded state — but still closes the
+    // runs the event's fresh history reports finished
+    chatEventSet: (state, action) => {
+      const payload = action.payload
+      if ((payload.chat?.id ?? null) === state.historyChatId) {
+        applyChatState(state, payload)
+        return
       }
-      // a snapshot with the stored translation closes the translation
-      // stream of that message — the column is the completion marker
+      const chatId = payload.chat?.id ?? null
+      if (
+        chatId !== null &&
+        state.streams[chatId] &&
+        !payload.history?.some(message => message.status === 'progress')
+      ) {
+        delete state.streams[chatId]
+      }
+      // the translation column marker: the message may live in the
+      // event's chat — the write closes the run wherever it is
       if (
         state.translateStream &&
-        state.history?.some(
+        payload.history?.some(
           message => message.id === state.translateStream.messageId && message.translate != null
         )
       ) {
@@ -82,14 +120,14 @@ const chatSlice = createSlice({
       state.history = action.payload.history
       state.historyChatId = action.payload.chatId
     },
-    // seq marks the newest send: stale deltas and completions change nothing
+    // seq marks the newest send of the chat: stale deltas and
+    // completions change nothing
     chatStreamStart: (state, action) => {
       // the send gesture stamps the idle base at once: the counter
       // restarts from the request moment, the stream keeps it ticking
       state.idleSince[action.payload.chatId] = action.payload.at
-      state.stream = {
+      state.streams[action.payload.chatId] = {
         seq: action.payload.seq,
-        chatId: action.payload.chatId,
         thinking: '',
         text: '',
       }
@@ -97,15 +135,18 @@ const chatSlice = createSlice({
     // each chunk is a whole snapshot: the copy replaces, never accumulates
     chatStreamAppend: (state, action) => {
       const { seq, chatId, kind, text } = action.payload
-      if (state.stream && state.stream.seq > seq) return
-      if (state.stream === null || state.stream.seq !== seq) {
-        state.stream = { seq, chatId, thinking: '', text: '' }
+      const stream = state.streams[chatId]
+      if (stream && stream.seq > seq) return
+      if (!stream || stream.seq !== seq) {
+        state.streams[chatId] = { seq, thinking: '', text: '' }
       }
-      state.stream[kind] = text
+      state.streams[chatId][kind] = text
     },
     chatStreamFinal: (state, action) => {
-      if (state.stream && state.stream.seq <= action.payload) {
-        state.stream = null
+      const { chatId, seq } = action.payload
+      const stream = state.streams[chatId]
+      if (stream && stream.seq <= seq) {
+        delete state.streams[chatId]
       }
     },
     // seq marks the newest translation: stale deltas and completions change nothing
@@ -140,6 +181,7 @@ export const {
   chatAttachmentsClearChat,
   chatAttachmentsClearAll,
   chatStateSet,
+  chatEventSet,
   chatHistorySet,
   chatStreamStart,
   chatStreamAppend,

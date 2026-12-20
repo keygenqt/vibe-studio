@@ -128,11 +128,19 @@ fn vscode_open() -> bool {
     pgrep(&["-f", r"Code Helper \(Renderer\)"])
 }
 
-/// VSCode is open: Linux exits with its last window — the plain
-/// process probe.
+/// VSCode is open with a window: the renderer lives only while a
+/// window does — the shutdown tail of a closed window reads as closed.
 #[cfg(not(target_os = "macos"))]
 fn vscode_open() -> bool {
-    pgrep(&["-x", "code"])
+    std::process::Command::new("/usr/bin/pgrep")
+        .args(["-ax", "code"])
+        .output()
+        .map(|out| {
+            String::from_utf8_lossy(&out.stdout)
+                .lines()
+                .any(|line| line.contains("--type=renderer"))
+        })
+        .unwrap_or(false)
 }
 
 /// IDEA is open: its process is the JVM — the bracketed match

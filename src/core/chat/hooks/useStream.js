@@ -7,7 +7,7 @@
 import { useSelector } from 'react-redux'
 
 export function useStream(chatId) {
-  const stream = useSelector(s => (s.chat.stream?.chatId === chatId ? s.chat.stream : null))
+  const stream = useSelector(s => s.chat.streams[chatId] ?? null)
 
   return {
     stream,
