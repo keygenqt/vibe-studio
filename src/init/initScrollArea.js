@@ -290,8 +290,9 @@ export function initScrollArea() {
           return
         }
         // the bottom offset is the memory of the free scroll: reaching
-        // the bottom drops it and re-arms the follow
-        if (atBottom) {
+        // the bottom drops it and re-arms the follow — the upward move
+        // inside the tolerance is leaving the bottom, not arriving
+        if (atBottom && el.scrollTop >= previousTop) {
           if (state.key !== undefined) positions.delete(state.key)
           setAtBottom(state, true)
         } else {
