@@ -284,6 +284,7 @@ export const ruLocalization = {
       t_name: 'Название',
       t_system_prompt: 'Системный промпт',
       t_parameters: 'Параметры',
+      t_send_param: 'Отправлять',
       t_temperature: 'Температура',
       t_top_p: 'Top P',
       t_top_k: 'Top K',

@@ -5,12 +5,13 @@
 
 use serde::Serialize;
 
-/// One parameter: the born default and the save bounds.
+/// One parameter: the born default and the save bounds. `default:
+/// None` = born unchecked.
 #[derive(Debug, Clone, Copy, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ModelParamSpec {
-    /// The insert-time default.
-    pub default: f64,
+    /// The born default; `null` on the wire = born unchecked.
+    pub default: Option<f64>,
     /// The save lower bound; `None` = unbounded.
     pub min: Option<f64>,
     /// The save upper bound; `None` = unbounded.

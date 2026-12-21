@@ -17,6 +17,19 @@
       "temperature": { "default": 0.7, "min": 0.0, "max": 2.0 },
       "seed": { "default": 42, "min": 0 },
       "top_p": { "default": 0.95, "min": 0.0, "max": 1.0 },
+      "top_k": { "default": null, "min": 1 },
+      "min_p": { "default": null, "min": 0.0, "max": 1.0 },
+      "stop": true,
+      "num_predict": { "default": null, "min": 1 },
+      "effort": { "default": "medium", "values": ["low", "medium", "high"] }
+    },
+    "models": []
+  },
+  "openai_compat": {
+    "base": {
+      "temperature": { "default": 0.7, "min": 0.0, "max": 2.0 },
+      "seed": { "default": 42, "min": 0 },
+      "top_p": { "default": 0.95, "min": 0.0, "max": 1.0 },
       "top_k": { "default": 40, "min": 1 },
       "min_p": { "default": 0.05, "min": 0.0, "max": 1.0 },
       "stop": true,

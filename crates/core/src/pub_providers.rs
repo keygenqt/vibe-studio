@@ -121,48 +121,37 @@ pub fn save_provider_model(store: &Store, model: &ProviderModelData) -> Result<P
     let kind =
         studio_cluster::get_provider_by_kind(&provider.provider).ok_or_else(|| anyhow::anyhow!("Unknown provider."))?;
     let spec = models::resolve(kind, &model.name);
-    let in_range = |value: f64, spec: models::ModelParamSpec| {
-        spec.min.is_none_or(|min| value >= min) && spec.max.is_none_or(|max| value <= max)
+    // `None` = not sent: nothing to bind the range to; a set value is
+    // checked when the catalog carries a spec for it
+    let in_range = |spec: Option<models::ModelParamSpec>, value: Option<f64>| match (spec, value) {
+        (Some(spec), Some(value)) => spec.min.is_none_or(|min| value >= min) && spec.max.is_none_or(|max| value <= max),
+        _ => true,
     };
-    if let Some(spec) = spec.temperature {
-        if !in_range(model.temperature, spec) {
-            anyhow::bail!("Temperature is out of range.");
+    if !in_range(spec.temperature, model.temperature) {
+        anyhow::bail!("Temperature is out of range.");
+    }
+    if !in_range(spec.seed, model.seed.map(|value| value as f64)) {
+        anyhow::bail!("Seed is out of range.");
+    }
+    if !in_range(spec.top_p, model.top_p) {
+        anyhow::bail!("Top p is out of range.");
+    }
+    if !in_range(spec.top_k, model.top_k.map(|value| value as f64)) {
+        anyhow::bail!("Top k is out of range.");
+    }
+    if !in_range(spec.min_p, model.min_p) {
+        anyhow::bail!("Min p is out of range.");
+    }
+    if !in_range(spec.num_ctx, model.num_ctx.map(|value| value as f64)) {
+        anyhow::bail!("Num ctx is out of range.");
+    }
+    if let (Some(limit), Some(num_ctx)) = (stored.context_length, model.num_ctx) {
+        if num_ctx > limit as i32 {
+            anyhow::bail!("Num ctx must not exceed the model context window.");
         }
     }
-    if let Some(spec) = spec.seed {
-        if !in_range(model.seed as f64, spec) {
-            anyhow::bail!("Seed is out of range.");
-        }
-    }
-    if let Some(spec) = spec.top_p {
-        if !in_range(model.top_p, spec) {
-            anyhow::bail!("Top p is out of range.");
-        }
-    }
-    if let Some(spec) = spec.top_k {
-        if !in_range(model.top_k as f64, spec) {
-            anyhow::bail!("Top k is out of range.");
-        }
-    }
-    if let Some(spec) = spec.min_p {
-        if !in_range(model.min_p, spec) {
-            anyhow::bail!("Min p is out of range.");
-        }
-    }
-    if let Some(spec) = spec.num_ctx {
-        if !in_range(model.num_ctx as f64, spec) {
-            anyhow::bail!("Num ctx is out of range.");
-        }
-        if let Some(limit) = stored.context_length {
-            if model.num_ctx > limit as i32 {
-                anyhow::bail!("Num ctx must not exceed the model context window.");
-            }
-        }
-    }
-    if let Some(spec) = spec.num_predict {
-        if !in_range(model.num_predict as f64, spec) {
-            anyhow::bail!("Num predict is out of range.");
-        }
+    if !in_range(spec.num_predict, model.num_predict.map(|value| value as f64)) {
+        anyhow::bail!("Num predict is out of range.");
     }
     // the effort value must be one of the model's catalog steps; a
     // model without a catalog entry keeps the universal low/high
@@ -175,12 +164,8 @@ pub fn save_provider_model(store: &Store, model: &ProviderModelData) -> Result<P
             anyhow::bail!("Unknown effort value.");
         }
     }
-    if let Some(spec) = spec.reasoning_max_tokens {
-        if let Some(value) = model.reasoning_max_tokens {
-            if !in_range(value as f64, spec) {
-                anyhow::bail!("Reasoning max tokens is out of range.");
-            }
-        }
+    if !in_range(spec.reasoning_max_tokens, model.reasoning_max_tokens.map(|value| value as f64)) {
+        anyhow::bail!("Reasoning max tokens is out of range.");
     }
     studio_states::save_provider_model(store, model)
 }
@@ -246,18 +231,22 @@ pub async fn save_provider_models(
                     capabilities: serde_json::to_value(model.capabilities).ok(),
                     display_name: String::new(),
                     system_prompt: String::new(),
-                    temperature: spec.temperature.map(|spec| spec.default).unwrap_or(0.0),
-                    seed: spec.seed.map(|spec| spec.default).unwrap_or(0.0) as i64,
-                    top_p: spec.top_p.map(|spec| spec.default).unwrap_or(0.0),
-                    top_k: spec.top_k.map(|spec| spec.default as i32).unwrap_or(0),
-                    min_p: spec.min_p.map(|spec| spec.default).unwrap_or(0.0),
+                    // born with the catalog default; a default-less spec
+                    // is born `None` = not sent
+                    temperature: spec.temperature.and_then(|spec| spec.default),
+                    seed: spec.seed.and_then(|spec| spec.default.map(|value| value as i64)),
+                    top_p: spec.top_p.and_then(|spec| spec.default),
+                    top_k: spec.top_k.and_then(|spec| spec.default.map(|value| value as i32)),
+                    min_p: spec.min_p.and_then(|spec| spec.default),
                     stop: Vec::new(),
-                    num_ctx: spec.num_ctx.map(|spec| spec.default as i32).unwrap_or(0),
-                    num_predict: spec.num_predict.map(|spec| spec.default as i32).unwrap_or(0),
+                    num_ctx: spec.num_ctx.and_then(|spec| spec.default.map(|value| value as i32)),
+                    num_predict: spec.num_predict.and_then(|spec| spec.default.map(|value| value as i32)),
                     effort,
                     // reasoning_max_tokens rides its family spec; a
                     // family without the parameter stays empty
-                    reasoning_max_tokens: spec.reasoning_max_tokens.map(|spec| spec.default as i32),
+                    reasoning_max_tokens: spec
+                        .reasoning_max_tokens
+                        .and_then(|spec| spec.default.map(|value| value as i32)),
                     think,
                 }
             }

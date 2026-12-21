@@ -285,6 +285,7 @@ export const enLocalization = {
       t_name: 'Name',
       t_system_prompt: 'System prompt',
       t_parameters: 'Parameters',
+      t_send_param: 'Send',
       t_temperature: 'Temperature',
       t_top_p: 'Top P',
       t_top_k: 'Top K',

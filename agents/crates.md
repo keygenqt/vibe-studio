@@ -38,6 +38,10 @@ Rules of the Rust workspace.
 - UI input is untrusted and is never fixed: an invalid value is an
   error, a valid one is stored as sent. Data cleaning is the form's
   job, not the store's.
+- The defaults catalog keeps a section per provider family, and a
+  section lists what its calls may carry; an extension outside the
+  strict schema or a parameter without a safe universal default is
+  listed default-less — born unchecked, the send checkbox enables it.
 
 ## Studio States
 

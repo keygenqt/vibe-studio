@@ -7,7 +7,7 @@
 //! and the bounds the save validation enforces.
 //!
 //! `models.json` is the single source: each family section lists the
-//! parameters its schema carries, the model entries override by the
+//! parameters its calls may carry, the model entries override by the
 //! exact name; a parameter the section does not list stays `None`.
 
 use std::sync::OnceLock;
@@ -16,9 +16,11 @@ use studio_cluster::CallParamsData;
 use studio_cluster::ProviderTypeData;
 
 /// One parameter: the insert-time default and the save bounds.
+/// `default: None` = born unchecked — the knob exists, the value
+/// stays `None` = not sent until the user sets one.
 #[derive(Debug, Clone, Copy, serde::Deserialize)]
 pub struct ModelParamSpec {
-    pub default: f64,
+    pub default: Option<f64>,
     pub min: Option<f64>,
     pub max: Option<f64>,
 }
@@ -51,11 +53,14 @@ pub struct ModelDefaultsData {
     pub effort: Option<EffortSpec>,
 }
 
-/// The embedded catalog: one section per provider family.
+/// The embedded catalog: one section per provider family. `openai`
+/// is the strict OpenAI host, `openai_compat` — the permissive
+/// OpenAI-compatible gateways (local servers, Moonshot, Zhipu).
 #[derive(serde::Deserialize)]
 struct Catalog {
     ollama: Family,
     openai: Family,
+    openai_compat: Family,
     gigachat: Family,
 }
 
@@ -67,7 +72,7 @@ struct Family {
 }
 
 /// The parameter set of a family base: the section lists what its
-/// schema carries, the rest stays out.
+/// calls may carry, the rest stays out.
 #[derive(serde::Deserialize)]
 struct Base {
     temperature: Option<ModelParamSpec>,
@@ -116,8 +121,9 @@ pub(crate) fn resolve(provider: ProviderTypeData, name: &str) -> ModelDefaultsDa
     let catalog = catalog();
     let family = match provider {
         ProviderTypeData::Ollama => &catalog.ollama,
+        ProviderTypeData::OpenAi => &catalog.openai,
         ProviderTypeData::GigaChat => &catalog.gigachat,
-        _ => &catalog.openai,
+        _ => &catalog.openai_compat,
     };
     let overrides = family
         .models
@@ -146,19 +152,23 @@ pub(crate) fn resolve(provider: ProviderTypeData, name: &str) -> ModelDefaultsDa
 }
 
 /// The catalog defaults of one model as the call params: the listed
-/// parameters carry their defaults, the rest — "not sent".
+/// parameters carry their defaults, a default-less spec rides `None`
+/// — "not sent". The task calls thus never send what the user never
+/// chose.
 impl From<ModelDefaultsData> for CallParamsData {
     fn from(spec: ModelDefaultsData) -> Self {
         CallParamsData {
-            temperature: spec.temperature.map(|spec| spec.default),
-            seed: spec.seed.map(|spec| spec.default as i64),
-            top_p: spec.top_p.map(|spec| spec.default),
-            top_k: spec.top_k.map(|spec| spec.default as i32),
-            min_p: spec.min_p.map(|spec| spec.default),
+            temperature: spec.temperature.and_then(|spec| spec.default),
+            seed: spec.seed.and_then(|spec| spec.default.map(|value| value as i64)),
+            top_p: spec.top_p.and_then(|spec| spec.default),
+            top_k: spec.top_k.and_then(|spec| spec.default.map(|value| value as i32)),
+            min_p: spec.min_p.and_then(|spec| spec.default),
             stop: None,
-            num_ctx: spec.num_ctx.map(|spec| spec.default as i32),
-            num_predict: spec.num_predict.map(|spec| spec.default as i32),
-            reasoning_max_tokens: spec.reasoning_max_tokens.map(|spec| spec.default as i32),
+            num_ctx: spec.num_ctx.and_then(|spec| spec.default.map(|value| value as i32)),
+            num_predict: spec.num_predict.and_then(|spec| spec.default.map(|value| value as i32)),
+            reasoning_max_tokens: spec
+                .reasoning_max_tokens
+                .and_then(|spec| spec.default.map(|value| value as i32)),
             // task calls keep the provider's own reasoning default —
             // the user-owned knob rides the chat calls only
             effort: None,

@@ -10,8 +10,8 @@ use diesel::prelude::*;
 use crate::Store;
 
 /// A model of a provider catalog. `id` is `None` until the row is
-/// stored — SQLite owns the id. The config is filled at insert from
-/// the defaults catalog — the stored row always carries it.
+/// stored — SQLite owns the id. The catalog-listed parameters are
+/// born with their defaults; the rest are born `None` = not sent.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ProviderModelData {
     /// Row id; `None` = not stored yet.
@@ -31,24 +31,24 @@ pub struct ProviderModelData {
     pub display_name: String,
     /// User-owned system prompt; empty = not set.
     pub system_prompt: String,
-    /// Sampling temperature.
-    pub temperature: f64,
-    /// Sampling seed.
-    pub seed: i64,
-    /// Top-p nucleus sampling cutoff.
-    pub top_p: f64,
-    /// Top-k sampling cutoff.
-    pub top_k: i32,
-    /// Min-p sampling cutoff.
-    pub min_p: f64,
+    /// Sampling temperature; `None` = not sent, the provider default applies.
+    pub temperature: Option<f64>,
+    /// Sampling seed; `None` = not sent.
+    pub seed: Option<i64>,
+    /// Top-p nucleus sampling cutoff; `None` = not sent.
+    pub top_p: Option<f64>,
+    /// Top-k sampling cutoff; `None` = not sent.
+    pub top_k: Option<i32>,
+    /// Min-p sampling cutoff; `None` = not sent.
+    pub min_p: Option<f64>,
     /// Stop sequences; empty = none.
     pub stop: Vec<String>,
-    /// Context window, tokens.
-    pub num_ctx: i32,
-    /// Max tokens per generation.
-    pub num_predict: i32,
-    /// Reasoning depth: "low" | "high"; `None` = not sent, the
-    /// provider default applies.
+    /// Context window, tokens; `None` = not sent.
+    pub num_ctx: Option<i32>,
+    /// Max tokens per generation; `None` = not sent.
+    pub num_predict: Option<i32>,
+    /// Reasoning depth: the family's effort step; `None` = not sent,
+    /// the provider default applies.
     pub effort: Option<String>,
     /// Cap on reasoning tokens (GigaChat); `None` = not sent.
     pub reasoning_max_tokens: Option<i32>,
@@ -67,14 +67,14 @@ diesel::table! {
         capabilities -> Nullable<Text>,
         display_name -> Text,
         system_prompt -> Text,
-        temperature -> Double,
-        seed -> BigInt,
-        top_p -> Double,
-        top_k -> Integer,
-        min_p -> Double,
+        temperature -> Nullable<Double>,
+        seed -> Nullable<BigInt>,
+        top_p -> Nullable<Double>,
+        top_k -> Nullable<Integer>,
+        min_p -> Nullable<Double>,
         stop -> Text,
-        num_ctx -> Integer,
-        num_predict -> Integer,
+        num_ctx -> Nullable<Integer>,
+        num_predict -> Nullable<Integer>,
         effort -> Nullable<Text>,
         reasoning_max_tokens -> Nullable<Integer>,
         think -> Nullable<Bool>,
@@ -94,22 +94,25 @@ struct ProviderModelRow {
     capabilities: Option<String>,
     display_name: String,
     system_prompt: String,
-    temperature: f64,
-    seed: i64,
-    top_p: f64,
-    top_k: i32,
-    min_p: f64,
+    temperature: Option<f64>,
+    seed: Option<i64>,
+    top_p: Option<f64>,
+    top_k: Option<i32>,
+    min_p: Option<f64>,
     stop: String,
-    num_ctx: i32,
-    num_predict: i32,
+    num_ctx: Option<i32>,
+    num_predict: Option<i32>,
     effort: Option<String>,
     reasoning_max_tokens: Option<i32>,
     think: Option<bool>,
 }
 
-/// Insert or update values: the id is owned by SQLite.
+/// Insert or update values: the id is owned by SQLite. `None` writes
+/// NULL, not a skipped column — a cleared parameter must not survive
+/// the update.
 #[derive(Debug, Clone, Insertable, AsChangeset)]
 #[diesel(table_name = models)]
+#[diesel(treat_none_as_null = true)]
 struct ProviderModelNewData {
     provider_id: i32,
     name: String,
@@ -118,14 +121,14 @@ struct ProviderModelNewData {
     capabilities: Option<String>,
     display_name: String,
     system_prompt: String,
-    temperature: f64,
-    seed: i64,
-    top_p: f64,
-    top_k: i32,
-    min_p: f64,
+    temperature: Option<f64>,
+    seed: Option<i64>,
+    top_p: Option<f64>,
+    top_k: Option<i32>,
+    min_p: Option<f64>,
     stop: String,
-    num_ctx: i32,
-    num_predict: i32,
+    num_ctx: Option<i32>,
+    num_predict: Option<i32>,
     effort: Option<String>,
     reasoning_max_tokens: Option<i32>,
     think: Option<bool>,

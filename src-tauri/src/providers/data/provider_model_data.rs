@@ -27,23 +27,23 @@ pub struct ProviderModelData {
     pub display_name: String,
     /// User-owned system prompt; empty = not set.
     pub system_prompt: String,
-    /// Sampling temperature.
-    pub temperature: f64,
-    /// Sampling seed.
-    pub seed: i64,
-    /// Top-p nucleus sampling cutoff.
-    pub top_p: f64,
-    /// Top-k sampling cutoff.
-    pub top_k: i32,
-    /// Min-p sampling cutoff.
-    pub min_p: f64,
+    /// Sampling temperature; `None` = not sent, the provider default applies.
+    pub temperature: Option<f64>,
+    /// Sampling seed; `None` = not sent.
+    pub seed: Option<i64>,
+    /// Top-p nucleus sampling cutoff; `None` = not sent.
+    pub top_p: Option<f64>,
+    /// Top-k sampling cutoff; `None` = not sent.
+    pub top_k: Option<i32>,
+    /// Min-p sampling cutoff; `None` = not sent.
+    pub min_p: Option<f64>,
     /// Stop sequences; empty = none.
     pub stop: Vec<String>,
-    /// Context window, tokens.
-    pub num_ctx: i32,
-    /// Max tokens per generation.
-    pub num_predict: i32,
-    /// Reasoning depth: "low" | "high"; `None` = provider default.
+    /// Context window, tokens; `None` = not sent.
+    pub num_ctx: Option<i32>,
+    /// Max tokens per generation; `None` = not sent.
+    pub num_predict: Option<i32>,
+    /// Reasoning depth: the family's effort step; `None` = provider default.
     pub effort: Option<String>,
     /// Cap on reasoning tokens (GigaChat); `None` = not sent.
     pub reasoning_max_tokens: Option<i32>,

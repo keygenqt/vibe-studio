@@ -10,6 +10,7 @@ use vibe_cluster::Provider;
 pub enum ProviderTypeData {
     #[default]
     Ollama,
+    OpenAi,
     DeepSeek,
     Qwen,
     Moonshot,
@@ -20,8 +21,9 @@ pub enum ProviderTypeData {
 
 impl ProviderTypeData {
     /// All supported providers, catalog order.
-    pub const ALL: [ProviderTypeData; 7] = [
+    pub const ALL: [ProviderTypeData; 8] = [
         ProviderTypeData::Ollama,
+        ProviderTypeData::OpenAi,
         ProviderTypeData::DeepSeek,
         ProviderTypeData::Qwen,
         ProviderTypeData::Moonshot,
@@ -37,6 +39,7 @@ impl From<ProviderTypeData> for Provider {
     fn from(provider: ProviderTypeData) -> Self {
         match provider {
             ProviderTypeData::Ollama => Provider::Ollama,
+            ProviderTypeData::OpenAi => Provider::OpenAI,
             ProviderTypeData::DeepSeek => Provider::DeepSeek,
             ProviderTypeData::Qwen => Provider::Qwen,
             ProviderTypeData::Moonshot => Provider::Moonshot,

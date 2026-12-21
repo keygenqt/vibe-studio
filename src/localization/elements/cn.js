@@ -281,6 +281,7 @@ export const cnLocalization = {
       t_name: '名称',
       t_system_prompt: '系统提示词',
       t_parameters: '参数',
+      t_send_param: '发送',
       t_temperature: '温度',
       t_top_p: 'Top P',
       t_top_k: 'Top K',

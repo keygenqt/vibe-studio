@@ -24,6 +24,7 @@ impl From<ProviderTypeData> for ProviderInfoData {
     fn from(provider: ProviderTypeData) -> Self {
         match provider {
             ProviderTypeData::Ollama => Self::new_ollama(),
+            ProviderTypeData::OpenAi => Self::new_openai(),
             ProviderTypeData::DeepSeek => Self::new_deepseek(),
             ProviderTypeData::Qwen => Self::new_qwen(),
             ProviderTypeData::Moonshot => Self::new_moonshot(),
@@ -42,6 +43,16 @@ impl ProviderInfoData {
             name: "Ollama",
             default_host: "http://localhost:11434",
             color: "#6b7280",
+        }
+    }
+
+    /// OpenAI catalog row: the strict OpenAI-compatible host.
+    pub fn new_openai() -> Self {
+        Self {
+            provider: "openai",
+            name: "OpenAI",
+            default_host: "https://api.openai.com/v1",
+            color: "#10a37f",
         }
     }
 
