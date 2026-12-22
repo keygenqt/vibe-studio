@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['hooks', 'states']
- * INFO: Chat read: the history mount load, the chat row and the page gate.
+ * TAGS: ['chat']
+ * INFO: The chat history read.
  */
 import { useMemo, useState } from 'react'
 import { useSelector } from 'react-redux'

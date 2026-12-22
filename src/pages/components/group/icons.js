@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: The group icon catalog: the stored key maps to the icon component.
+ * TAGS: ['groups']
+ * INFO: The group icon catalog.
  */
 import Code from '@mui/icons-material/Code'
 import Science from '@mui/icons-material/Science'

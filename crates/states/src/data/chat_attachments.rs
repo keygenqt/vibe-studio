@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: The chat_attachments table: message attachments with the stored bytes.
+// TAGS: ['chat']
+// INFO: The chat_attachments table.
 
 use anyhow::Result;
 use anyhow::anyhow;

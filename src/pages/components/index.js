@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: The shared page components barrel: alerts, buttons, dialogs, drag, group, model and views.
+ * TAGS: ['chat', 'groups', 'prompts', 'providers', 'settings']
+ * INFO: The shared page components barrel.
  */
 export * from './alerts'
 export * from './buttons'

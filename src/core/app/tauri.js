@@ -1,7 +1,7 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['facts']
+ * TAGS: ['app']
  * INFO: App Tauri commands.
  */
 import { open } from '@tauri-apps/plugin-dialog'

@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
+// TAGS: ['groups']
 // INFO: The groups chat block event binding.
 
 use super::data::groups_chat_state::GroupsChatData;

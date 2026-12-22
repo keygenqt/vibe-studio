@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: Watches ScrollArea elements: overflow padding, scroll memory, follow mode, glide helpers.
+ * TAGS: ['chat', 'groups', 'settings']
+ * INFO: The ScrollArea element watcher.
  */
 
 // scroll positions are a pure UI detail — module map, no re-renders

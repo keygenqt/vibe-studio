@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['hooks']
- * INFO: Measured height of an element: follows mounts and its own size changes.
+ * TAGS: ['chat']
+ * INFO: The measured element height.
  */
 import * as React from 'react'
 

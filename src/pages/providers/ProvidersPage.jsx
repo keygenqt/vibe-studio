@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components', 'hooks']
- * INFO: Providers settings section: the provider list with drag reorder.
+ * TAGS: ['providers']
+ * INFO: The providers list settings page.
  */
 import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'

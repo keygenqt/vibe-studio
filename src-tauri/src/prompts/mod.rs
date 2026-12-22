@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: The prompts block: the rows CRUD and the reorder.
+// TAGS: ['prompts']
+// INFO: The prompts block module.
 
 //! The prompts block: the rows CRUD and the reorder.
 //!

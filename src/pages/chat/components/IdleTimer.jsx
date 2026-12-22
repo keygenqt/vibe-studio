@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: The send timer: the cache age from the send gesture, through the stream and the idle after, capped at an hour.
+ * TAGS: ['chat']
+ * INFO: The send idle timer.
  */
 import * as React from 'react'
 import PropTypes from 'prop-types'

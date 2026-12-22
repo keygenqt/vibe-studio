@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['misc']
-// INFO: The open code fence balancing for the stream snapshots.
+// TAGS: ['chat']
+// INFO: The open code fence balancing.
 
 //! The markdown kept whole on the fly: a code fence opened but not
 //! yet closed by the stream is closed in the copy for the shell.

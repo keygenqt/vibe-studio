@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['theme']
- * INFO: Palette facts shared by every light theme: accents merge their primary/secondary over it.
+ * TAGS: ['global']
+ * INFO: The light palette facts.
  */
 export const paletteLight = {
   background: { default: '#dddddd', paper: '#f9fbfa' },

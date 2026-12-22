@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['theme']
-// INFO: Theme choice facts and the OS theme detection with its change watcher.
+// TAGS: ['app', 'settings']
+// INFO: The theme facts and the OS theme watcher.
 
 use anyhow::Result;
 

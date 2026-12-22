@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: The provider step copy: overline, title and text.
+ * TAGS: ['app']
+ * INFO: The provider step copy.
  */
 import { useTranslation } from 'react-i18next'
 import { Typography } from '@mui/material'

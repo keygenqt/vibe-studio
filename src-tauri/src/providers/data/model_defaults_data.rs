@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['facts']
-// INFO: The model parameter spec served to the shell, mirrored from studio-core.
+// TAGS: ['providers']
+// INFO: The model parameter spec for JS.
 
 use serde::Serialize;
 

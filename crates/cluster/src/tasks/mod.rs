@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['facts']
-// INFO: The ready tasks: prompts and calls, published by pub_tasks.
+// TAGS: ['chat']
+// INFO: The ready tasks module.
 
 //! The ready tasks: one file per task, each receives its prompt
 //! template with the call — the app owns the texts.

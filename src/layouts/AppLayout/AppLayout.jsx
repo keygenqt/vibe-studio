@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components', 'theme']
- * INFO: The app window frame: the startup gate and the title bar.
+ * TAGS: ['app']
+ * INFO: The app window frame.
  */
 import { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'

@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['hooks']
- * INFO: A mount effect that runs once: enabled flag and in-flight guard per key set.
+ * TAGS: ['global']
+ * INFO: The single-run mount effect.
  */
 import * as React from 'react'
 

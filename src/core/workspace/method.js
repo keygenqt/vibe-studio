@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['states']
- * INFO: Workspace writes: the merged shell save.
+ * TAGS: ['workspace']
+ * INFO: The workspace block writes.
  */
 import store from '../store'
 import { workspaceSet } from './store'

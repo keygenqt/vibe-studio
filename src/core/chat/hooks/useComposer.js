@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['hooks', 'states']
- * INFO: Composer read: the draft and its attachments.
+ * TAGS: ['chat']
+ * INFO: The composer draft read.
  */
 import { useSelector } from 'react-redux'
 

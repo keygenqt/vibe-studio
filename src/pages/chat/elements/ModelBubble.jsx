@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: The model message bubble: one view at a time — answer, translation, summary, thinking.
+ * TAGS: ['chat']
+ * INFO: The model answer bubble.
  */
 import * as React from 'react'
 import PropTypes from 'prop-types'

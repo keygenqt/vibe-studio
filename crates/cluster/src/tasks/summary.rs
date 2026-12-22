@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['facts']
-// INFO: The chat answer summary task: the prompt and the call.
+// TAGS: ['chat']
+// INFO: The chat answer summary task.
 
 //! The answer summary task: a brief plain-text digest of one model
 //! answer, answered in the language of the text itself. The config

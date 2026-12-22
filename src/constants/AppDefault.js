@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['facts']
- * INFO: UI drag bounds, defaults and animation durations.
+ * TAGS: ['chat', 'groups', 'settings', 'workspace']
+ * INFO: The UI defaults and drag bounds.
  */
 
 // Collapsed chat bubble: the preview height of the clamped content.

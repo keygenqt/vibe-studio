@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: The capability badge row: input / output / ability groups with dividers.
+ * TAGS: ['providers', 'groups', 'chat']
+ * INFO: The model capability badge row.
  */
 import { Fragment } from 'react'
 import PropTypes from 'prop-types'

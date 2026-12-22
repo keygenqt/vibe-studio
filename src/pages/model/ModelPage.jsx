@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: Model settings page over the providers block.
+ * TAGS: ['providers']
+ * INFO: The model settings page.
  */
 import { useParams } from 'react-router'
 import { Stack } from '@mui/material'

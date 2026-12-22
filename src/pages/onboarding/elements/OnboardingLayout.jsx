@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: The onboarding card: the top zone, the divider, the copy and the footer.
+ * TAGS: ['app']
+ * INFO: The onboarding card frame.
  */
 import { Fragment } from 'react'
 import PropTypes from 'prop-types'

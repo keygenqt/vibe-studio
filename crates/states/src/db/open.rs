@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: Store::open: creates the database, sets pragmas, applies pending migrations.
+// TAGS: ['global']
+// INFO: Store::open: the database bootstrap.
 
 use std::fs;
 use std::path::Path;

@@ -1,7 +1,7 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components', 'hooks']
+ * TAGS: ['prompts']
  * INFO: Prompt add/edit page over the prompts block.
  */
 import { useParams } from 'react-router'

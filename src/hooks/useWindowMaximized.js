@@ -1,7 +1,7 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['hooks']
+ * TAGS: ['app']
  * INFO: The maximized state of the Tauri window.
  */
 import { useEffect, useState } from 'react'

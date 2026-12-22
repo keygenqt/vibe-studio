@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['states']
- * INFO: UI writes: pure front-end flags without a Rust round trip.
+ * TAGS: ['global']
+ * INFO: The ui block writes.
  */
 import store from '../store'
 import { formStateClear, formStateSet, messageClose, messagePush, quickSet } from './store'

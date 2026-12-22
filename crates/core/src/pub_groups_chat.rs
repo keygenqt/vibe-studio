@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: The groups chat block: the groups, their chats and the view state.
+// TAGS: ['groups']
+// INFO: The groups chat block public surface.
 
 //! The groups chat block functions: the group CRUD and the group
 //! history — the view flags, the selection and the counters.

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: Attachment preparation: the UI input becomes draft facts, stored rows and prompt parts.
+// TAGS: ['chat']
+// INFO: The attachment preparation for the send.
 
 //! Attachment preparation: the untrusted UI input is read, sniffed
 //! and validated into the draft facts, the rows ready to store and

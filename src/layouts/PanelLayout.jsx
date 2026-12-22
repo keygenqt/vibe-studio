@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: The sidebar layout: the sidebar and content zones over the base frame.
+ * TAGS: ['chat', 'groups', 'settings', 'workspace']
+ * INFO: The sidebar layout frame.
  */
 import PropTypes from 'prop-types'
 import { Box } from '@mui/material'

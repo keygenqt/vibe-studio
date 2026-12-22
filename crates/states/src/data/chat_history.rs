@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: The chat_history table: chat messages with sender and status, growing in place.
+// TAGS: ['chat']
+// INFO: The chat_history table.
 
 use anyhow::Result;
 use chrono::NaiveDateTime;

@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: The macOS title bar: the theme and language actions.
+ * TAGS: ['app', 'settings']
+ * INFO: The macOS title bar.
  */
 import { useTranslation } from 'react-i18next'
 import { AppBar, Box, IconButton, Stack, Toolbar, Tooltip } from '@mui/material'

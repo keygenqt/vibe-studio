@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: The provider connections and their model catalogs, published as the flat API.
+// TAGS: ['providers']
+// INFO: The providers block public surface.
 
 //! The provider connections and their model catalogs: the flat API
 //! over the `providers` and `models` tables.

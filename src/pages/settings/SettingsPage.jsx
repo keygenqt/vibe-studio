@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: The settings shell: section sidebar plus content outlet.
+ * TAGS: ['settings']
+ * INFO: The settings shell page.
  */
 import { Outlet, useLocation } from 'react-router'
 import { useTranslation } from 'react-i18next'

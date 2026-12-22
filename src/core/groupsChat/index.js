@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['states']
- * INFO: The groups chat block barrel: writes, collections and rows.
+ * TAGS: ['groups']
+ * INFO: The groups chat block barrel.
  */
 export { GroupsChatMethod } from './method'
 export { useChats } from './hooks/useChats'

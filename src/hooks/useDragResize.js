@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['hooks', 'states']
- * INFO: Drag resize of a workspace size: pure deltas, the sizing stays with the caller.
+ * TAGS: ['chat', 'groups', 'settings', 'workspace']
+ * INFO: The drag resize of a workspace size.
  */
 import * as React from 'react'
 

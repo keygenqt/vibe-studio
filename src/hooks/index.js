@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['hooks']
- * INFO: Shared React event and external state subscriptions.
+ * TAGS: ['global']
+ * INFO: The shared hooks zone barrel.
  */
 export * from './useEffectFocus'
 export * from './useEffectSingle'

@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['hooks', 'states']
- * INFO: The model defaults query: the parameter spec by the model and provider rows.
+ * TAGS: ['providers']
+ * INFO: The model defaults read.
  */
 import { useState } from 'react'
 

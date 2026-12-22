@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['hooks', 'states']
- * INFO: Chats read: the collection load and the copy for render.
+ * TAGS: ['groups']
+ * INFO: The chats collection read.
  */
 import { useState } from 'react'
 import { useSelector } from 'react-redux'

@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: The chat page: the message history and the composer draft.
+ * TAGS: ['chat', 'groups']
+ * INFO: The chat page.
  */
 import * as React from 'react'
 import { useParams } from 'react-router'

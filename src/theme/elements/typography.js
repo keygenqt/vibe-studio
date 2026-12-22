@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['theme']
- * INFO: The typography factory of the MUI theme: sizes plus a font stack.
+ * TAGS: ['global']
+ * INFO: The MUI theme typography factory.
  */
 
 // The base app font family.

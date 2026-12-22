@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: The chat composer: the handle, the quick actions, the stats and the input.
+ * TAGS: ['chat', 'workspace']
+ * INFO: The chat composer.
  */
 import * as React from 'react'
 import PropTypes from 'prop-types'

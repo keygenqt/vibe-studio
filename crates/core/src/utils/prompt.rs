@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['misc']
-// INFO: The wire role of a stored message and the prompt language name.
+// TAGS: ['chat']
+// INFO: The message role and prompt language name.
 
 //! Small prompt-side converters: the wire role of a stored message
 //! and the language name of a locale code.

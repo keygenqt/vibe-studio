@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['theme']
- * INFO: The sunset accent colors: the orange primary and the pink secondary.
+ * TAGS: ['global']
+ * INFO: The sunset accent color pair.
  */
 export const SunsetColors = {
   light: {

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['facts']
-// INFO: The chat compression task: the prompt and the call.
+// TAGS: ['chat']
+// INFO: The chat compression task.
 
 //! The chat compression task: the whole conversation compressed into
 //! a context base for continuing the session. The config arrives

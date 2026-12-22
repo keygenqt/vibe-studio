@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['hooks', 'facts']
- * INFO: App facts read: the mount load, the version, debug and OS copy.
+ * TAGS: ['app']
+ * INFO: The app facts read.
  */
 import { useState } from 'react'
 import { useSelector } from 'react-redux'

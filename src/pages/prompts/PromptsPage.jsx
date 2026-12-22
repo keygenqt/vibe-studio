@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components', 'hooks']
- * INFO: Prompts settings section: the custom list with drag reorder, the system list below.
+ * TAGS: ['prompts']
+ * INFO: The prompts list settings page.
  */
 import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'

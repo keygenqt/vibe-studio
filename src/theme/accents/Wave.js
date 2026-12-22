@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['theme']
- * INFO: The wave accent colors: the blue primary and the slate-blue secondary.
+ * TAGS: ['global']
+ * INFO: The wave accent color pair.
  */
 export const WaveColors = {
   light: {

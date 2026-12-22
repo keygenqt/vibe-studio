@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: The styled fallback the router renders when a route throws.
+ * TAGS: ['misc']
+ * INFO: The router error fallback page.
  */
 import * as React from 'react'
 import { useTranslation } from 'react-i18next'

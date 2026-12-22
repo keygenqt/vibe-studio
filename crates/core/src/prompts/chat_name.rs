@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
+// TAGS: ['prompts']
 // INFO: The app_chat_name prompt: the chat naming task.
 
 use super::prompt::Prompt;

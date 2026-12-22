@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: The loading view: a random phrase with its icon and the appearing dots; the delay is a compositor fade-in.
+ * TAGS: ['global']
+ * INFO: The loading view with its fade-in.
  */
 import * as React from 'react'
 import PropTypes from 'prop-types'

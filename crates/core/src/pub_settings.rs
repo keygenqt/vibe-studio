@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
+// TAGS: ['settings']
 // INFO: The settings block: the user preferences.
 
 //! The settings block functions over the user preferences row.

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['facts']
-// INFO: The provider-agnostic call config and its family wire mapping.
+// TAGS: ['chat']
+// INFO: The provider-agnostic call config.
 
 //! The provider-agnostic generation config of one call. The values
 //! come from the caller — the stored model config or the defaults

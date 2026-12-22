@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: Model row card: avatar, capability badges, fact line, optional action.
+ * TAGS: ['providers']
+ * INFO: The model row card.
  */
 import PropTypes from 'prop-types'
 import { Avatar, Card, CardActionArea, Stack, Typography } from '@mui/material'

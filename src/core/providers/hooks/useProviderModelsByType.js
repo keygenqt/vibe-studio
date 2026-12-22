@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['hooks', 'states']
- * INFO: The provider host catalog query: the live models by the provider row.
+ * TAGS: ['providers']
+ * INFO: The live host catalog read.
  */
 import { useState } from 'react'
 

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['misc']
-// INFO: The resolved target of the translation task: provider, model and language.
+// TAGS: ['chat']
+// INFO: The resolved translation task target.
 
 //! The resolved target of the translation task: everything the
 //! cluster's translate call needs except the text itself.

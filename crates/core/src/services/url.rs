@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: Link expansion: the URLs of a send fetched into prompt parts.
+// TAGS: ['chat']
+// INFO: The send URL expansion into prompt parts.
 
 //! Link expansion: the http(s) links of the composer text are
 //! fetched into the same rows the file attachments use — the prompt

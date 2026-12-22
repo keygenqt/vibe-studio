@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: The prompts table: PromptData and its Store access.
+// TAGS: ['prompts']
+// INFO: The prompts table.
 
 use anyhow::Result;
 use anyhow::anyhow;

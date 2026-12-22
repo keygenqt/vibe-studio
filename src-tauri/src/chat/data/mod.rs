@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
+// TAGS: ['chat']
 // INFO: Data types of the chat block served to the shell.
 
 //! Data types of the chat block served to the shell.

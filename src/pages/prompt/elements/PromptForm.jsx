@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: Prompt form: the key, the text, the variables and the global keys plate.
+ * TAGS: ['prompts']
+ * INFO: The prompt add/edit form.
  */
 import PropTypes from 'prop-types'
 import * as React from 'react'

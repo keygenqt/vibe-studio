@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: The app prompt templates and the global keys: the trait, the catalog and the resolve.
+// TAGS: ['prompts']
+// INFO: The app prompts and global keys module.
 
 //! The app prompt templates and the global keys: the trait, the
 //! static catalog and the resolve — the stored override wins over

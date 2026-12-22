@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['misc']
- * INFO: Shared UI helpers: locales, backend messages, form submit, validators, clamp, holiday icon.
+ * TAGS: ['chat', 'groups', 'prompts', 'providers', 'settings']
+ * INFO: The shared UI helpers.
  */
 
 // the holiday icon cache: resolved once per app run

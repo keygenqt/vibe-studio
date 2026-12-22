@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['states']
- * INFO: The settings copy: user preferences with UI defaults applied.
+ * TAGS: ['settings']
+ * INFO: The settings copy with UI defaults.
  */
 import { createSlice } from '@reduxjs/toolkit'
 

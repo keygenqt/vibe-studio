@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['misc']
-// INFO: External links: opening http/https URLs in the default browser.
+// TAGS: ['app', 'chat']
+// INFO: The default browser link opener.
 
 //! Opening external links in the default browser. Only `http` and
 //! `https` pass — the UI input is not trusted.

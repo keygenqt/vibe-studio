@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
+// TAGS: ['prompts']
 // INFO: The prompt rows, published as the flat API.
 
 //! The prompt rows: the flat API over the `prompts` table.

@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['states']
- * INFO: Prompts writes: the Tauri commands; the fresh state lands through the block event.
+ * TAGS: ['prompts']
+ * INFO: The prompts block writes.
  */
 import { PromptsTauri } from './tauri'
 

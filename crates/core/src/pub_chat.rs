@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: The chat block: the chats, the message history and the running streams.
+// TAGS: ['chat']
+// INFO: The chat block public surface.
 
 //! The chat block functions: the chat CRUD, the message history and
 //! the stream orchestration — send, resend, translate, summary,

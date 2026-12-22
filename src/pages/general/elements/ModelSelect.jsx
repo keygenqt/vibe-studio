@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: Model picker: models grouped by provider, like the group form.
+ * TAGS: ['settings']
+ * INFO: The model picker by provider.
  */
 import PropTypes from 'prop-types'
 import { ListSubheader, MenuItem, TextField } from '@mui/material'

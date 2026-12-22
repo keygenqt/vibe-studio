@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: Live stream snapshots served to the shell over the command channel.
+// TAGS: ['chat']
+// INFO: The live stream snapshots for JS.
 
 use serde::Serialize;
 

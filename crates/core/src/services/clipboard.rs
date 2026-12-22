@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['misc']
-// INFO: Clipboard feature: text, files and images over clipboard-rs.
+// TAGS: ['app', 'chat']
+// INFO: The clipboard I/O service.
 
 //! Clipboard I/O: text, file references and images, both directions.
 //! Read priority: files → text → image.

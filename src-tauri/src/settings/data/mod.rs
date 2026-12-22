@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: Data types of the settings block served to the shell.
+// TAGS: ['settings']
+// INFO: The settings wire data module.
 
 //! Data types of the settings block served to the shell.
 //!

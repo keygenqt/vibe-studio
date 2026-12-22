@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: The downloads saver: a code snippet lands in the user's Downloads.
+// TAGS: ['chat']
+// INFO: The downloads saver: a snippet to Downloads.
 
 //! The downloads saver: a fenced block lands in the user's
 //! Downloads directory — the fence language becomes the extension,

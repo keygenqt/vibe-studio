@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['facts']
-// INFO: The draft items of the dropped paths, mirrored from studio-core.
+// TAGS: ['app', 'chat']
+// INFO: The draft attachment items.
 
 use serde::Serialize;
 

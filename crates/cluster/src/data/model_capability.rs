@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['facts']
-// INFO: The full capability matrix of a model, mirrored from vibe_cluster.
+// TAGS: ['providers']
+// INFO: The model capability matrix.
 
 use vibe_cluster::Capabilities;
 

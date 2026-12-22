@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: The code block meta: fence scan, path resolve, meta inject, the apply click.
+// TAGS: ['chat']
+// INFO: The code block meta and its apply click.
 
 //! The code block meta service. The model marks code blocks with a
 //! `path="..."` info token; the final answer gets a derived markdown

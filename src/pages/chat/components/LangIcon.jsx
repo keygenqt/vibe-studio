@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: The code block caption icon: the colored devicon by the path or the fence language.
+ * TAGS: ['chat']
+ * INFO: The code block language icon.
  */
 import PropTypes from 'prop-types'
 import { Box } from '@mui/material'

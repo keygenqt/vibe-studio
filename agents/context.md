@@ -1,69 +1,59 @@
 # AGENTS.md — context
 
-Tag system: file paths by task. Tags let an assistant receive the
-project slice it needs instead of the whole tree; the scanner is
-`context/tags.js`.
+The tag system: fixed group tags and INFO one-liners; the scanner is
+`context/context.js`. Tags give an assistant the project slice it needs
+instead of the whole tree.
 
-## Tags
+## Groups
 
-- A tag names a task: the work that brings you to the file — not
-  where it lives or what it is. A tag answers "I want to do X — which
-  files do I open"; the catalog entries are derived from the
-  project's real recurring tasks. A file serves a task in any role —
-  defining, using, supporting it.
-- The catalog below is closed: a tag exists only if listed here, and
-  extending the catalog is a deliberate change to this file. A file
-  may carry several tags when it serves several tasks.
-- Tags are maintained by a human. An assistant points out a wrong or
-  stale tag, proposes a new one when needed; a human applies the
-  changes.
-- Semantics are soft: a stale tag only adds a stray file to a slice.
-  Coverage is hard: `--check` fails on an untagged file, on a
-  conflict (tagged in both places), on a dead entry in `tags.json`,
-  and on a header with TAGS but no SPDX lines.
+- A group is a cross-layer block of the project: files of every layer
+  working on one feature — Rust, the UI layer, React. A group name is
+  the block name, snake_case.
+- A file works with a group — it carries the group's tag; with several
+  — several tags. A file taking part in every group is `global`: it
+  lands in every slice's output. A file outside the groups is `misc`;
+  the project keeps no orphan files, so `misc` is rare.
+- The catalog is fixed and wired into the scanner. A new group is a
+  maintainer's deliberate step: one commit into the scanner constant
+  and here.
+- Coverage is hard: `--check` fails on an untagged file, on a tag
+  outside the catalog, on a conflict (tagged in json and in the
+  header), on a dead json entry, on TAGS without SPDX, and on INFO
+  longer than 50 characters.
 
 ### Catalog
 
-- `states` — add or change a persisted state structure, or the UI that uses it
-- `i18n` — add or change a translation
-- `theme` — change the theme or the files that define it
-- `deps` — update or add package dependencies
-- `components` — add or change a component or layout
-- `hooks` — add or change a hook
-- `context` — work on the tag system and the LLM contracts
-- `facts` — add or change app versions, constants and platform facts
-- `misc` — work not covered by any task above
+**Groups**
+
+- `app` — app startup, OS facts, the window, onboarding
+- `chat` — chats, message history, attachments, streams
+- `groups` — chat groups, their chats and the sidebar
+- `prompts` — prompts: rows, templates, global keys
+- `providers` — providers, models, catalogs and defaults
+- `settings` — user preferences
+- `workspace` — the shell environment
+
+**Spec**
+
+- `global` — takes part in every group, joins every slice
+- `misc` — outside the groups
 
 ## Format
 
-- An in-file tag is a `TAGS: ['task', ...]` line in the SPDX header,
-  in the comment syntax of the language; the scanner looks for it in
-  the first 10 lines of a file.
-- An `INFO:` line in the same header is a one-sentence description
-  of the file, up to 90 characters; it names the role, not the
-  feature list — the tags already hold it. Every in-file-language
-  file carries one; it is not checked and shows in the tree via
-  `--show-info`.
-- In-file tags are for `.js/.jsx/.rs` only; the set is the
-  `IN_FILE_LANGS` constant in the scanner — extend there. Every other
-  file is a permanent resident of `context/tags.json`.
-
-## Workflow
-
-- A new file gets all the tags describing its work at creation, not
-  just one; the live tag catalog is the output of
-  `node context/tags.js --tags`.
-- A new untaggable file type goes to `tags.json`, a new language to
-  `IN_FILE_LANGS`.
-- The untagged list from `--check` is the work queue.
+- The file header is the SPDX lines, a `TAGS: ['group', ...]` line and
+  an `INFO:` line; each is a single line, no wrapping. In-file tags are
+  for `.js/.jsx/.rs`; every other file is a resident of
+  `context/context.json`.
+- `INFO` — a meaningful phrase about the file, up to 50 characters:
+  the file's role, not a feature list — the tags hold them. Every
+  taggable file carries one; the tree shows it by default.
+- A json value is an object `{"tags": [...], "info": "..."}`; `info`
+  is optional, the limit and the style are the same.
 
 ## Invocation
 
 ```bash
-node context/tags.js --tags        # tag catalog: tag and file count
-node context/tags.js <tags...>     # file tree for files with any of these tags
-node context/tags.js --not <tags>     # file tree for files without these tags
-node context/tags.js --filter <dirs>  # file tree under these path prefixes
-                                      # --show-info, in any tree call, adds the INFO line
-node context/tags.js --check       # fails on untagged files, conflicts, dead entries
+node context/context.js                    # the tree of all files with tags and INFO
+node context/context.js --groups app,chat  # the slice of the groups together with global
+node context/context.js --check            # coverage, tags, INFO, dead entries
 ```

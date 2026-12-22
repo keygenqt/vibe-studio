@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['states']
- * INFO: Settings writes: the merged preferences save.
+ * TAGS: ['settings']
+ * INFO: The settings block writes.
  */
 import store from '../store'
 import { settingsSet } from './store'

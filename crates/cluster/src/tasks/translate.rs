@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['facts']
-// INFO: The translation task: the prompt and the two call variants.
+// TAGS: ['chat']
+// INFO: The translation task.
 
 //! The translation task: one text to one language. The config
 //! arrives with the call — the model's catalog defaults. The prompt

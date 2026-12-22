@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['facts']
-// INFO: The provider catalog: the static rows and the live host model sync.
+// TAGS: ['providers']
+// INFO: The provider catalog and host model sync.
 
 //! The provider catalog: the static rows for the forms and the live
 //! model sync of a provider host.

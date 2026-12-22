@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['facts']
-// INFO: The raw LLM call primitive: connection, prompt assembly, plain and streaming call.
+// TAGS: ['chat', 'providers']
+// INFO: The raw LLM call primitive.
 
 //! The raw LLM call primitive: one prompt on one host+model, plain
 //! and streaming. The ready tasks build on it.

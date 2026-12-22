@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['facts']
-// INFO: The token and timing report of a call, mirrored from vibe_cluster.
+// TAGS: ['chat']
+// INFO: The token and timing report of a call.
 
 /// The token and timing report of a call, mirrored from
 /// `vibe_cluster::PromptStats`; external types never leave the crate.

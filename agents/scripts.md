@@ -17,6 +17,8 @@ logic.
 - `reset.sh` — full reset of the project: build artifacts, dependencies and the state database.
 - `run.sh` — quick launch of the dev application.
 - `stats.sh` — code statistics with filters.
-- `tree.sh` — project tree by tags, dir flags `crates`/`react`/`tauri`; INFO by default, `misc`/`context` excluded unless requested.
+- `tree.sh` — project tree: a thin proxy over `context/context.js`, its
+  flags pass through; every file line carries the INFO.
 - `diff.sh` — dumps the working diff with untracked files into changes.log.
-- `install.sh` — builds and installs the release app (macOS, Linux) with its own data dir; `--reset` drops its database and the build cache first.
+- `install.sh` — builds and installs the release app (macOS, Linux) with its own data dir;
+  `--reset` drops its database and the build cache first.

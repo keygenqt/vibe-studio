@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: Translation block: the translation model and the two direction languages.
+ * TAGS: ['settings']
+ * INFO: The translation settings section.
  */
 import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'

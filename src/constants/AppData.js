@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['facts']
- * INFO: Static app assets: images.
+ * TAGS: ['app', 'chat']
+ * INFO: The static app asset paths.
  */
 import app_icon from '../assets/images/app_icon.svg'
 import bash from '../assets/images/languages/bash.svg'

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['misc']
-// INFO: The crate services: the self-contained subsystems with their own state.
+// TAGS: ['app', 'chat', 'settings']
+// INFO: The core crate services module.
 
 //! The crate services: the self-contained subsystems the blocks are
 //! served through — the external-world integrations and the

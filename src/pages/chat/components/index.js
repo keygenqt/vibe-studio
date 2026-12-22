@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: The chat page components: the message shell, markdown, stats, tooltip, attachment chip.
+ * TAGS: ['chat']
+ * INFO: The chat page components barrel.
  */
 export * from './AttachmentChip'
 export * from './IdleTimer'

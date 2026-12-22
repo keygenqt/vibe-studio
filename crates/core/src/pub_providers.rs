@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: The providers block: connections, model catalogs and their defaults.
+// TAGS: ['providers']
+// INFO: The providers block public surface.
 
 //! The providers block functions: the catalog, the provider CRUD,
 //! the model rows with their defaults and the live sync.

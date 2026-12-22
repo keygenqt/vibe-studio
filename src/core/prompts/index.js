@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['states']
- * INFO: The prompts block barrel: writes, collections and rows.
+ * TAGS: ['prompts']
+ * INFO: The prompts block barrel.
  */
 export { PromptsMethod } from './method'
 export { usePrompts } from './hooks/usePrompts'

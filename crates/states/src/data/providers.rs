@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: The providers table: ProviderData and its Store access.
+// TAGS: ['providers']
+// INFO: The providers table.
 
 use anyhow::Result;
 use anyhow::anyhow;

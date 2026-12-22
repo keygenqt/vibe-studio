@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['theme']
- * INFO: The moss accent colors: the green primary and the blue secondary.
+ * TAGS: ['global']
+ * INFO: The moss accent color pair.
  */
 export const MossColors = {
   light: {

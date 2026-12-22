@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: Application state persistence on SQLite: the crate's public flat API.
+// TAGS: ['global']
+// INFO: The states crate public flat API.
 
 //! Application state persistence on SQLite.
 //!

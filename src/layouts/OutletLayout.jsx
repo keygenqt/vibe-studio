@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: The outlet gate: the load error paints over the loader, the ready one renders children.
+ * TAGS: ['chat', 'groups', 'prompts', 'providers', 'settings']
+ * INFO: The outlet ready gate.
  */
 import * as React from 'react'
 import PropTypes from 'prop-types'

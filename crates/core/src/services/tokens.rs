@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['misc']
-// INFO: The cancel token registries of the running generations.
+// TAGS: ['chat']
+// INFO: The cancel tokens of running generations.
 
 //! The cancel token registries of the running generations.
 

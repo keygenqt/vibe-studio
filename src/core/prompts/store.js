@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['states']
- * INFO: The prompts block copy: the collection and the rows.
+ * TAGS: ['prompts']
+ * INFO: The prompts block copy.
  */
 import { createSlice } from '@reduxjs/toolkit'
 

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['facts']
-// INFO: A live delta of a model answer, as the stream reports it.
+// TAGS: ['chat']
+// INFO: A live delta of a model answer.
 
 /// A live delta of a model answer, as the stream reports it.
 #[derive(Debug, Clone, PartialEq)]

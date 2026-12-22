@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: The message action bar: view toggles and row actions; a passed handler shows its button.
+ * TAGS: ['chat']
+ * INFO: The message action bar.
  */
 import * as React from 'react'
 import PropTypes from 'prop-types'

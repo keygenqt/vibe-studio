@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: The chat group wire type, mirrored from studio-core.
+// TAGS: ['groups']
+// INFO: The chat group wire type.
 
 use serde::Deserialize;
 use serde::Serialize;

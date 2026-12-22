@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['theme']
- * INFO: The twilight accent colors: the muted purple primary and the blue secondary.
+ * TAGS: ['global']
+ * INFO: The twilight accent color pair.
  */
 export const TwilightColors = {
   light: {

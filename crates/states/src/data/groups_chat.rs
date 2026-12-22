@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: The groups_chat table: GroupChatData and its Store access.
+// TAGS: ['groups']
+// INFO: The groups_chat table.
 
 use anyhow::Result;
 use anyhow::anyhow;
@@ -130,10 +130,7 @@ impl Store {
             .map(GroupChatData::from)
             .ok_or_else(|| anyhow!("Group chat {id} not found."))?;
         let mut conn = self.lock();
-        data.chat_count = Self::count_group_chats(&mut *conn)?
-            .get(&id)
-            .copied()
-            .unwrap_or(0);
+        data.chat_count = Self::count_group_chats(&mut *conn)?.get(&id).copied().unwrap_or(0);
         Ok(data)
     }
 

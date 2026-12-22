@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['hooks', 'states']
- * INFO: Theme read: the resolved choice; syncs the bootstrap background cache.
+ * TAGS: ['settings']
+ * INFO: The resolved theme read.
  */
 import { useState } from 'react'
 import { useSelector } from 'react-redux'

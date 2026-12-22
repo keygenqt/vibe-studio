@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: The no-model placeholder of the chat area: the group has no model.
+ * TAGS: ['groups']
+ * INFO: The no-model chat area placeholder.
  */
 import PropTypes from 'prop-types'
 import { useNavigate } from 'react-router'

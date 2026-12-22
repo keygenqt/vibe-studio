@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: The themed tooltip: the shared bubble with the theme background and border.
+ * TAGS: ['chat']
+ * INFO: The themed tooltip bubble.
  */
 import PropTypes from 'prop-types'
 import { styled } from '@mui/material/styles'

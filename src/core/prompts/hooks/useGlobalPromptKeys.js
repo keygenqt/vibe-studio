@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['hooks', 'states']
- * INFO: Global prompt keys read: the static catalog query for the forms.
+ * TAGS: ['prompts']
+ * INFO: The global prompt keys read.
  */
 import { useState } from 'react'
 

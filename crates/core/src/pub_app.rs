@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states', 'theme', 'facts']
-// INFO: The app block: the startup, the OS environment and the shell actions.
+// TAGS: ['app', 'settings']
+// INFO: The app block: startup and shell actions.
 
 //! The app block functions: the database startup, the OS theme and
 //! the shell environment actions — clipboard, browser, attachments.

@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: Sidebar header with the add-chat action.
+ * TAGS: ['chat', 'groups']
+ * INFO: The sidebar header with add-chat.
  */
 import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'

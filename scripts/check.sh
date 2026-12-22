@@ -10,6 +10,6 @@ print_pretty "Cargo check..." "info"
 cargo check
 
 print_pretty "Check tags..." "info"
-node context/tags.js --check
+node context/context.js --check
 
 print_pretty "Done" "success"

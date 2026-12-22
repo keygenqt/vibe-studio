@@ -1,7 +1,7 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['theme']
+ * TAGS: ['global']
  * INFO: The app font stacks by the settings font name.
  */
 import { FONT_FAMILY_DEFAULT } from './typography'

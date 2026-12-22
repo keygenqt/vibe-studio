@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: A prompt row card: the optional grip, the key and kind chip, chevron.
+ * TAGS: ['prompts']
+ * INFO: The prompt row card.
  */
 import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'

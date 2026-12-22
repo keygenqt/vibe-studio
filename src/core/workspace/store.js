@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['states']
- * INFO: Workspace state: the shell copy.
+ * TAGS: ['workspace']
+ * INFO: The workspace block copy.
  */
 import { createSlice } from '@reduxjs/toolkit'
 

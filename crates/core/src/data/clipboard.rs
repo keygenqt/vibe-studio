@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['misc']
-// INFO: The clipboard read answer: text, file paths or an image as base64 PNG.
+// TAGS: ['app', 'chat']
+// INFO: The clipboard read answer by its kind.
 
 /// The clipboard content by its kind: the priority text → files →
 /// image is resolved on the Rust side, JS receives one variant.

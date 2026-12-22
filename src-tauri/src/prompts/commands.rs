@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: The prompts block commands: the rows CRUD and the reorder.
+// TAGS: ['prompts']
+// INFO: The prompts block commands.
 
 use tauri::State;
 use tauri::WebviewWindow;
@@ -43,11 +43,7 @@ pub fn get_global_prompt_keys() -> Vec<GlobalPromptKeyData> {
 /// Validates and persists; `id: null` inserts, otherwise updates.
 /// Emits the fresh state of the prompts block, returns the saved row.
 #[tauri::command]
-pub fn save_prompt(
-    window: WebviewWindow,
-    store: State<Store>,
-    prompt: PromptData,
-) -> Result<PromptData, String> {
+pub fn save_prompt(window: WebviewWindow, store: State<Store>, prompt: PromptData) -> Result<PromptData, String> {
     let saved = studio_core::save_prompt(&store, &studio_core::PromptData::from(&prompt))
         .map(PromptData::from)
         .map_err(|e| e.to_string())?;
@@ -58,11 +54,7 @@ pub fn save_prompt(
 /// Deletes the custom prompt by id; emits and returns the fresh
 /// state of the prompts block.
 #[tauri::command]
-pub fn delete_prompt(
-    window: WebviewWindow,
-    store: State<Store>,
-    id: i32,
-) -> Result<PromptsData, String> {
+pub fn delete_prompt(window: WebviewWindow, store: State<Store>, id: i32) -> Result<PromptsData, String> {
     studio_core::delete_prompt(&store, id).map_err(|e| e.to_string())?;
     OkEmit(&window, PromptsData::new(&store))
 }
@@ -70,11 +62,7 @@ pub fn delete_prompt(
 /// Persists the display order: the ids in the final order; emits
 /// and returns the fresh state of the prompts block.
 #[tauri::command]
-pub fn set_prompt_positions(
-    window: WebviewWindow,
-    store: State<Store>,
-    ids: Vec<i32>,
-) -> Result<PromptsData, String> {
+pub fn set_prompt_positions(window: WebviewWindow, store: State<Store>, ids: Vec<i32>) -> Result<PromptsData, String> {
     studio_core::set_prompt_positions(&store, &ids).map_err(|e| e.to_string())?;
     OkEmit(&window, PromptsData::new(&store))
 }

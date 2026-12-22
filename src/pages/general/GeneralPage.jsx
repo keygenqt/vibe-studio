@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: The general settings section: the app preferences form.
+ * TAGS: ['chat', 'providers', 'settings']
+ * INFO: The general preferences page.
  */
 import * as React from 'react'
 import { useTranslation } from 'react-i18next'

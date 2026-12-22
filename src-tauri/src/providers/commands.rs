@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: The providers block commands: providers, models and defaults.
+// TAGS: ['providers']
+// INFO: The providers block commands.
 
 use tauri::State;
 use tauri::WebviewWindow;

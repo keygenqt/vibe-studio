@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['states']
- * INFO: UI read: the toast stack of the shell.
+ * TAGS: ['global']
+ * INFO: The toast stack read.
  */
 import { useSelector } from 'react-redux'
 

@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: Prompt keys plate: the key catalog and the prompt variables the send substitutes.
+ * TAGS: ['prompts', 'providers', 'groups']
+ * INFO: The prompt keys plate.
  */
 import * as React from 'react'
 import PropTypes from 'prop-types'
@@ -36,7 +36,9 @@ function KeyToken(props) {
     }
   }, [props.name])
   const onClick = () => {
-    AppMethod.clipboardWriteText(`{${props.name}}`).then(flashKey(props.name)).catch(() => {})
+    AppMethod.clipboardWriteText(`{${props.name}}`)
+      .then(flashKey(props.name))
+      .catch(() => {})
   }
   return (
     <Box

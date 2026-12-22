@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: The user preferences wire type, mirrored from studio-core.
+// TAGS: ['settings']
+// INFO: The user preferences wire type.
 
 use serde::Deserialize;
 use serde::Serialize;

@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['hooks']
- * INFO: Drag reorder of a list: rows slide open a drop slot, one commit on the drop.
+ * TAGS: ['groups', 'prompts', 'providers']
+ * INFO: The drag reorder of a list.
  */
 import * as React from 'react'
 

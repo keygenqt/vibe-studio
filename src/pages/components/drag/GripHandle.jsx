@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components', 'hooks']
- * INFO: The reorder grip: the drag strip of a row, wired to useDragReorder.
+ * TAGS: ['groups', 'prompts', 'providers']
+ * INFO: The row reorder grip handle.
  */
 import PropTypes from 'prop-types'
 import { Box } from '@mui/material'

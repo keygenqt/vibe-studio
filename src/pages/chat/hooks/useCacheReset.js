@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['hooks', 'states']
- * INFO: Cache reset read: the cache collapse of the latest answer pair as a flag.
+ * TAGS: ['chat']
+ * INFO: The cache reset flag read.
  */
 import * as React from 'react'
 

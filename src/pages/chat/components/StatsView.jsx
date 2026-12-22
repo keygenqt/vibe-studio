@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: The chat usage stats: token breakdown by artifact and the speed.
+ * TAGS: ['chat']
+ * INFO: The chat usage stats view.
  */
 import PropTypes from 'prop-types'
 import { Box, LinearProgress, Stack, Typography } from '@mui/material'

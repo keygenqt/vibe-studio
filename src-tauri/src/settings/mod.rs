@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: The settings block: the user preferences.
+// TAGS: ['settings']
+// INFO: The settings block module.
 
 //! The settings block: the user preferences — a single row, the
 //! fresh state is the fresh read itself.

@@ -1,7 +1,7 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
+ * TAGS: ['chat', 'groups']
  * INFO: The no-chat placeholder of the chat area.
  */
 import { useNavigate } from 'react-router'

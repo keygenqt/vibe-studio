@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['states']
- * INFO: The core runtime wiring: the store and the Rust event binding.
+ * TAGS: ['global']
+ * INFO: The core runtime wiring.
  */
 import { ChatTauri } from './chat/tauri'
 import { GroupsChatTauri } from './groupsChat/tauri'

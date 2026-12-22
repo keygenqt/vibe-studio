@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: Group shell: the caption and the outlined card of rows.
+ * TAGS: ['settings']
+ * INFO: The settings group shell.
  */
 import PropTypes from 'prop-types'
 import { Card, Divider, Stack, Typography } from '@mui/material'

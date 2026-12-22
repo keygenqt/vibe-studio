@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: The workspace block: the shell environment.
+// TAGS: ['workspace']
+// INFO: The workspace block module.
 
 //! The workspace block: the shell environment — a single row, the
 //! fresh state is the fresh read itself.

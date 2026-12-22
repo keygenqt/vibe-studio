@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: A provider row card: the optional grip, avatar, host, chevron.
+ * TAGS: ['providers']
+ * INFO: The provider row card.
  */
 import PropTypes from 'prop-types'
 import { Avatar, Box, Card, CardActionArea, Chip, Stack, Typography } from '@mui/material'

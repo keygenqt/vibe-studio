@@ -1,7 +1,7 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
+ * TAGS: ['settings']
  * INFO: The settings section navigation.
  */
 import { matchPath, useLocation, useNavigate } from 'react-router'

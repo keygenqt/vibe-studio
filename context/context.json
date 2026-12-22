@@ -1,0 +1,236 @@
+{
+  ".gitignore": { "tags": ["misc"], "info": "The git ignore rules." },
+  ".gitmodules": { "tags": ["misc"], "info": "The git submodule pins." },
+  ".prettierrc.json": { "tags": ["misc"], "info": "The Prettier config." },
+  "AGENTS.md": { "tags": ["misc"], "info": "The agent contract index of the rule files." },
+  "CONTRIBUTING.md": { "tags": ["misc"], "info": "The contribution guide." },
+  "Cargo.lock": { "tags": ["misc"], "info": "The workspace lockfile." },
+  "Cargo.toml": { "tags": ["misc"], "info": "The workspace manifest." },
+  "LICENSE": { "tags": ["misc"], "info": "The AGPL license text." },
+  "README.md": { "tags": ["misc"], "info": "The project readme." },
+  "agents/agents.md": { "tags": ["misc"], "info": "The rule files writing rules." },
+  "agents/book.md": { "tags": ["misc"], "info": "The book rules: user documentation." },
+  "agents/context.md": { "tags": ["misc"], "info": "The tag system contract." },
+  "agents/crates.md": { "tags": ["misc"], "info": "The Rust workspace rules." },
+  "agents/data.md": { "tags": ["misc"], "info": "The data directory rules." },
+  "agents/scripts.md": { "tags": ["misc"], "info": "The scripts rules." },
+  "agents/src-tauri.md": { "tags": ["misc"], "info": "The UI layer rules." },
+  "agents/src.md": { "tags": ["misc"], "info": "The React frontend rules." },
+  "agents/submodules.md": { "tags": ["misc"], "info": "The submodule rules." },
+  "book/.gitignore": { "tags": ["misc"] },
+  "book/book.toml": { "tags": ["misc"], "info": "The mdBook config." },
+  "book/docker-compose.yml": { "tags": ["misc"], "info": "The mdBook build container." },
+  "book/src/SUMMARY.md": { "tags": ["misc"], "info": "The book table of contents." },
+  "book/src/assets/css/book.css": { "tags": ["misc"], "info": "The book theme css." },
+  "book/src/assets/css/main.css": { "tags": ["misc"], "info": "The book page css." },
+  "book/src/docs/introduction.md": { "tags": ["misc"], "info": "The book introduction page." },
+  "book/src/index.html": { "tags": ["misc"], "info": "The book landing redirect." },
+  "book/theme/favicon.png": { "tags": ["misc"] },
+  "context/context.json": { "tags": ["misc"], "info": "The tag registry of the non-header files." },
+  "crates/cluster/Cargo.toml": { "tags": ["misc"], "info": "The cluster crate manifest." },
+  "crates/core/Cargo.toml": { "tags": ["misc"], "info": "The core crate manifest." },
+  "crates/core/src/defaults/models.json": {
+    "tags": ["providers"],
+    "info": "The model parameter defaults catalog."
+  },
+  "crates/core/src/prompts/data/chat_name.md": {
+    "tags": ["prompts"],
+    "info": "The chat naming prompt template."
+  },
+  "crates/core/src/prompts/data/compress.md": {
+    "tags": ["prompts"],
+    "info": "The chat compression prompt template."
+  },
+  "crates/core/src/prompts/data/global.md": {
+    "tags": ["prompts"],
+    "info": "The global rules prompt template."
+  },
+  "crates/core/src/prompts/data/summary.md": {
+    "tags": ["prompts"],
+    "info": "The answer summary prompt template."
+  },
+  "crates/core/src/prompts/data/translate.md": {
+    "tags": ["prompts"],
+    "info": "The translation prompt template."
+  },
+  "crates/states/Cargo.toml": { "tags": ["misc"], "info": "The states crate manifest." },
+  "crates/states/migrations/0001_states/down.sql": {
+    "tags": ["global"],
+    "info": "The states bootstrap migration."
+  },
+  "crates/states/migrations/0001_states/up.sql": {
+    "tags": ["global"],
+    "info": "The states bootstrap migration."
+  },
+  "crates/states/migrations/0002_providers/down.sql": {
+    "tags": ["providers"],
+    "info": "The providers table migration."
+  },
+  "crates/states/migrations/0002_providers/up.sql": {
+    "tags": ["providers"],
+    "info": "The providers table migration."
+  },
+  "crates/states/migrations/0003_models/down.sql": {
+    "tags": ["providers", "chat", "groups"],
+    "info": "The models table migration."
+  },
+  "crates/states/migrations/0003_models/up.sql": {
+    "tags": ["providers", "chat", "groups"],
+    "info": "The models table migration."
+  },
+  "crates/states/migrations/0004_groups_chat/down.sql": {
+    "tags": ["groups"],
+    "info": "The groups_chat table migration."
+  },
+  "crates/states/migrations/0004_groups_chat/up.sql": {
+    "tags": ["groups"],
+    "info": "The groups_chat table migration."
+  },
+  "crates/states/migrations/0005_chats/down.sql": {
+    "tags": ["chat", "groups"],
+    "info": "The chats table migration."
+  },
+  "crates/states/migrations/0005_chats/up.sql": {
+    "tags": ["chat", "groups"],
+    "info": "The chats table migration."
+  },
+  "crates/states/migrations/0006_group_chat_history/down.sql": {
+    "tags": ["groups"],
+    "info": "The group_chat_history table migration."
+  },
+  "crates/states/migrations/0006_group_chat_history/up.sql": {
+    "tags": ["groups"],
+    "info": "The group_chat_history table migration."
+  },
+  "crates/states/migrations/0007_chat_history/down.sql": {
+    "tags": ["chat"],
+    "info": "The chat_history table migration."
+  },
+  "crates/states/migrations/0007_chat_history/up.sql": {
+    "tags": ["chat"],
+    "info": "The chat_history table migration."
+  },
+  "crates/states/migrations/0008_settings/down.sql": {
+    "tags": ["settings"],
+    "info": "The settings table migration."
+  },
+  "crates/states/migrations/0008_settings/up.sql": {
+    "tags": ["settings"],
+    "info": "The settings table migration."
+  },
+  "crates/states/migrations/0009_chat_attachments/down.sql": {
+    "tags": ["chat"],
+    "info": "The chat_attachments table migration."
+  },
+  "crates/states/migrations/0009_chat_attachments/up.sql": {
+    "tags": ["chat"],
+    "info": "The chat_attachments table migration."
+  },
+  "crates/states/migrations/0010_prompts/down.sql": {
+    "tags": ["prompts"],
+    "info": "The prompts table migration."
+  },
+  "crates/states/migrations/0010_prompts/up.sql": {
+    "tags": ["prompts"],
+    "info": "The prompts table migration."
+  },
+  "data/app_icon.svg": { "tags": ["app"] },
+  "data/icon.svg": { "tags": ["misc"] },
+  "data/preview_2.png": { "tags": ["misc"] },
+  "data/preview_big.png": { "tags": ["misc"] },
+  "index.html": { "tags": ["app"], "info": "The shell html: mount and the bootstrap paint." },
+  "package-lock.json": { "tags": ["misc"], "info": "The npm lockfile." },
+  "package.json": { "tags": ["misc"], "info": "The npm manifest." },
+  "rustfmt.toml": { "tags": ["misc"], "info": "The Rust formatting config." },
+  "scripts/check.sh": { "tags": ["misc"], "info": "The project checks script." },
+  "scripts/common.sh": { "tags": ["misc"], "info": "The scripts common base." },
+  "scripts/diff.sh": { "tags": ["misc"], "info": "The working diff dump script." },
+  "scripts/format.sh": { "tags": ["misc"], "info": "The rust and js formatter script." },
+  "scripts/install.sh": { "tags": ["misc"], "info": "The release install script." },
+  "scripts/reset.sh": { "tags": ["misc"], "info": "The full project reset script." },
+  "scripts/run.sh": { "tags": ["misc"], "info": "The dev app launch script." },
+  "scripts/stats.sh": { "tags": ["misc"], "info": "The code statistics script." },
+  "scripts/tree.sh": { "tags": ["misc"], "info": "The tag slice tree script." },
+  "submodules/spotpath": { "tags": ["misc"], "info": "The spotpath submodule pin." },
+  "submodules/vibe-cluster": { "tags": ["misc"], "info": "The vibe-cluster submodule pin." },
+  "src-tauri/.gitignore": { "tags": ["misc"] },
+  "src-tauri/Cargo.toml": { "tags": ["misc"], "info": "The tauri crate manifest." },
+  "src-tauri/capabilities/default.json": {
+    "tags": ["misc"],
+    "info": "The tauri capability grants."
+  },
+  "src-tauri/tauri.conf.json": {
+    "tags": ["app"],
+    "info": "The tauri app config: window and bundle."
+  },
+  "src-tauri/icons/128x128.png": { "tags": ["misc"] },
+  "src-tauri/icons/128x128@2x.png": { "tags": ["misc"] },
+  "src-tauri/icons/32x32.png": { "tags": ["misc"] },
+  "src-tauri/icons/64x64.png": { "tags": ["misc"] },
+  "src-tauri/icons/Square107x107Logo.png": { "tags": ["misc"] },
+  "src-tauri/icons/Square142x142Logo.png": { "tags": ["misc"] },
+  "src-tauri/icons/Square150x150Logo.png": { "tags": ["misc"] },
+  "src-tauri/icons/Square284x284Logo.png": { "tags": ["misc"] },
+  "src-tauri/icons/Square30x30Logo.png": { "tags": ["misc"] },
+  "src-tauri/icons/Square310x310Logo.png": { "tags": ["misc"] },
+  "src-tauri/icons/Square44x44Logo.png": { "tags": ["misc"] },
+  "src-tauri/icons/Square71x71Logo.png": { "tags": ["misc"] },
+  "src-tauri/icons/Square89x89Logo.png": { "tags": ["misc"] },
+  "src-tauri/icons/StoreLogo.png": { "tags": ["misc"] },
+  "src-tauri/icons/icon.icns": { "tags": ["misc"] },
+  "src-tauri/icons/icon.ico": { "tags": ["misc"] },
+  "src-tauri/icons/icon.png": { "tags": ["misc"] },
+  "src/assets/css/fonts.css": {
+    "tags": ["global"],
+    "info": "The font faces of the bundled fonts."
+  },
+  "src/assets/css/index.css": { "tags": ["global"], "info": "The base css of the shell." },
+  "src/assets/fonts/arimo/Arimo-Italic-VariableFont_wght.ttf": { "tags": ["misc"] },
+  "src/assets/fonts/arimo/Arimo-VariableFont_wght.ttf": { "tags": ["misc"] },
+  "src/assets/fonts/arimo/OFL.txt": { "tags": ["misc"] },
+  "src/assets/fonts/arimo/README.txt": { "tags": ["misc"] },
+  "src/assets/fonts/montserrat/Montserrat-Italic-VariableFont_wght.ttf": { "tags": ["misc"] },
+  "src/assets/fonts/montserrat/Montserrat-VariableFont_wght.ttf": { "tags": ["misc"] },
+  "src/assets/fonts/montserrat/OFL.txt": { "tags": ["misc"] },
+  "src/assets/fonts/montserrat/README.txt": { "tags": ["misc"] },
+  "src/assets/fonts/nunito/Nunito-Italic-VariableFont_wght.ttf": { "tags": ["misc"] },
+  "src/assets/fonts/nunito/Nunito-VariableFont_wght.ttf": { "tags": ["misc"] },
+  "src/assets/fonts/nunito/OFL.txt": { "tags": ["misc"] },
+  "src/assets/fonts/nunito/README.txt": { "tags": ["misc"] },
+  "src/assets/fonts/open_sans/OFL.txt": { "tags": ["misc"] },
+  "src/assets/fonts/open_sans/OpenSans-Italic-VariableFont_wdth,wght.ttf": { "tags": ["misc"] },
+  "src/assets/fonts/open_sans/OpenSans-VariableFont_wdth,wght.ttf": { "tags": ["misc"] },
+  "src/assets/fonts/open_sans/README.txt": { "tags": ["misc"] },
+  "src/assets/fonts/rubik/OFL.txt": { "tags": ["misc"] },
+  "src/assets/fonts/rubik/README.txt": { "tags": ["misc"] },
+  "src/assets/fonts/rubik/Rubik-Italic-VariableFont_wght.ttf": { "tags": ["misc"] },
+  "src/assets/fonts/rubik/Rubik-VariableFont_wght.ttf": { "tags": ["misc"] },
+  "src/assets/images/app_icon.svg": { "tags": ["app"] },
+  "src/assets/images/languages/bash.svg": { "tags": ["chat"] },
+  "src/assets/images/languages/c.svg": { "tags": ["chat"] },
+  "src/assets/images/languages/cpp.svg": { "tags": ["chat"] },
+  "src/assets/images/languages/csharp.svg": { "tags": ["chat"] },
+  "src/assets/images/languages/css.svg": { "tags": ["chat"] },
+  "src/assets/images/languages/dart.svg": { "tags": ["chat"] },
+  "src/assets/images/languages/docker.svg": { "tags": ["chat"] },
+  "src/assets/images/languages/elixir.svg": { "tags": ["chat"] },
+  "src/assets/images/languages/erlang.svg": { "tags": ["chat"] },
+  "src/assets/images/languages/go.svg": { "tags": ["chat"] },
+  "src/assets/images/languages/haskell.svg": { "tags": ["chat"] },
+  "src/assets/images/languages/html.svg": { "tags": ["chat"] },
+  "src/assets/images/languages/java.svg": { "tags": ["chat"] },
+  "src/assets/images/languages/javascript.svg": { "tags": ["chat"] },
+  "src/assets/images/languages/json.svg": { "tags": ["chat"] },
+  "src/assets/images/languages/kotlin.svg": { "tags": ["chat"] },
+  "src/assets/images/languages/markdown.svg": { "tags": ["chat"] },
+  "src/assets/images/languages/php.svg": { "tags": ["chat"] },
+  "src/assets/images/languages/python.svg": { "tags": ["chat"] },
+  "src/assets/images/languages/ruby.svg": { "tags": ["chat"] },
+  "src/assets/images/languages/rust.svg": { "tags": ["chat"] },
+  "src/assets/images/languages/swift.svg": { "tags": ["chat"] },
+  "src/assets/images/languages/toml.svg": { "tags": ["chat"] },
+  "src/assets/images/languages/typescript.svg": { "tags": ["chat"] },
+  "src/assets/images/languages/xml.svg": { "tags": ["chat"] },
+  "src/assets/images/languages/yaml.svg": { "tags": ["chat"] },
+  "src/assets/images/languages/zig.svg": { "tags": ["chat"] }
+}

@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['hooks', 'states']
- * INFO: Catalog read: the provider kinds load and the copy for the forms.
+ * TAGS: ['providers']
+ * INFO: The provider kinds catalog read.
  */
 import { useState } from 'react'
 import { useSelector } from 'react-redux'

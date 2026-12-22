@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['theme']
- * INFO: Palette facts shared by every dark theme: accents merge their primary/secondary over it.
+ * TAGS: ['global']
+ * INFO: The dark palette facts.
  */
 export const paletteDark = {
   background: { default: '#333333', paper: '#1e1e1e' },

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: The live events of a chat send, delivered to the shell callback.
+// TAGS: ['chat']
+// INFO: The live events of a chat send.
 
 use studio_states::ChatData;
 use studio_states::ChatHistoryData;

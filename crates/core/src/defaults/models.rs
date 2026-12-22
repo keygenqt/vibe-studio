@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['facts']
-// INFO: The model parameter catalog: defaults and bounds by family and exact model name.
+// TAGS: ['providers']
+// INFO: The model parameter defaults catalog.
 
 //! The model parameter catalog: the default a fresh row is born with
 //! and the bounds the save validation enforces.

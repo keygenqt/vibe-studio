@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components', 'theme']
- * INFO: The app page frame: the rail and the toasts.
+ * TAGS: ['global']
+ * INFO: The app page frame.
  */
 import PropTypes from 'prop-types'
 import { Box } from '@mui/material'

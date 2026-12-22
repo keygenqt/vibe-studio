@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['hooks']
- * INFO: Thinking preview: the last complete sentence, at most one change per second.
+ * TAGS: ['chat']
+ * INFO: The thinking preview text.
  */
 import * as React from 'react'
 

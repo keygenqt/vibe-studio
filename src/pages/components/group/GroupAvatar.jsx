@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: The group avatar: the stored icon or the first letter, the color scheme resolved by theme.
+ * TAGS: ['groups']
+ * INFO: The group avatar.
  */
 import PropTypes from 'prop-types'
 import { useTheme } from '@mui/material/styles'

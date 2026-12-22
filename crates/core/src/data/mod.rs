@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: Core data types: the shell payloads and the internal task targets.
+// TAGS: ['app', 'chat']
+// INFO: The core crate data types.
 
 //! Core data types.
 //!

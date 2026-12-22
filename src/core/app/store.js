@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['states', 'facts']
- * INFO: The app copy: version, debug flag, OS, startup readiness.
+ * TAGS: ['app']
+ * INFO: The app copy: facts and readiness.
  */
 import { createSlice } from '@reduxjs/toolkit'
 

@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['states']
- * INFO: Groups chat writes: the Tauri commands; the fresh state lands through the block event.
+ * TAGS: ['groups']
+ * INFO: The groups chat block writes.
  */
 import { GroupsChatTauri } from './tauri'
 

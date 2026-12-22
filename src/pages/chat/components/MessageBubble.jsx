@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: The message bubble shell: frame, caption header, collapse clamp and the action slot.
+ * TAGS: ['chat']
+ * INFO: The message bubble shell.
  */
 import PropTypes from 'prop-types'
 import { Box, IconButton, Stack, Typography } from '@mui/material'

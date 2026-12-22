@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['theme']
- * INFO: The default accent colors: the teal primary and the azure secondary.
+ * TAGS: ['global']
+ * INFO: The default accent color pair.
  */
 export const DefaultColors = {
   light: {

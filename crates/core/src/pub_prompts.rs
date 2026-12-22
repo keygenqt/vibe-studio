@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: The prompts block: the rows CRUD and the template resolve.
+// TAGS: ['prompts']
+// INFO: The prompts block public surface.
 
 //! The prompts block functions: the rows CRUD with the validation
 //! and the template resolve — the stored override wins over the

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: The models table: provider catalog with sync-owned facts and user-owned config.
+// TAGS: ['providers', 'chat', 'groups']
+// INFO: The models table.
 
 use anyhow::Result;
 use anyhow::anyhow;

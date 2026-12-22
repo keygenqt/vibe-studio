@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['hooks', 'states']
- * INFO: Chat stream read: the growing answer of the routed chat.
+ * TAGS: ['chat']
+ * INFO: The chat stream read.
  */
 import { useSelector } from 'react-redux'
 

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: The single-row preferences: the shell environment and the user settings.
+// TAGS: ['settings', 'workspace']
+// INFO: The single-row preferences public surface.
 
 //! The single-row tables published as the flat API: the workspace
 //! environment and the user preferences.

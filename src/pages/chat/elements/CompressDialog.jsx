@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: The compress confirmation: the dialog with the task-model switch.
+ * TAGS: ['chat']
+ * INFO: The compress confirmation dialog.
  */
 import * as React from 'react'
 import PropTypes from 'prop-types'

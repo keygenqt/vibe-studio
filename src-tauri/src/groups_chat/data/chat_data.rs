@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: The chat row wire type, mirrored from studio-core.
+// TAGS: ['groups', 'chat']
+// INFO: The chat row wire type.
 
 use serde::Deserialize;
 use serde::Serialize;

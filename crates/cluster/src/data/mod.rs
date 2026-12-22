@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['facts']
-// INFO: Crate data types: provider kinds, call configs, the static catalog, host-reported models.
+// TAGS: ['providers', 'chat']
+// INFO: The cluster crate data types.
 
 //! Crate data types; external types never leave the crate.
 //!

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['misc']
-// INFO: The single streaming pump: the shared rate gate and the event loop.
+// TAGS: ['chat']
+// INFO: The streaming pump with its rate gate.
 
 //! The single streaming pump: both stream calls (the chat answer and
 //! the translation) run their deltas through it. Everything crossing

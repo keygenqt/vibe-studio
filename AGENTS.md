@@ -52,7 +52,7 @@ given to the session.
   files are written and maintained
 - `book.md` — user-facing documentation of the project, built with
   mdBook
-- `context.md` — tag system: file paths by task
+- `context.md` — tag system: fixed group tags and INFO one-liners; the scanner is `context/context.js`
 - `crates.md` — rules of the Rust workspace
 - `data.md` — files that belong to the repository or the project as
   a whole, but are not part of it directly

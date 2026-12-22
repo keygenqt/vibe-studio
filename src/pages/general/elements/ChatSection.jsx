@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: Chat block: streaming output and the kept messages limit.
+ * TAGS: ['settings']
+ * INFO: The chat settings section.
  */
 import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'

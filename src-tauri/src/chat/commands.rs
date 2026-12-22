@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: The chat block commands: history, streams and message mutations.
+// TAGS: ['chat']
+// INFO: The chat block commands.
 
 use tauri::AppHandle;
 use tauri::Manager;

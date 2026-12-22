@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['facts']
-// INFO: The published task calls: one wrapper per ready task.
+// TAGS: ['chat']
+// INFO: The published ready task calls.
 
 //! The published calls of the ready tasks: the wrappers live here.
 //! The prompt template arrives with the call — the app resolves it

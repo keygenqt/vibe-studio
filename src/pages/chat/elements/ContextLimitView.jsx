@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: The context limit plate: the warning when the chat exceeds the limit.
+ * TAGS: ['chat']
+ * INFO: The context limit warning plate.
  */
 import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'

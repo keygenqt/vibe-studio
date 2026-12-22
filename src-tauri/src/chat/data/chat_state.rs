@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: The fresh state of the chat block, assembled by Rust for JS.
+// TAGS: ['chat']
+// INFO: The fresh chat block state for JS.
 
 use serde::Serialize;
 

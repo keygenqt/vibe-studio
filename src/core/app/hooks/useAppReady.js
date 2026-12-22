@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['hooks', 'states', 'facts']
- * INFO: App readiness: init, settings, workspace and theme loaded — the shell gate.
+ * TAGS: ['app', 'settings', 'workspace']
+ * INFO: App readiness: the shell gate.
  */
 import { useState } from 'react'
 import { useSelector } from 'react-redux'

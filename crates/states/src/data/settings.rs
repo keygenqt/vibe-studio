@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['states']
-// INFO: The settings table: the user preferences as a single row.
+// TAGS: ['settings']
+// INFO: The settings table: the user preferences.
 
 use anyhow::Result;
 use diesel::prelude::*;

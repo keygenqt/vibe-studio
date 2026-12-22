@@ -1,8 +1,8 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['components']
- * INFO: The toast stack: the severity toasts stacked over the bottom-left corner.
+ * TAGS: ['global']
+ * INFO: The shell toast stack.
  */
 import PropTypes from 'prop-types'
 import { Alert, Snackbar, Stack, useTheme } from '@mui/material'

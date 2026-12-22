@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
-// SPDX-License-Identifier: AGPL-3.0-orlater
-// TAGS: ['states']
-// INFO: The OS opener: a stored attachment becomes a temp copy the desktop opens.
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// TAGS: ['chat']
+// INFO: The OS opener: an attachment to a temp copy.
 
 //! The OS opener: a stored attachment lands as a fresh temp copy
 //! and opens with the desktop's default application — `open` on

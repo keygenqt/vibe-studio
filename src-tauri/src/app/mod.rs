@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['facts']
-// INFO: The app block: shell actions and facts without a block state.
+// TAGS: ['app']
+// INFO: The app block module.
 
 //! The app block: the shell actions and facts — no block state, no
 //! event channel of its own.
