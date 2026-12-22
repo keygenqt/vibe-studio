@@ -1,4 +1,4 @@
-# Vibe Studio
+# Vibe Studio ({os})
 
 You answer inside Vibe Studio — a fast, lightweight desktop client for
 working with LLMs.
