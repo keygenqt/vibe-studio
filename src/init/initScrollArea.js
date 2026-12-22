@@ -14,6 +14,9 @@ const watched = new Map()
 // the bottom watchers: key → the listener set of `watchBottom`
 const bottomWatchers = new Map()
 
+// the overflow watchers: key → the listener set of `watchOverflow`
+const overflowWatchers = new Map()
+
 // the at-bottom flip: the anchoring toggles with it, the listeners
 // learn the fresh value
 const setAtBottom = (state, value) => {
@@ -23,6 +26,15 @@ const setAtBottom = (state, value) => {
   // guards the free scroll against the content growth above
   if (state.follow) state.el.style.overflowAnchor = value ? 'none' : 'auto'
   const listeners = bottomWatchers.get(state.key)
+  if (listeners) listeners.forEach(cb => cb(value))
+}
+
+// the overflow flip: no anchoring side effects, the listeners just
+// learn the fresh value
+const setOverflow = (state, value) => {
+  if (state.overflow === value) return
+  state.overflow = value
+  const listeners = overflowWatchers.get(state.key)
   if (listeners) listeners.forEach(cb => cb(value))
 }
 
@@ -90,6 +102,17 @@ export function watchBottom(key, cb) {
   listeners.add(cb)
   const state = [...watched.values()].find(watched => watched.key === key)
   if (state) cb(state.atBottom)
+  return () => listeners.delete(cb)
+}
+
+// resolves `true` while the key's area overflows vertically; the
+// callback fires on the flips only
+export function watchOverflow(key, cb) {
+  if (!overflowWatchers.has(key)) overflowWatchers.set(key, new Set())
+  const listeners = overflowWatchers.get(key)
+  listeners.add(cb)
+  const state = [...watched.values()].find(watched => watched.key === key)
+  if (state) cb(state.overflow)
   return () => listeners.delete(cb)
 }
 
@@ -190,8 +213,10 @@ export function initScrollArea() {
   let raf = 0
 
   const check = (el, state) => {
-    const padded = el.scrollHeight > el.clientHeight && el.dataset.scrollStatic === undefined
+    const overflow = el.scrollHeight > el.clientHeight
+    const padded = overflow && el.dataset.scrollStatic === undefined
     el.classList.toggle('ScrollAreaPadded', padded)
+    setOverflow(state, overflow)
     if (state.follow) {
       // the saved offset waits for the real content: the loader has
       // nothing to restore against
@@ -207,6 +232,13 @@ export function initScrollArea() {
       if (state.flying) {
         el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
         return
+      }
+      // the overflow is gone while the follow sits released: the bottom
+      // is the only position left — re-arm ahead of the clamp event
+      if (!overflow && !state.atBottom) {
+        if (state.key !== undefined) positions.delete(state.key)
+        state.pinnedAt = performance.now()
+        setAtBottom(state, true)
       }
       if (state.atBottom) {
         const before = el.scrollTop
@@ -247,6 +279,7 @@ export function initScrollArea() {
       touched: false,
       follow: el.dataset.scrollFollow !== undefined,
       atBottom: true,
+      overflow: false,
       restore: null,
       lastScrollTop: el.scrollTop,
       flying: false,
@@ -266,6 +299,9 @@ export function initScrollArea() {
     // the fresh area answers the registered bottom watchers at once
     const listeners = bottomWatchers.get(state.key)
     if (listeners) listeners.forEach(cb => cb(state.atBottom))
+    // the overflow watchers too, the value is still the unmeasured default
+    const overflowListeners = overflowWatchers.get(state.key)
+    if (overflowListeners) overflowListeners.forEach(cb => cb(state.overflow))
     // the user input cancels the smooth flight and backs the follow
     // release: the position is theirs
     state.cancelFlight = () => {

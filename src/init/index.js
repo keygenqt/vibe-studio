@@ -9,6 +9,7 @@ export {
   scrollToBottom,
   scrollToTop,
   watchBottom,
+  watchOverflow,
   glideTop,
   scrollStep,
 } from './initScrollArea'

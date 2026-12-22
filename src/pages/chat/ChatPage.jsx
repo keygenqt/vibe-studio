@@ -31,7 +31,7 @@ import {
 } from '../../core'
 import { CHAT_INPUT_SIZE_MIN } from '../../constants'
 import { AppUtils } from '../../utils'
-import { scrollToBottom, scrollToTop, watchBottom } from '../../init'
+import { scrollToBottom, scrollToTop, watchBottom, watchOverflow } from '../../init'
 import { useBubbleSteps } from './hooks/useBubbleSteps'
 import { useCacheReset } from './hooks/useCacheReset'
 
@@ -194,6 +194,9 @@ export function ChatPage() {
   // the follow state of the history: the down button reads it
   const [atBottom, setAtBottom] = React.useState(true)
   React.useEffect(() => watchBottom(scrollKey, setAtBottom), [scrollKey])
+  // the history overflow: the up button lives only with a scroll zone
+  const [overflow, setOverflow] = React.useState(false)
+  React.useEffect(() => watchOverflow(scrollKey, setOverflow), [scrollKey])
   // the bubble steps: the edge flags and the walk by bubbles
   const { canStepUp, canStepDown, stepUp, stepDown } = useBubbleSteps(
     scrollKey,
@@ -290,7 +293,7 @@ export function ChatPage() {
             onStepDown={stepDown}
             canScrollDown={!atBottom}
             onScrollDown={() => scrollToBottom(scrollKey)}
-            canScrollUp={atBottom}
+            canScrollUp={atBottom && overflow}
             onScrollUp={() => scrollToTop(scrollKey)}
             canRename={(history ?? []).length > 0 && settings.tasksModelLight !== null}
             onRegenerate={() => GroupsChatMethod.chatRegenerateName(cid)}
