@@ -1,40 +1,154 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <link rel="stylesheet" href="assets/css/main.css" />
-
-    <title>Vibe Studio</title>
-
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
+    <title>Vibe Studio</title>
+    <meta property="og:title" content="Vibe Studio" />
+    <meta
+      property="og:description"
+      content="A fast, lightweight desktop client for LLMs. The model helps. You decide."
+    />
+
     <link rel="icon" href="assets/images/favicon.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0&display=swap"
+    />
+
+    <link rel="stylesheet" href="assets/css/main.css" />
   </head>
   <body>
     <div class="PageIndex">
       <div class="Header">
         <div class="Content">
           <div class="block">
-            <div>
-              <a href="/" class="title">Vibe Studio</a>
+            <a href="/" class="brand">
+              <span class="material-symbols-outlined">bolt</span>
+              <span class="title">Vibe Studio</span>
+            </a>
+            <div class="Actions">
+              <!-- @todo: the releases link -->
+              <a class="Btn" href="#">Download</a>
+              <a class="Btn HideSm" href="https://github.com/keygenqt/vibe-studio">GitHub</a>
             </div>
-            <div>
+          </div>
+        </div>
+      </div>
+
+      <div class="Body">
+        <div class="Content">
+          <div class="block1">
+            <div class="title">
+              The model helps.
+              <br />
+              <span class="hl">You decide.</span>
+            </div>
+            <div class="subtitle">
+              A fast, lightweight desktop client for LLMs. You curate the context — nothing happens
+              without your action.
+            </div>
+            <div class="Actions">
+              <!-- @todo: the releases link -->
+              <a class="Btn BtnBlack" href="#">Download</a>
               <a class="Btn" href="docs/introduction.html">Documentation</a>
             </div>
           </div>
         </div>
       </div>
-      <div class="Body">
+
+      <div class="Section">
         <div class="Content">
-          <div class="block1">
-            <div class="block">
-              <div class="title">
-                Vibe
-                <br />
-                <span class="hl">Studio</span>
+          <div class="kicker">Why Vibe Studio</div>
+          <div class="h2">Less features, more control.</div>
+          <div class="Grid">
+            <div class="Card">
+              <span class="material-symbols-outlined">shield</span>
+              <div class="name">No initiative</div>
+              <div class="desc">
+                The model starts nothing on its own — there is nothing to allow. You curate the
+                context and act; the model helps.
               </div>
-              <div class="subtitle">Documentation is under construction.</div>
-              <a class="Btn BtnBlack" href="docs/introduction.html">Get Started</a>
+            </div>
+            <div class="Card">
+              <span class="material-symbols-outlined">bolt</span>
+              <div class="name">Speed</div>
+              <div class="desc">
+                All business logic lives in Rust — the Tauri 2 shell stays thin, the interface stays
+                light and the app stays fast.
+              </div>
+            </div>
+            <div class="Card">
+              <span class="material-symbols-outlined">forum</span>
+              <div class="name">Chat groups</div>
+              <div class="desc">
+                Chats grouped by topic — a group shares one model and one system prompt, so every
+                chat inside answers in one style.
+              </div>
+            </div>
+            <div class="Card">
+              <span class="material-symbols-outlined">edit_note</span>
+              <div class="name">Prompts</div>
+              <div class="desc">
+                Saved prompts insert at the cursor; the global keys resolve the real facts into the
+                text before each send.
+              </div>
+            </div>
+            <div class="Card">
+              <span class="material-symbols-outlined">folder_open</span>
+              <div class="name">Code block paths</div>
+              <div class="desc">
+                See at a glance whether the file an answer names exists on disk — before you copy
+                the snippet or apply the edit.
+              </div>
+            </div>
+            <div class="Card">
+              <span class="material-symbols-outlined">hub</span>
+              <div class="name">Your providers</div>
+              <div class="desc">
+                Local runtimes and cloud APIs in one window — eight kinds, from Ollama on your
+                machine to GigaChat in the cloud.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="GetStarted">
+        <div class="Content">
+          <div class="kicker">Get started</div>
+          <div class="h2">Download the release. Or build it.</div>
+          <p>Prebuilt builds for macOS and Debian are published on the GitHub Releases page.</p>
+          <div class="Actions">
+            <!-- @todo: the releases links -->
+            <a class="Btn BtnLight" href="#">Download for macOS</a>
+            <a class="Btn BtnLight" href="#">Download for Debian</a>
+            <a class="Btn" href="docs/build-from-source.html">Build from source</a>
+          </div>
+          <!-- @todo: verify the build steps against scripts/install.sh -->
+          <pre>
+git clone --recurse-submodules https://github.com/keygenqt/vibe-studio
+cd vibe-studio
+npm install
+./scripts/install.sh</pre>
+        </div>
+      </div>
+
+      <div class="Footer">
+        <div class="Content">
+          <div class="block">
+            <div>© 2026 Vibe Studio</div>
+            <div class="Actions">
+              <a href="https://github.com/keygenqt/vibe-studio">GitHub</a>
+              <a href="docs/introduction.html">Documentation</a>
             </div>
           </div>
         </div>

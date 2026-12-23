@@ -3,8 +3,11 @@
   --color-fg: #222;
   --color-fg-muted: #666;
   --color-accent: #0d7d8c;
+  --color-accent-dark: #0a6371;
+  --color-dark: #0c2f36;
   --color-black: #222;
   --color-white: #fff;
+  --color-hover: #7e7eff;
 }
 
 * {
@@ -13,9 +16,12 @@
 
 body {
   margin: 0;
-  font-family: sans-serif;
+  font-family: 'Open Sans', sans-serif;
   color: var(--color-fg);
-  background: var(--color-bg);
+  background:
+    radial-gradient(ellipse 60% 520px at 12% 180px, #c4f4e3, transparent),
+    radial-gradient(ellipse 55% 480px at 90% 300px, #e4deff, transparent),
+    radial-gradient(ellipse 50% 400px at 65% 40px, #ffe9d2, transparent), #fbfdfc;
 }
 
 a {
@@ -39,8 +45,7 @@ a {
 }
 
 .Header {
-  border-bottom: 1px solid #ddd;
-  background: var(--color-white);
+  background: transparent;
 }
 
 .Header .Content > .block {
@@ -48,6 +53,18 @@ a {
   align-items: center;
   justify-content: space-between;
   padding: 16px 0;
+}
+
+.Header .brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.Header .brand .material-symbols-outlined {
+  color: var(--color-accent);
+  font-size: 22px;
 }
 
 .Header .title {
@@ -76,6 +93,14 @@ a {
   border-color: var(--color-black);
 }
 
+/* Actions row */
+
+.Actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 /* Hero */
 
 .Body {
@@ -84,14 +109,16 @@ a {
   align-items: center;
 }
 
-.Body .block1 .block {
-  padding: 80px 0;
+.Body .block1 {
+  text-align: center;
+  padding: 88px 0 72px;
 }
 
 .Body .title {
-  font-size: 4rem;
+  font-size: clamp(40px, 7vw, 84px);
   font-weight: 800;
-  line-height: 1.1;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
 }
 
 .Body .hl {
@@ -99,7 +126,168 @@ a {
 }
 
 .Body .subtitle {
-  margin: 16px 0 24px;
-  font-size: 1.1rem;
+  margin: 28px auto 36px;
+  max-width: 620px;
+  font-size: 1.25rem;
+  line-height: 1.6;
   color: var(--color-fg-muted);
+}
+
+.Body .Actions {
+  justify-content: center;
+}
+
+/* Sections */
+
+.kicker {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.h2 {
+  margin: 8px 0 32px;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.Section {
+  padding: 96px 0;
+  background: transparent;
+}
+
+.Grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.Card {
+  background: var(--color-bg);
+  border: 1px solid #eee;
+  border-radius: 10px;
+  padding: 24px;
+}
+
+.Card .material-symbols-outlined {
+  font-size: 26px;
+  color: var(--color-accent);
+}
+
+.Card .name {
+  margin: 12px 0 6px;
+  font-weight: 700;
+}
+
+.Card .desc {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--color-fg-muted);
+}
+
+/* Get started */
+
+.GetStarted {
+  padding: 72px 0;
+  background: var(--color-dark);
+  color: var(--color-white);
+}
+
+.GetStarted .kicker {
+  color: #7fc4cd;
+}
+
+.GetStarted p {
+  max-width: 640px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.GetStarted .Actions {
+  margin: 24px 0 32px;
+}
+
+.GetStarted .BtnLight {
+  background: var(--color-white);
+  border-color: var(--color-white);
+  color: var(--color-dark);
+}
+
+.GetStarted pre {
+  margin: 0;
+  padding: 16px 20px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  overflow-x: auto;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  color: #d7e6e8;
+}
+
+/* Narrow */
+
+@media (max-width: 600px) {
+  .GetStarted .Actions {
+    flex-direction: column;
+  }
+
+  .GetStarted .Actions .Btn {
+    text-align: center;
+  }
+}
+
+@media (max-width: 450px) {
+  .Content {
+    padding: 0 16px;
+  }
+
+  .Section {
+    padding: 56px 0;
+  }
+
+  .h2 {
+    margin: 8px 0 24px;
+    font-size: 1.6rem;
+  }
+
+  .Card {
+    padding: 18px;
+  }
+
+  .GetStarted {
+    padding: 56px 0;
+  }
+
+  .Footer {
+    padding: 16px 0;
+  }
+}
+
+@media (max-width: 500px) {
+  .HideSm {
+    display: none;
+  }
+}
+
+/* Footer */
+
+.Footer {
+  padding: 24px 0;
+  border-top: 1px solid #ddd;
+  background: var(--color-white);
+}
+
+.Footer .block {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.85rem;
+  color: var(--color-fg-muted);
+}
+
+.Footer a:hover {
+  color: var(--color-accent);
 }

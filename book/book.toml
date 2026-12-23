@@ -3,7 +3,7 @@ authors = ["Vitaliy Zarubin"]
 language = "en"
 src = "src"
 title = "Vibe Studio"
-description = "@todo"
+description = "A fast, lightweight desktop client for LLMs. The model helps. You decide."
 
 [build]
 build-dir = "public"
@@ -16,7 +16,7 @@ enable = true
 runnable = false
 
 [output.html]
-default-theme = "navy"
-preferred-dark-theme = "navy"
+default-theme = "light"
+preferred-dark-theme = "light"
 smart-punctuation = true
 additional-css = ["src/assets/css/book.css"]
