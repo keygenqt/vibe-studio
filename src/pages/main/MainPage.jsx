@@ -1,7 +1,7 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['chat', 'groups', 'providers', 'workspace']
+ * TAGS: ['chat', 'groups_chat', 'providers', 'workspace']
  * INFO: The main chat shell page.
  */
 import * as React from 'react'

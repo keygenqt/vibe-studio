@@ -20,7 +20,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 // The fixed catalog (agents/context.md): Groups are the cross-layer
 // blocks, Spec are the special groups. A new group is a maintainer's
 // deliberate step — one commit here and into agents/context.md.
-const GROUPS = ['app', 'chat', 'groups', 'prompts', 'providers', 'settings', 'workspace']
+const GROUPS = ['app', 'chat', 'groups_chat', 'prompts', 'providers', 'settings', 'workspace']
 const SPEC = ['global', 'misc']
 const CATALOG = [...GROUPS, ...SPEC]
 // every slice carries the global files with it
@@ -137,14 +137,20 @@ if (command === '--check') {
   if (untagged.length || problems.length) process.exit(1)
   console.log('OK')
 } else if (command === '--groups') {
-  const names = args.join(',').split(',').map(s => s.trim()).filter(Boolean)
+  const names = args
+    .join(',')
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean)
   if (!names.length) {
     console.log('usage: node context/context.js --groups app,chat')
     process.exit(1)
   }
   const unknown = names.filter(name => !CATALOG.includes(name))
   if (unknown.length) {
-    console.log(`error: unknown groups: ${unknown.join(', ')} — the catalog is ${CATALOG.join(', ')}`)
+    console.log(
+      `error: unknown groups: ${unknown.join(', ')} — the catalog is ${CATALOG.join(', ')}`
+    )
     process.exit(1)
   }
   const slice = new Set([...names, GLOBAL])

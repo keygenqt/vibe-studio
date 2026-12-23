@@ -1,7 +1,7 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['groups', 'prompts', 'providers']
+ * TAGS: ['groups_chat', 'prompts', 'providers']
  * INFO: Collapsible success banner that hides itself.
  */
 import PropTypes from 'prop-types'

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // TAGS: ['chat']
-// INFO: The chats block public surface.
+// INFO: The chat block public surface.
 
 //! The chats, their growing message history and the attachments:
 //! the flat API over the `chats`, `chat_history` and

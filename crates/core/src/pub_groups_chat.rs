@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['groups']
+// TAGS: ['groups_chat']
 // INFO: The groups chat block public surface.
 
 //! The groups chat block functions: the group CRUD and the group

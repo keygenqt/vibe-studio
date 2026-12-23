@@ -1,7 +1,7 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['chat', 'groups', 'settings', 'workspace']
+ * TAGS: ['chat', 'groups_chat', 'settings', 'workspace']
  * INFO: The sidebar layout frame.
  */
 import PropTypes from 'prop-types'

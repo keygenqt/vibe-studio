@@ -1,7 +1,7 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['prompts', 'providers', 'groups']
+ * TAGS: ['prompts', 'providers', 'groups_chat']
  * INFO: The prompt keys plate.
  */
 import * as React from 'react'

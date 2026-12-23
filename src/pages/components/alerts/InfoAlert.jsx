@@ -1,7 +1,7 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['groups']
+ * TAGS: ['groups_chat']
  * INFO: Collapsible info banner with a close action.
  */
 import PropTypes from 'prop-types'

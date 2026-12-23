@@ -1,7 +1,7 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['groups', 'providers']
+ * TAGS: ['groups_chat', 'providers']
  * INFO: Group add/edit page over the groups chat block.
  */
 import { useParams } from 'react-router'

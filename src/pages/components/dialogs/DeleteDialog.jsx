@@ -1,7 +1,7 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['chat', 'groups', 'prompts', 'providers']
+ * TAGS: ['chat', 'groups_chat', 'prompts', 'providers']
  * INFO: Confirmation dialog for destructive actions.
  */
 import PropTypes from 'prop-types'

@@ -27,7 +27,7 @@ instead of the whole tree.
 
 - `app` — app startup, OS facts, the window, onboarding
 - `chat` — chats, message history, attachments, streams
-- `groups` — chat groups, their chats and the sidebar
+- `groups_chat` — chat groups, their chats and the sidebar
 - `prompts` — prompts: rows, templates, global keys
 - `providers` — providers, models, catalogs and defaults
 - `settings` — user preferences

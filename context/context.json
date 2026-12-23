@@ -71,35 +71,35 @@
     "info": "The providers table migration."
   },
   "crates/states/migrations/0003_models/down.sql": {
-    "tags": ["providers", "chat", "groups"],
+    "tags": ["providers", "chat", "groups_chat"],
     "info": "The models table migration."
   },
   "crates/states/migrations/0003_models/up.sql": {
-    "tags": ["providers", "chat", "groups"],
+    "tags": ["providers", "chat", "groups_chat"],
     "info": "The models table migration."
   },
   "crates/states/migrations/0004_groups_chat/down.sql": {
-    "tags": ["groups"],
+    "tags": ["groups_chat"],
     "info": "The groups_chat table migration."
   },
   "crates/states/migrations/0004_groups_chat/up.sql": {
-    "tags": ["groups"],
+    "tags": ["groups_chat"],
     "info": "The groups_chat table migration."
   },
   "crates/states/migrations/0005_chats/down.sql": {
-    "tags": ["chat", "groups"],
+    "tags": ["chat", "groups_chat"],
     "info": "The chats table migration."
   },
   "crates/states/migrations/0005_chats/up.sql": {
-    "tags": ["chat", "groups"],
+    "tags": ["chat", "groups_chat"],
     "info": "The chats table migration."
   },
   "crates/states/migrations/0006_group_chat_history/down.sql": {
-    "tags": ["groups"],
+    "tags": ["groups_chat"],
     "info": "The group_chat_history table migration."
   },
   "crates/states/migrations/0006_group_chat_history/up.sql": {
-    "tags": ["groups"],
+    "tags": ["groups_chat"],
     "info": "The group_chat_history table migration."
   },
   "crates/states/migrations/0007_chat_history/down.sql": {

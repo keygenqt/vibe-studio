@@ -1,7 +1,7 @@
 /*
  * SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * TAGS: ['chat', 'groups', 'prompts', 'providers', 'settings']
+ * TAGS: ['chat', 'groups_chat', 'prompts', 'providers', 'settings']
  * INFO: The native pointermove subscription.
  */
 import * as React from 'react'

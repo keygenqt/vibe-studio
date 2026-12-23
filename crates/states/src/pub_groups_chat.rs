@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Vitaliy Zarubin <keygenqt@yandex.ru>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// TAGS: ['groups']
-// INFO: The groups block public surface.
+// TAGS: ['groups_chat']
+// INFO: The groups chat block public surface.
 
 //! The chat groups and their life records: the flat API over the
 //! `groups_chat` and `group_chat_history` tables.
