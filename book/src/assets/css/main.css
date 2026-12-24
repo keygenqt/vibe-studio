@@ -93,6 +93,14 @@ a {
   border-color: var(--color-black);
 }
 
+.BtnHero {
+  padding: 16px 36px;
+  border-radius: 32px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
 /* Actions row */
 
 .Actions {
@@ -117,7 +125,7 @@ a {
 .Body .title {
   font-size: clamp(40px, 7vw, 84px);
   font-weight: 800;
-  line-height: 1.05;
+  line-height: 1.2;
   letter-spacing: -0.03em;
 }
 
@@ -126,7 +134,7 @@ a {
 }
 
 .Body .subtitle {
-  margin: 28px auto 36px;
+  margin: 40px auto 50px;
   max-width: 620px;
   font-size: 1.25rem;
   line-height: 1.6;

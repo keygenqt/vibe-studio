@@ -30,15 +30,21 @@ body,
   line-height: 1.7;
 }
 
-/* Page: the landing gradient behind everything, fixed to the viewport */
+/* Page: the landing gradient lives on html — the root background becomes
+   the canvas and covers the whole viewport, body's box never clips it */
 
-body {
+html {
   background:
-    radial-gradient(ellipse 900px 440px at 10% -40px, rgba(13, 125, 140, 0.1), transparent 70%),
-    radial-gradient(ellipse 820px 420px at 96% 80px, rgba(122, 95, 255, 0.1), transparent 70%),
-    radial-gradient(ellipse 720px 360px at 55% -120px, rgba(255, 170, 90, 0.12), transparent 70%),
+    radial-gradient(ellipse 900px 440px at 10% -40px, rgba(13, 125, 140, 0.22), transparent 70%),
+    radial-gradient(ellipse 820px 420px at 96% 80px, rgba(122, 95, 255, 0.2), transparent 70%),
+    radial-gradient(ellipse 720px 360px at 55% -120px, rgba(255, 170, 90, 0.24), transparent 70%),
     #fbfdfc;
   background-attachment: fixed;
+}
+
+body {
+  /* the theme paints body with --bg; step aside so the canvas shows through */
+  background: transparent;
 }
 
 /* the theme's own fills step aside, the gradient shows through */
@@ -58,10 +64,19 @@ body {
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   margin-left: -8px;
+  border-block-end-width: 0;
+  border-bottom: 1px solid rgba(13, 125, 140, 0.15) !important;
 }
 
 .mobile-nav-chapters {
   border-radius: 20px;
+}
+
+/* theme picker: the book ships one theme — the toggle and its popup are off */
+
+#mdbook-theme-toggle,
+#mdbook-theme-list {
+  display: none;
 }
 
 /* the text block: a translucent white card */
@@ -89,6 +104,44 @@ body {
 .content h2,
 .content h3 {
   line-height: 1.3;
+}
+
+/* headings: the tick lives inside the anchor's own line — hover, focus
+   and target can't shift it; green like the sidebar pill */
+
+.content h2 .header::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 0.85em;
+  border-radius: 2px;
+  margin-inline-end: 10px;
+  background: #6e6edb;
+}
+
+.content h2:target .header::before {
+  background: #0d7d8c;
+}
+
+h1:target::before,
+h2:target::before,
+h3:target::before,
+h4:target::before,
+h5:target::before,
+h6:target::before,
+dt:target::before {
+  content: '';
+}
+
+.content h2 {
+  margin-block-start: 2em;
+  margin-block-end: 0.8em;
+}
+
+/* list markers pick up the accent, like the icons inside the lists */
+
+.content li::marker {
+  color: #0d7d8c;
 }
 
 /* Accent: the landing palette */
@@ -124,13 +177,60 @@ body {
   border-right: 1px solid rgba(13, 125, 140, 0.15);
 }
 
-.sidebar a.active {
-  color: #0d7d8c;
-  font-weight: 600;
+/* chapter links as full-width soft accent pills */
+
+.sidebar-scrollbox ol.chapter li.part-title {
+  margin-top: 18px;
 }
 
-.sidebar a:hover {
-  color: #0d7d8c;
+.sidebar-scrollbox ol.chapter > li.chapter-item > .chapter-link-wrapper {
+  display: block;
+}
+
+.sidebar-scrollbox ol.chapter > li.chapter-item > .chapter-link-wrapper > a {
+  display: block;
+  padding: 5px 10px;
+  border-radius: 8px;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.sidebar-scrollbox ol.chapter > li.chapter-item > .chapter-link-wrapper > a:hover {
+  background: rgba(13, 125, 140, 0.08);
+}
+
+.sidebar-scrollbox ol.chapter > li.chapter-item > .chapter-link-wrapper > a.active {
+  background: rgba(13, 125, 140, 0.12);
+  border-inline-start: 4px solid var(--sidebar-header-border-color);
+}
+
+/* open chapter: the pill flows into its sections — no bottom radius,
+   the section line runs along the left inside the bubble */
+
+.sidebar-scrollbox
+  ol.chapter
+  > li.chapter-item:has(> .on-this-page)
+  > .chapter-link-wrapper
+  > a.active {
+  border-radius: 8px 8px 8px 0;
+}
+
+.sidebar-scrollbox ol.chapter > li.chapter-item .on-this-page {
+  padding-bottom: 6px;
+  border-radius: 0 0 0 8px;
+}
+
+.on-this-page .section .chapter-link-wrapper {
+  line-height: 2.2em;
+}
+
+.chapter li.chapter-item {
+  margin-block-start: 0.3em;
+}
+
+.on-this-page {
+  margin: 0;
 }
 
 /* Icons */
@@ -150,7 +250,58 @@ body {
 /* Code */
 
 .content pre {
-  border-radius: 6px;
+  position: relative;
+  border-radius: 10px;
+  /* room for the terminal bar drawn by ::before */
+  padding-top: 44px;
+}
+
+/* terminal chrome: traffic lights + hairline under the bar */
+
+.content pre::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 32px;
+  border-radius: 10px 10px 0 0;
+  border-bottom: 1px solid rgba(13, 125, 140, 0.12);
+  background-color: rgba(13, 125, 140, 0.05);
+  background-image:
+    radial-gradient(circle at 18px 16px, #ff5f57 5px, transparent 5.5px),
+    radial-gradient(circle at 38px 16px, #febc2e 5px, transparent 5.5px),
+    radial-gradient(circle at 58px 16px, #28c840 5px, transparent 5.5px);
+  background-repeat: no-repeat;
+}
+
+pre > .buttons button.clip-button {
+  padding: 0px 2px 0px 3px;
+  font-size: inherit;
+  border-radius: 16px;
+  width: 20px;
+  height: 20px;
+  margin: 2px 8px;
+}
+
+.content pre {
+  padding-top: 34px;
+}
+
+.content pre .buttons button.clip-button::before {
+  display: inline-block;
+  transform: scale(0.6);
+  position: relative;
+  top: -2px;
+  left: -3px;
+}
+
+.content pre .buttons button.clip-button::before {
+  will-change: filter;
+  filter: invert(0%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(100%) contrast(100%);
+  transition: filter 0.15s ease 0.05s;
+}
+
+.content pre .buttons button.clip-button:hover::before {
+  filter: invert(25%) sepia(67%) saturate(1982%) hue-rotate(139deg) brightness(91%) contrast(41%);
 }
 
 .content code {
