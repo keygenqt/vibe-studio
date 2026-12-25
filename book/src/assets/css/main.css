@@ -267,6 +267,19 @@ a {
   .GetStarted .Actions .Btn {
     text-align: center;
   }
+
+  .Shot {
+    margin: 54px auto 0px;
+  }
+
+  .Section {
+    padding: 66px 0px;
+  }
+
+  .Body .block1 {
+    padding: 58px 0 72px;
+    padding-bottom: 0;
+  }
 }
 
 @media (max-width: 450px) {
