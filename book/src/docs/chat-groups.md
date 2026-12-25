@@ -8,6 +8,8 @@ what you need at a glance.
 <span class="material-symbols-outlined">forum</span> The group settings live
 in **Settings → Chat groups**.
 
+![Groups](../assets/images/groups.png)
+
 ## The sidebar
 
 The sidebar lists the groups top to bottom, each with its avatar, name and

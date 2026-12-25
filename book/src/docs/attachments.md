@@ -3,6 +3,8 @@
 Attachments ride with the message: files and images the model receives
 together with your text.
 
+![Attachments](../assets/images/attachments.png)
+
 ## Attach something
 
 Three ways to attach:

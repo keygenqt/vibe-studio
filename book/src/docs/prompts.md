@@ -15,6 +15,8 @@ card names it:
   chat history compression, chat name generation. Each is editable the same
   way; **Reset** restores the built-in text.
 
+![Prompts](../assets/images/prompts.png)
+
 ## Global keys
 
 The keys plate above the forms lists the global keys — the facts the app

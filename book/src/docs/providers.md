@@ -7,6 +7,8 @@ list of models. The settings live in **Settings → Providers**.
 <span class="material-symbols-outlined">add</span> **Connect another
 provider** opens the form.
 
+![Providers](../assets/images/providers.png)
+
 ## The kinds
 
 The kind picker offers the catalog:

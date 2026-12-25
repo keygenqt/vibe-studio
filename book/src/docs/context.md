@@ -4,6 +4,8 @@ You decide what the model sees. Every send assembles a context from pieces
 you control — the composer marks what is picked, the prompt view shows the
 result.
 
+![Context](../assets/images/context.png)
+
 ## What assembles into a send
 
 - The **system prompt** of the group, plus the model's own one.

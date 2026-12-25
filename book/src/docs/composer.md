@@ -10,6 +10,8 @@ The composer is resizable: drag its top edge, the height persists. It grows
 with the text you type up to a cap — and folds back to the minimum when you
 send.
 
+![Composer](../assets/images/composer.png)
+
 ## Quick actions
 
 The toggle row on the left of the composer:

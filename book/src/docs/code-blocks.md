@@ -3,6 +3,8 @@
 The model answers with fenced code blocks — each one framed with a header
 that carries the language and the actions.
 
+![Code Blocks](../assets/images/code-blocks.png)
+
 ## The header
 
 - The language icon: picked by the fence language, or by the file extension

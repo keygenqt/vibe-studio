@@ -120,6 +120,7 @@ a {
 .Body .block1 {
   text-align: center;
   padding: 88px 0 72px;
+  padding-bottom: 0;
 }
 
 .Body .title {
@@ -143,6 +144,28 @@ a {
 
 .Body .Actions {
   justify-content: center;
+}
+
+.Shot {
+  position: relative;
+  margin: 84px auto 0;
+}
+
+.Shot::before {
+  content: '';
+  position: absolute;
+  inset: -12% -6%;
+  background: radial-gradient(ellipse at center, rgba(13, 125, 140, 0.14), transparent 65%);
+}
+
+.Shot img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid rgba(13, 125, 140, 0.18);
+  box-shadow: 0 24px 64px rgba(12, 47, 54, 0.16);
 }
 
 /* Sections */

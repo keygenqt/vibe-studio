@@ -9,6 +9,8 @@ The composer and its actions have their own pages:
 [Composer](./composer.html), [Attachments](./attachments.html) and
 [Context](./context.html).
 
+![Chats](../assets/images/chats.png)
+
 ## The history
 
 Messages paint as bubbles, newest at the bottom. Each bubble carries the

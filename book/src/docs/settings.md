@@ -11,6 +11,8 @@ sidebar. Changes save automatically — no save button to hunt for.
   [Prompts](./prompts.html).
 - **General** — the base app behavior, described below.
 
+![Settings](../assets/images/settings.png)
+
 ## Appearance
 
 - **App theme** — Light, Dark, or as in the System; the system choice

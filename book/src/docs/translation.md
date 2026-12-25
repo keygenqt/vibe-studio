@@ -3,6 +3,8 @@
 A dedicated model translates in the chat: your messages before the send and
 the model answers after — each side on its own toggle.
 
+![Translation](../assets/images/translation.png)
+
 ## Set it up
 
 All in **Settings → General**:

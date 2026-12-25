@@ -5,6 +5,8 @@ A model page opens from a provider's list —
 the app talks to this model. The header carries the model name, the provider
 and the host.
 
+![Models](../assets/images/models.png)
+
 ## What the card tells
 
 The model cards show the capability badges and the context length: accepts
