@@ -48,7 +48,7 @@ import ContentCopy from '@mui/icons-material/ContentCopy'
 import FindReplace from '@mui/icons-material/FindReplace'
 import NoteAdd from '@mui/icons-material/NoteAdd'
 import SaveAlt from '@mui/icons-material/SaveAlt'
-import OpenInNew from '@mui/icons-material/OpenInNew'
+import OpenInBrowser from '@mui/icons-material/OpenInBrowser'
 import Launch from '@mui/icons-material/Launch'
 import VerticalAlignTop from '@mui/icons-material/VerticalAlignTop'
 
@@ -393,7 +393,7 @@ function CodeBlockBase(props) {
                 AppMethod.openHtml(props.code).catch(err => UiMethod.showErrorMessage(String(err)))
               }
             >
-              <OpenInNew sx={{ fontSize: 14, color: 'text.secondary' }} />
+              <OpenInBrowser sx={{ fontSize: 14, color: 'text.secondary' }} />
             </IconButton>
           )}
           <Divider orientation={'vertical'} flexItem sx={{ alignSelf: 'center', height: 16 }} />

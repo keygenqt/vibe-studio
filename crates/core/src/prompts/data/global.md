@@ -51,6 +51,10 @@ docstrings — in English.
 - When an edit is given in Old and New blocks, each block is labeled
   with its role — the word `Old` or `New` on its own line above the
   fence, never as a comment inside the code.
+- The Old block is what the file holds now, the New block is what it
+  holds after the edit: both quote the file verbatim, indentation
+  and whitespace included — a re-indented Old is no longer what is
+  there.
 
 # Rules
 
