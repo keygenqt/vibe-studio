@@ -9,6 +9,9 @@ attempt at the opposite: a thin desktop client with a Rust backend, built
 for speed. The UI is React for now — a cross-platform layer that may
 eventually become fully native.
 
+> The app is in active development — beta. Star the repo and watch the
+> releases if you want to follow along.
+
 ## Stack
 
 - [Tauri 2](https://v2.tauri.app/) — desktop shell (Rust + system webview)
@@ -16,25 +19,13 @@ eventually become fully native.
 - React 19 + MUI 7 — UI
 - Redux Toolkit, React Router, i18next (ru / en / cn)
 
-## Status
+## Download
 
-I'm building this as a convenient tool for my own LLM work. It is
-pre-alpha — far from beta, and there is a lot of work ahead.
+Prebuilt builds are published on the
+[GitHub Releases](https://github.com/keygenqt/vibe-studio/releases/latest)
+page: macOS (dmg) and Linux (deb, rpm, AppImage).
 
-## Run
+## Build from source
 
-Requires the [Tauri 2 prerequisites](https://v2.tauri.app/start/prerequisites/)
-(Rust toolchain, Node.js). The `vibe-cluster` crate is a git submodule —
-clone with `--recurse-submodules` or init it after cloning.
-
-```bash
-git submodule update --init
-npm install
-./scripts/run.sh
-```
-
-A release build installed to the system (macOS bundle / Linux deb):
-
-```bash
-./scripts/install.sh
-```
+Prerequisites, the submodule and the install/dev commands — in the
+[book](https://vibe-studio.keygenqt.com/docs/build-from-source.html).

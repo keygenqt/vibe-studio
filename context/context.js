@@ -46,6 +46,29 @@ function fileHeader(file) {
   }
 }
 
+// A json key carrying `*` is a glob: `*` matches within one path
+// segment; an exact key wins over a glob.
+function compileGlobs(json) {
+  return Object.keys(json)
+    .filter(key => key.includes('*'))
+    .map(key => [
+      key,
+      new RegExp(
+        `^${key
+          .split('*')
+          .map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+          .join('[^/]*')}$`
+      ),
+    ])
+}
+
+// The json entry of a file: the exact key or the first matching glob.
+function jsonEntry(json, globs, file) {
+  if (Object.hasOwn(json, file)) return json[file]
+  const hit = globs.find(([, regex]) => regex.test(file))
+  return hit ? json[hit[0]] : null
+}
+
 // One pass over the repository: tags, INFO and problems per file.
 function collect() {
   const files = execSync('git ls-files --cached --others --exclude-standard', {
@@ -56,12 +79,13 @@ function collect() {
     .filter(Boolean)
     .filter(f => existsSync(join(ROOT, f)))
   const json = JSON.parse(readFileSync(JSON_PATH, 'utf8'))
+  const globs = compileGlobs(json)
   const index = new Map()
   const info = new Map()
   const problems = []
   for (const file of files) {
     const header = fileHeader(file)
-    const entry = json[file]
+    const entry = jsonEntry(json, globs, file)
     if (entry && header?.tags) {
       problems.push(`conflict: ${file} is tagged in the json and in the file header`)
       index.set(file, entry.tags)
@@ -83,8 +107,13 @@ function collect() {
       problems.push(`error: ${file} has unknown tags: ${unknown.join(', ')}`)
     }
   }
+  for (const [key, regex] of globs) {
+    if (!files.some(file => regex.test(file)))
+      problems.push(`error: the json entry has no file: ${key}`)
+  }
   for (const file of Object.keys(json)) {
-    if (!files.includes(file)) problems.push(`error: the json entry has no file: ${file}`)
+    if (!file.includes('*') && !files.includes(file))
+      problems.push(`error: the json entry has no file: ${file}`)
   }
   return { index, info, problems }
 }

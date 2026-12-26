@@ -1,13 +1,18 @@
 # Getting Started
 
-<!-- @todo: name the release artifacts (dmg/deb) when they exist -->
-
 ## Install
 
-Prebuilt builds for **macOS** and **Debian** are published on the
-[GitHub Releases](https://github.com/keygenqt/vibe-studio/releases) page.
-Download the build for your platform, install it as a regular app — and you
-are in. Prefer building yourself? See [Build from Source](./build-from-source.html).
+Prebuilt builds are published on the
+[GitHub Releases](https://github.com/keygenqt/vibe-studio/releases/latest)
+page — pick the build for your platform:
+
+- **macOS** — dmg
+- **Debian / Ubuntu** — deb
+- **Fedora / openSUSE** — rpm
+- **other Linux** — AppImage
+
+Install it as a regular app — and you are in. Prefer building yourself? See
+[Build from Source](./build-from-source.html).
 
 ## First launch
 

@@ -47,6 +47,8 @@ instead of the whole tree.
 - `INFO` — a meaningful phrase about the file, up to 50 characters:
   the file's role, not a feature list — the tags hold them. Every
   taggable file carries one; the tree shows it by default.
+- A json key carrying `*` is a glob: `*` matches within one path segment,
+  an exact key wins over a glob, a glob matching nothing is an error.
 - A json value is an object `{"tags": [...], "info": "..."}`; `info`
   is optional, the limit and the style are the same.
 

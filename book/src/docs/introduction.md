@@ -30,8 +30,10 @@ Two principles define the app:
 
 ## Platforms and languages
 
-- Prebuilt builds for **macOS** and **Debian** are published on the GitHub
-  Releases page.
+- Prebuilt builds for **macOS** (dmg) and **Linux** (deb, rpm, AppImage) are
+  published on the
+  [GitHub Releases](https://github.com/keygenqt/vibe-studio/releases/latest)
+  page.
 - The interface speaks Russian, English and Chinese.
 
 Ready to start? See [Getting Started](./getting-started.html).

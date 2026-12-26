@@ -34,7 +34,7 @@
   "bundle": {
     "active": true,
     "category": "DeveloperTool",
-    "targets": ["deb", "dmg"],
+    "targets": ["deb", "dmg", "rpm", "appimage"],
     "licenseFile": "LICENSE",
     "resources": {
       "../src/assets/fonts/arimo/OFL.txt": "fonts/arimo/",
