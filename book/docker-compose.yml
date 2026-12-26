@@ -25,7 +25,7 @@ services:
     image: nginx:stable-alpine
     restart: always
     ports:
-      - '3005:80'
+      - '3006:80'
     volumes:
       - book-output:/usr/share/nginx/html:ro
     depends_on:
