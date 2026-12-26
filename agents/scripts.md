@@ -22,3 +22,5 @@ logic.
 - `diff.sh` — dumps the working diff with untracked files into changes.log.
 - `install.sh` — builds and installs the release app (macOS, Linux) with its own data dir;
   `--reset` drops its database and the build cache first.
+- `release.sh` — cuts a release: checks versions against the tag, regenerates
+  the changelog, tags and pushes — the tag push triggers the workflow.

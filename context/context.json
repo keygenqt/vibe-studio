@@ -138,6 +138,7 @@
   "scripts/diff.sh": { "tags": ["misc"], "info": "The working diff dump script." },
   "scripts/format.sh": { "tags": ["misc"], "info": "The rust and js formatter script." },
   "scripts/install.sh": { "tags": ["misc"], "info": "The release install script." },
+  "scripts/release.sh": { "tags": ["misc"], "info": "The release cut script." },
   "scripts/reset.sh": { "tags": ["misc"], "info": "The full project reset script." },
   "scripts/run.sh": { "tags": ["misc"], "info": "The dev app launch script." },
   "scripts/stats.sh": { "tags": ["misc"], "info": "The code statistics script." },
