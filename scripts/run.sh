@@ -4,4 +4,5 @@ source "$(dirname "$0")/common.sh"
 setup_root
 
 print_pretty "Run Tauri dev" "info"
-npm run tauri dev
+# the dev identifier keeps the dev data dir apart from the release one
+npm run tauri dev -- --config '{"identifier": "com.keygenqt.vibe-studio-dev"}'

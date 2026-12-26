@@ -3,7 +3,7 @@
   "productName": "Vibe Studio",
   "mainBinaryName": "vibe-studio",
   "version": "0.0.1",
-  "identifier": "com.keygenqt.vibe-studio-dev",
+  "identifier": "com.keygenqt.vibe-studio",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:3030",

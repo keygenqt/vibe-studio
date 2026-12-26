@@ -54,6 +54,7 @@ All notable changes to Vibe Studio will be documented in this file.
 ### 📚 Documentation
 
 - Require per-item fetch by id instead of list derivation
+- Regenerate the changelog body
 
 ### 🚀 Features
 

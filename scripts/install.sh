@@ -2,7 +2,8 @@
 
 # Build the release app and install it: macOS copies the bundle
 # into /Applications, Linux installs the deb package.
-# The release identifier keeps its data dir apart from the dev one.
+# The release identifier lives in tauri.conf.json — plain builds
+# are release builds; only run.sh adds the dev suffix.
 # The app must be closed — a running target would break the install.
 
 source "$(dirname "$0")/common.sh"
@@ -32,14 +33,14 @@ fi
 case "$(uname -s)" in
   Darwin)
     print_pretty "Build Tauri release (macOS)..." "info"
-    npm run tauri build -- --bundles app --config '{"identifier": "com.keygenqt.vibe-studio"}'
+    npm run tauri build -- --bundles app
 
     print_pretty "Install to /Applications..." "info"
     cp -R target/release/bundle/macos/"Vibe Studio.app" /Applications/
     ;;
   Linux)
     print_pretty "Build Tauri release (Linux)..." "info"
-    npm run tauri build -- --bundles deb --config '{"identifier": "com.keygenqt.vibe-studio"}'
+    npm run tauri build -- --bundles deb
 
     print_pretty "Install deb package..." "info"
     sudo dpkg -i target/release/bundle/deb/*.deb
