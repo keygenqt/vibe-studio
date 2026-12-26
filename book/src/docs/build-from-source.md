@@ -1,7 +1,5 @@
 # Build from Source
 
-<!-- @todo: verify the commands on a fresh machine before release -->
-
 ## Requirements
 
 - Rust

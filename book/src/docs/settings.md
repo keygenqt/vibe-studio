@@ -44,5 +44,3 @@ The background jobs the app runs on models of your choice:
 
 The translation model and the two languages — see
 [Translation](./translation.html) for the full picture.
-
-<!-- @todo: Notifications — the section lands with the feature -->
