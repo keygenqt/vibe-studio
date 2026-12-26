@@ -17,7 +17,7 @@ services:
       - |
         mkdir -p /output
         rm -rf /output/*
-        cargo install mdbook
+        cargo install mdbook --version 0.5.2 --locked
         mdbook build --dest-dir /output
 
   book:
