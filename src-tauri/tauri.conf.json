@@ -35,7 +35,7 @@
     "active": true,
     "category": "DeveloperTool",
     "targets": ["deb", "dmg", "rpm", "appimage"],
-    "licenseFile": "LICENSE",
+    "licenseFile": "../LICENSE",
     "resources": {
       "../src/assets/fonts/arimo/OFL.txt": "fonts/arimo/",
       "../src/assets/fonts/montserrat/OFL.txt": "fonts/montserrat/",
