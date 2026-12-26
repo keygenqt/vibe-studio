@@ -11,8 +11,15 @@ page — pick the build for your platform:
 - **Fedora / openSUSE** — rpm
 - **other Linux** — AppImage
 
-Install it as a regular app — and you are in. Prefer building yourself? See
-[Build from Source](./build-from-source.html).
+Install it as a regular app. The macOS build is unsigned in the beta —
+Gatekeeper reports it as damaged; clear the quarantine flag with one
+command:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Vibe\ Studio.app
+```
+
+Prefer building yourself? See [Build from Source](./build-from-source.html).
 
 ## First launch
 
